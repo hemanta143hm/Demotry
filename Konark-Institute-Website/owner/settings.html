@@ -93,7 +93,7 @@
               <span class="badge-online" id="health-backend">OPERATIONAL</span>
             </div>
             <div class="health-pill">
-              <span>MongoDB Connection</span>
+              <span>Cloudflare D1 Database</span>
               <span class="badge-online" id="health-db">CONNECTED</span>
             </div>
             <div class="health-pill">
@@ -336,24 +336,45 @@
     });
 
     async function checkSystemHealth() {
+      const backend = document.getElementById('health-backend');
+      const database = document.getElementById('health-db');
+
       try {
-        const res = await api.get('/api/owner/system-health');
-        if (res.success && res.data) {
-          const d = res.data;
-          document.getElementById('health-backend').textContent = d.backend.toUpperCase();
-          document.getElementById('health-db').textContent = `${d.database.status.toUpperCase()} (${d.database.stateName})`;
-          const hours = Math.floor(d.uptimeSeconds / 3600);
-          const mins = Math.floor((d.uptimeSeconds % 3600) / 60);
-          const secs = d.uptimeSeconds % 60;
-          document.getElementById('health-uptime').textContent = `${hours}h ${mins}m ${secs}s`;
-          document.getElementById('health-env').textContent = d.environment;
-          document.getElementById('health-version').textContent = `v${d.version}`;
-          document.getElementById('health-time').textContent = new Date(d.timestamp).toLocaleTimeString();
+        const d = await api.request('/api/health');
+
+        if (!d || !d.success) {
+          throw new Error('Health service returned an invalid response');
         }
+
+        backend.textContent = d.status || 'ONLINE';
+        backend.style.background = '#dcfce7';
+        backend.style.color = '#166534';
+
+        const dbConnected = String(d.database).toLowerCase() === 'connected';
+        database.textContent = dbConnected
+          ? `CONNECTED (${d.tablesCount || 0} tables)`
+          : String(d.database || 'UNKNOWN').toUpperCase();
+
+        database.style.background = dbConnected ? '#dcfce7' : '#fee2e2';
+        database.style.color = dbConnected ? '#166534' : '#b91c1c';
+
+        document.getElementById('health-uptime').textContent =
+          'Managed by Cloudflare Workers';
+        document.getElementById('health-env').textContent =
+          d.environment || 'production';
+        document.getElementById('health-version').textContent =
+          'Worker API';
+        document.getElementById('health-time').textContent =
+          new Date(d.timestamp || Date.now()).toLocaleTimeString();
       } catch (err) {
-        document.getElementById('health-backend').textContent = 'ERROR';
-        document.getElementById('health-backend').style.background = '#fee2e2';
-        document.getElementById('health-backend').style.color = '#b91c1c';
+        backend.textContent = 'OFFLINE';
+        backend.style.background = '#fee2e2';
+        backend.style.color = '#b91c1c';
+        database.textContent = 'UNAVAILABLE';
+        database.style.background = '#fee2e2';
+        database.style.color = '#b91c1c';
+        document.getElementById('health-time').textContent = 'Check failed';
+        console.error('[KIST Health Check]', err);
       }
     }
 
