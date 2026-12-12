@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Owner Dashboard | KIST Digital College Portal</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <link rel="stylesheet" href="../styles/animations.css">
+</head>
+<body>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar (Section 10) -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img data-kist-brand="logo" src="../assets/images/branding/kist-logo.png" alt="KIST Logo" class="kist-brand-logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Owner / Admin</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <!-- Functional in Phase 1 -->
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link active">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+
+        <!-- Phase 20.3: Public Admissions Management -->
+        <li class="sidebar-item">
+          <a href="admissions.html" class="sidebar-link">
+            <span class="sidebar-icon">📝</span>
+            <span>Admissions</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 20.3</span>
+          </a>
+        </li>
+
+        <!-- Phase 2: Active Student Management -->
+        <li class="sidebar-item">
+          <a href="students.html" class="sidebar-link">
+            <span class="sidebar-icon">🎓</span>
+            <span>Students</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="add-student.html" class="sidebar-link">
+            <span class="sidebar-icon">➕</span>
+            <span>Add Student</span>
+          </a>
+        </li>
+
+        <!-- Phase 3: Active Faculty Management -->
+        <li class="sidebar-item">
+          <a href="faculty.html" class="sidebar-link">
+            <span class="sidebar-icon">👨‍🏫</span>
+            <span>Faculty</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 3</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="add-faculty.html" class="sidebar-link">
+            <span class="sidebar-icon">➕</span>
+            <span>Add Faculty</span>
+          </a>
+        </li>
+
+        <!-- Phase 4: Academic Hierarchy Management -->
+        <li class="sidebar-item">
+          <a href="programs.html" class="sidebar-link">
+            <span class="sidebar-icon">🏛️</span>
+            <span>Programs</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 4</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="departments.html" class="sidebar-link">
+            <span class="sidebar-icon">🏢</span>
+            <span>Departments</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="branches.html" class="sidebar-link">
+            <span class="sidebar-icon">🌿</span>
+            <span>Branches</span>
+          </a>
+        </li>
+
+        <!-- Phase 5: Semester + Academic Year + Curriculum + Subject Management System -->
+        <li class="sidebar-item">
+          <a href="academic-years.html" class="sidebar-link">
+            <span class="sidebar-icon">📅</span>
+            <span>Academic Years</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 5</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="semesters.html" class="sidebar-link">
+            <span class="sidebar-icon">🗓️</span>
+            <span>Semesters</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="subjects.html" class="sidebar-link">
+            <span class="sidebar-icon">📚</span>
+            <span>Subject Repository</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="curriculum.html" class="sidebar-link">
+            <span class="sidebar-icon">📑</span>
+            <span>Curriculum</span>
+          </a>
+        </li>
+
+        <!-- Phase 7: Faculty Portal & Teaching Assignment System -->
+        <li class="sidebar-item">
+          <a href="teaching-assignments.html" class="sidebar-link">
+            <span class="sidebar-icon">📋</span>
+            <span>Teaching Assignments</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 7</span>
+          </a>
+        </li>
+
+        <!-- Phase 8: Syllabus & Study Material Management System -->
+        <li class="sidebar-item">
+          <a href="syllabus.html" class="sidebar-link">
+            <span class="sidebar-icon">📖</span>
+            <span>Syllabus</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 8</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="study-materials.html" class="sidebar-link">
+            <span class="sidebar-icon">📁</span>
+            <span>Study Materials</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 8</span>
+          </a>
+        </li>
+
+        <!-- Phase 9: Attendance Monitoring System -->
+        <li class="sidebar-item">
+          <a href="attendance.html" class="sidebar-link">
+            <span class="sidebar-icon">📋</span>
+            <span>Attendance Monitoring</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 9</span>
+          </a>
+        </li>
+
+        <!-- Phase 10: Examination & Timetable Management System -->
+        <li class="sidebar-item">
+          <a href="examinations.html" class="sidebar-link">
+            <span class="sidebar-icon">📝</span>
+            <span>Examinations</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 10</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="exam-schedules.html" class="sidebar-link">
+            <span class="sidebar-icon">⏱️</span>
+            <span>Exam Schedules</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 10</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="exam-rooms.html" class="sidebar-link">
+            <span class="sidebar-icon">🏢</span>
+            <span>Exam Rooms</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 10</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="exam-calendar.html" class="sidebar-link">
+            <span class="sidebar-icon">📅</span>
+            <span>Exam Calendar</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 10</span>
+          </a>
+        </li>
+
+        <!-- Phase 11: Marks, Results, Grade, SGPA, CGPA & Backlogs -->
+        <li class="sidebar-item">
+          <a href="marks.html" class="sidebar-link">
+            <span class="sidebar-icon">📝</span>
+            <span>Marks Entry</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 11</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="results.html" class="sidebar-link">
+            <span class="sidebar-icon">🏆</span>
+            <span>Semester Results</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 11</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="backlogs.html" class="sidebar-link">
+            <span class="sidebar-icon">⚠️</span>
+            <span>Backlogs Ledger</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 11</span>
+          </a>
+        </li>
+
+        <!-- Phase 12: Assignments & Projects Management System -->
+        <li class="sidebar-item">
+          <a href="assignment-submissions.html" class="sidebar-link">
+            <span class="sidebar-icon">📥</span>
+            <span>Assignments Audit</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 12</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="projects.html" class="sidebar-link">
+            <span class="sidebar-icon">💡</span>
+            <span>Projects Ledger</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 12</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="internships.html" class="sidebar-link">
+            <span class="sidebar-icon">💼</span>
+            <span>Internships Ledger</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 12</span>
+          </a>
+        </li>
+
+        <!-- Placeholders for Next Phases (Explicitly marked) -->
+
+        <!-- Phase 13: Notice Foundation & Owner Notice Management -->
+        <li class="sidebar-item">
+          <a href="notices.html" class="sidebar-link">
+            <span class="sidebar-icon">📢</span>
+            <span>Notices</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 13</span>
+          </a>
+        </li>
+
+        <!-- Phase 14: Academic Discussions Oversight -->
+        <li class="sidebar-item">
+          <a href="discussions.html" class="sidebar-link">
+            <span class="sidebar-icon">💬</span>
+            <span>Discussions</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 14</span>
+          </a>
+        </li>
+
+        <!-- Phase 14 Step 2: Private Academic Messaging Oversight -->
+        <li class="sidebar-item">
+          <a href="messages.html" class="sidebar-link">
+            <span class="sidebar-icon">✉️</span>
+            <span>Private Messages</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 14</span>
+          </a>
+        </li>
+
+        <!-- Phase 20: Campus Live Chat & Moderation Control -->
+        <li class="sidebar-item">
+          <a href="live-chat.html" class="sidebar-link">
+            <span class="sidebar-icon">⚡</span>
+            <span>Campus Live Chat</span>
+            <span class="badge badge-success" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Live</span>
+          </a>
+        </li>
+
+        <!-- Phase 15: Student Services & Campus Life -->
+        <li class="sidebar-item">
+          <a href="library.html" class="sidebar-link">
+            <span class="sidebar-icon">📚</span>
+            <span>Library</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 15</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="placement.html" class="sidebar-link">
+            <span class="sidebar-icon">💼</span>
+            <span>Placements</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 15</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="scholarship.html" class="sidebar-link">
+            <span class="sidebar-icon">🎓</span>
+            <span>Scholarships</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 15</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="events.html" class="sidebar-link">
+            <span class="sidebar-icon">🎪</span>
+            <span>Events</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 15</span>
+          </a>
+        </li>
+
+        <!-- Phase 16: Owner Full Control Center, Analytics, Audit Logs & Settings -->
+        <li class="sidebar-item">
+          <a href="analytics.html" class="sidebar-link">
+            <span class="sidebar-icon">📈</span>
+            <span>Analytics</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 16</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="search.html" class="sidebar-link">
+            <span class="sidebar-icon">🔍</span>
+            <span>Global Search</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 16</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="users.html" class="sidebar-link">
+            <span class="sidebar-icon">👥</span>
+            <span>User Accounts</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 16</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="audit-logs.html" class="sidebar-link">
+            <span class="sidebar-icon">📜</span>
+            <span>Audit Logs</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 16</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="settings.html" class="sidebar-link">
+            <span class="sidebar-icon">⚙️</span>
+            <span>Settings & Health</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 16</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <a href="#" class="sidebar-link" data-action="logout" style="color: #fca5a5;">
+          <span class="sidebar-icon">🚪</span>
+          <span>Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="portal-main">
+      <!-- Topbar -->
+      <header class="portal-topbar">
+        <div class="portal-topbar-left">
+          <button class="mobile-sidebar-toggle" id="btn-toggle-sidebar" aria-label="Toggle sidebar">
+            ☰
+          </button>
+          <h1 class="portal-page-title">KIST Digital College Portal</h1>
+        </div>
+
+        <div class="portal-topbar-right">
+          <button id="theme-toggle" class="btn btn-sm btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">
+            🌙 Dark
+          </button>
+          <div class="user-badge-pill">
+            <div class="user-avatar-tiny">🛡️</div>
+            <span class="user-name-text" data-user-name style="font-weight: 600; font-size: 0.8125rem;">Owner</span>
+            <span class="badge badge-role">OWNER</span>
+          </div>
+          <button class="btn btn-sm btn-danger" data-action="logout">Logout</button>
+        </div>
+      </header>
+
+      <!-- Content Body -->
+      <main class="portal-content">
+        <!-- Welcome Banner -->
+        <div class="card" style="margin-bottom: 2rem; background: linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-surface-alt) 100%);">
+          <div class="card-body" style="padding: 1.75rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+              <div>
+                <div style="display: inline-flex; align-items: center; gap: 0.5rem; background-color: rgba(16,185,129,0.15); color: #059669; padding: 0.2rem 0.6rem; border-radius: var(--radius-full); font-size: 0.75rem; font-weight: 700; margin-bottom: 0.5rem;">
+                  ● System Online • Phases 2 & 3 Active
+                </div>
+                <h2>Welcome, Owner</h2>
+                <p style="margin-top: 0.25rem; font-size: 0.9375rem;">
+                  Konark Institute of Science and Technology (KIST), Jatni, Bhubaneswar, Odisha.
+                </p>
+              </div>
+              <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                <a href="students.html" class="btn btn-outline-primary btn-sm">🎓 View Students</a>
+                <a href="faculty.html" class="btn btn-outline btn-sm">👨‍🏫 View Faculty</a>
+                <a href="add-student.html" class="btn btn-primary btn-sm">➕ Add Student</a>
+                <a href="add-faculty.html" class="btn btn-primary btn-sm">➕ Add Faculty</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Phase 16: Owner Full Control Center Hub -->
+        <div class="card" style="margin-bottom: 2rem; border-left: 5px solid #0284c7; box-shadow: var(--shadow-md);">
+          <div class="card-body" style="padding: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.25rem;">
+              <div>
+                <div style="display: inline-flex; align-items: center; gap: 0.5rem; background-color: #e0f2fe; color: #0369a1; padding: 0.2rem 0.65rem; border-radius: var(--radius-full); font-size: 0.75rem; font-weight: 800; margin-bottom: 0.35rem;">
+                  🛡️ PHASE 16 ACTIVE • OWNER FULL CONTROL CENTER
+                </div>
+                <h3 style="margin: 0; font-size: 1.25rem; color: #0f172a;">Institutional Command & System Intelligence</h3>
+              </div>
+              <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                <a href="analytics.html" class="btn btn-sm btn-primary">📈 Live Analytics</a>
+                <a href="audit-logs.html" class="btn btn-sm btn-outline">📜 Audit Logs</a>
+                <a href="users.html" class="btn btn-sm btn-outline">👥 Users</a>
+                <a href="settings.html" class="btn btn-sm btn-outline">⚙️ Health & Settings</a>
+              </div>
+            </div>
+
+            <!-- Global Search Bar in Dashboard -->
+            <form action="search.html" method="GET" style="display: flex; gap: 0.5rem;">
+              <input type="text" name="q" placeholder="Global Institutional Search (Student ID, Faculty, Roll, Reg, Subject, Library, Placement...)" style="flex: 1; padding: 0.65rem 1rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.9rem;" required>
+              <button type="submit" class="btn btn-primary" style="padding: 0.65rem 1.25rem;">🔍 Search All</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Prominent Student Management Section / Card -->
+        <div class="card" style="margin-bottom: 1.5rem; border-left: 5px solid var(--kist-primary); box-shadow: var(--shadow-md);">
+          <div class="card-body" style="padding: 1.75rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.25rem;">
+              <div style="max-width: 620px;">
+                <div style="display: inline-flex; align-items: center; gap: 0.5rem; background-color: rgba(11,37,69,0.08); color: var(--kist-primary); padding: 0.2rem 0.65rem; border-radius: var(--radius-full); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.05em; margin-bottom: 0.5rem;">
+                  🎓 PHASE 2 ACTIVE MODULE
+                </div>
+                <h3 style="font-size: 1.375rem; font-weight: 800; letter-spacing: 0.03em; color: var(--kist-primary); margin-bottom: 0.35rem;">
+                  STUDENT MANAGEMENT
+                </h3>
+                <p style="color: var(--text-muted); font-size: 0.9375rem; margin: 0; line-height: 1.5;">
+                  Manage student admissions, profiles and academic information.
+                </p>
+              </div>
+
+              <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                <a href="add-student.html" class="btn btn-primary" style="padding: 0.65rem 1.25rem; font-weight: 700; display: inline-flex; align-items: center; gap: 0.5rem;">
+                  <span>+ Register New Student</span>
+                </a>
+                <a href="students.html" class="btn btn-secondary" style="padding: 0.65rem 1.25rem; font-weight: 700; display: inline-flex; align-items: center; gap: 0.5rem;">
+                  <span>Student Directory</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Student Real-Time Database Statistics Cards -->
+        <div class="stats-grid" style="margin-bottom: 2rem;">
+          <a href="students.html" class="stat-card" style="text-decoration: none; cursor: pointer;">
+            <div class="stat-icon-box" style="background-color: rgba(11,37,69,0.08); color: var(--kist-primary);">🎓</div>
+            <div class="stat-info">
+              <span class="stat-value" id="dashboard-total-students">0</span>
+              <span class="stat-label">Total Students</span>
+            </div>
+          </a>
+
+          <a href="students.html?status=ACTIVE" class="stat-card" style="text-decoration: none; cursor: pointer;">
+            <div class="stat-icon-box" style="background-color: rgba(16,185,129,0.12); color: #059669;">✓</div>
+            <div class="stat-info">
+              <span class="stat-value" id="dashboard-active-students">0</span>
+              <span class="stat-label">Active Students</span>
+            </div>
+          </a>
+
+          <a href="students.html?status=INACTIVE" class="stat-card" style="text-decoration: none; cursor: pointer;">
+            <div class="stat-icon-box" style="background-color: rgba(100,116,139,0.12); color: #64748b;">⏸</div>
+            <div class="stat-info">
+              <span class="stat-value" id="dashboard-inactive-students">0</span>
+              <span class="stat-label">Inactive Students</span>
+            </div>
+          </a>
+
+          <a href="students.html?status=SUSPENDED" class="stat-card" style="text-decoration: none; cursor: pointer;">
+            <div class="stat-icon-box" style="background-color: rgba(239,68,68,0.12); color: #dc2626;">⚠️</div>
+            <div class="stat-info">
+              <span class="stat-value" id="dashboard-suspended-students">0</span>
+              <span class="stat-label">Suspended Students</span>
+            </div>
+          </a>
+        </div>
+
+        <!-- Prominent Faculty Management Section / Card (Phase 3) -->
+        <div class="card" style="margin-bottom: 1.5rem; border-left: 5px solid #059669; box-shadow: var(--shadow-md);">
+          <div class="card-body" style="padding: 1.75rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.25rem;">
+              <div style="max-width: 620px;">
+                <div style="display: inline-flex; align-items: center; gap: 0.5rem; background-color: rgba(16,185,129,0.1); color: #059669; padding: 0.2rem 0.65rem; border-radius: var(--radius-full); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.05em; margin-bottom: 0.5rem;">
+                  👨‍🏫 PHASE 3 ACTIVE MODULE
+                </div>
+                <h3 style="font-size: 1.375rem; font-weight: 800; letter-spacing: 0.03em; color: #059669; margin-bottom: 0.35rem;">
+                  FACULTY MANAGEMENT
+                </h3>
+                <p style="color: var(--text-muted); font-size: 0.9375rem; margin: 0; line-height: 1.5;">
+                  Manage faculty admissions, professional profiles, departments and academic appointments.
+                </p>
+              </div>
+
+              <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                <a href="add-faculty.html" class="btn btn-primary" style="padding: 0.65rem 1.25rem; font-weight: 700; display: inline-flex; align-items: center; gap: 0.5rem;">
+                  <span>+ Register New Faculty</span>
+                </a>
+                <a href="faculty.html" class="btn btn-secondary" style="padding: 0.65rem 1.25rem; font-weight: 700; display: inline-flex; align-items: center; gap: 0.5rem;">
+                  <span>Faculty Directory</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Faculty Real-Time Database Statistics Cards -->
+        <div class="stats-grid" style="margin-bottom: 2rem;">
+          <a href="faculty.html" class="stat-card" style="text-decoration: none; cursor: pointer;">
+            <div class="stat-icon-box" style="background-color: rgba(16,185,129,0.1); color: #059669;">👨‍🏫</div>
+            <div class="stat-info">
+              <span class="stat-value" id="dashboard-total-faculty">0</span>
+              <span class="stat-label">Total Faculty</span>
+            </div>
+          </a>
+
+          <a href="faculty.html?status=ACTIVE" class="stat-card" style="text-decoration: none; cursor: pointer;">
+            <div class="stat-icon-box" style="background-color: rgba(16,185,129,0.12); color: #059669;">✓</div>
+            <div class="stat-info">
+              <span class="stat-value" id="dashboard-active-faculty">0</span>
+              <span class="stat-label">Active Faculty</span>
+            </div>
+          </a>
+
+          <a href="faculty.html?status=INACTIVE" class="stat-card" style="text-decoration: none; cursor: pointer;">
+            <div class="stat-icon-box" style="background-color: rgba(100,116,139,0.12); color: #64748b;">⏸</div>
+            <div class="stat-info">
+              <span class="stat-value" id="dashboard-inactive-faculty">0</span>
+              <span class="stat-label">Inactive Faculty</span>
+            </div>
+          </a>
+
+          <a href="faculty.html?status=SUSPENDED" class="stat-card" style="text-decoration: none; cursor: pointer;">
+            <div class="stat-icon-box" style="background-color: rgba(239,68,68,0.12); color: #dc2626;">⚠️</div>
+            <div class="stat-info">
+              <span class="stat-value" id="dashboard-suspended-faculty">0</span>
+              <span class="stat-label">Suspended Faculty</span>
+            </div>
+          </a>
+        </div>
+
+        <!-- Academic Structure Management Section (Phase 4) -->
+        <div class="card" style="margin-bottom: 1.5rem; border-left: 5px solid #2563eb; box-shadow: var(--shadow-md);">
+          <div class="card-body" style="padding: 1.75rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.25rem;">
+              <div style="max-width: 620px;">
+                <div style="display: inline-flex; align-items: center; gap: 0.5rem; background-color: rgba(37,99,235,0.1); color: #2563eb; padding: 0.2rem 0.65rem; border-radius: var(--radius-full); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.05em; margin-bottom: 0.5rem;">
+                  🏛️ PHASE 4 ACTIVE MODULE
+                </div>
+                <h3 style="font-size: 1.375rem; font-weight: 800; letter-spacing: 0.03em; color: #2563eb; margin-bottom: 0.35rem;">
+                  ACADEMIC STRUCTURE
+                </h3>
+                <p style="color: var(--text-muted); font-size: 0.9375rem; margin: 0; line-height: 1.5;">
+                  Dynamic management for Degree Programs, Academic Departments, and Engineering Branches (CREATE ONCE → SELECT EVERYWHERE).
+                </p>
+              </div>
+
+              <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                <a href="programs.html" class="btn btn-primary" style="padding: 0.65rem 1.15rem; font-weight: 700;">
+                  🏛️ Manage Programs
+                </a>
+                <a href="departments.html" class="btn btn-secondary" style="padding: 0.65rem 1.15rem; font-weight: 700;">
+                  🏢 Departments
+                </a>
+                <a href="branches.html" class="btn btn-secondary" style="padding: 0.65rem 1.15rem; font-weight: 700;">
+                  🌿 Branches
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Academic Hierarchy Real-Time Statistics Cards -->
+        <div class="stats-grid" style="margin-bottom: 2rem;">
+          <a href="programs.html" class="stat-card" style="text-decoration: none; cursor: pointer;">
+            <div class="stat-icon-box" style="background-color: rgba(37,99,235,0.1); color: #2563eb;">🏛️</div>
+            <div class="stat-info">
+              <span class="stat-value" id="dashboard-total-programs">0</span>
+              <span class="stat-label">Degree Programs</span>
+            </div>
+          </a>
+
+          <a href="departments.html" class="stat-card" style="text-decoration: none; cursor: pointer;">
+            <div class="stat-icon-box" style="background-color: rgba(16,185,129,0.12); color: #059669;">🏢</div>
+            <div class="stat-info">
+              <span class="stat-value" id="dashboard-total-departments">0</span>
+              <span class="stat-label">Departments</span>
+            </div>
+          </a>
+
+          <a href="branches.html" class="stat-card" style="text-decoration: none; cursor: pointer;">
+            <div class="stat-icon-box" style="background-color: rgba(14,165,233,0.12); color: #0284c7;">🌿</div>
+            <div class="stat-info">
+              <span class="stat-value" id="dashboard-total-branches">0</span>
+              <span class="stat-label">Engineering Branches</span>
+            </div>
+          </a>
+
+          <a href="add-branch.html" class="stat-card" style="text-decoration: none; cursor: pointer; background: linear-gradient(135deg, rgba(37,99,235,0.04), rgba(37,99,235,0.08));">
+            <div class="stat-icon-box" style="background-color: rgba(37,99,235,0.12); color: #2563eb;">➕</div>
+            <div class="stat-info">
+              <span class="stat-value" style="font-size: 1.1rem; color: #2563eb;">Add Branch</span>
+              <span class="stat-label">Quick Academic Setup</span>
+            </div>
+          </a>
+        </div>
+
+        <!-- Phase 5: Semester + Academic Year + Curriculum + Subject Management Section -->
+        <div class="card" style="margin-bottom: 1.5rem; border-left: 5px solid #7c3aed; box-shadow: var(--shadow-md);">
+          <div class="card-body" style="padding: 1.75rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.25rem;">
+              <div style="max-width: 620px;">
+                <div style="display: inline-flex; align-items: center; gap: 0.5rem; background-color: rgba(124,58,237,0.1); color: #7c3aed; padding: 0.2rem 0.65rem; border-radius: var(--radius-full); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.05em; margin-bottom: 0.5rem;">
+                  📚 PHASE 5 ACTIVE MODULE
+                </div>
+                <h3 style="font-size: 1.375rem; font-weight: 800; letter-spacing: 0.03em; color: #7c3aed; margin-bottom: 0.35rem;">
+                  SEMESTER & CURRICULUM MANAGEMENT
+                </h3>
+                <p style="color: var(--text-muted); font-size: 0.9375rem; margin: 0; line-height: 1.5;">
+                  Manage Academic Years, Semesters, Centralized Subject Repository, and Versioned Curriculums.
+                </p>
+              </div>
+
+              <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                <a href="academic-years.html" class="btn btn-primary" style="padding: 0.65rem 1.15rem; font-weight: 700; background: #7c3aed; border-color: #7c3aed;">
+                  📅 Academic Years
+                </a>
+                <a href="semesters.html" class="btn btn-secondary" style="padding: 0.65rem 1.15rem; font-weight: 700;">
+                  🗓️ Semesters
+                </a>
+                <a href="subjects.html" class="btn btn-secondary" style="padding: 0.65rem 1.15rem; font-weight: 700;">
+                  📚 Subject Repo
+                </a>
+                <a href="curriculum.html" class="btn btn-secondary" style="padding: 0.65rem 1.15rem; font-weight: 700;">
+                  📑 Curriculum Schemes
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Phase 5 Real-Time Statistics Cards -->
+        <div class="stats-grid" style="margin-bottom: 2rem;">
+          <a href="academic-years.html" class="stat-card" style="text-decoration: none; cursor: pointer;">
+            <div class="stat-icon-box" style="background-color: rgba(124,58,237,0.1); color: #7c3aed;">📅</div>
+            <div class="stat-info">
+              <span class="stat-value" id="dashboard-total-ay">0</span>
+              <span class="stat-label">Academic Years</span>
+            </div>
+          </a>
+
+          <a href="semesters.html" class="stat-card" style="text-decoration: none; cursor: pointer;">
+            <div class="stat-icon-box" style="background-color: rgba(37,99,235,0.1); color: #2563eb;">🗓️</div>
+            <div class="stat-info">
+              <span class="stat-value" id="dashboard-total-semesters">0</span>
+              <span class="stat-label">Total Semesters</span>
+            </div>
+          </a>
+
+          <a href="subjects.html" class="stat-card" style="text-decoration: none; cursor: pointer;">
+            <div class="stat-icon-box" style="background-color: rgba(16,185,129,0.12); color: #059669;">📚</div>
+            <div class="stat-info">
+              <span class="stat-value" id="dashboard-total-subjects">0</span>
+              <span class="stat-label">Central Subjects</span>
+            </div>
+          </a>
+
+          <a href="curriculum.html" class="stat-card" style="text-decoration: none; cursor: pointer;">
+            <div class="stat-icon-box" style="background-color: rgba(234,88,12,0.12); color: #ea580c;">📑</div>
+            <div class="stat-info">
+              <span class="stat-value" id="dashboard-total-curriculums">0</span>
+              <span class="stat-label">Curriculum Schemes</span>
+            </div>
+          </a>
+        </div>
+
+        <!-- Prominent Teaching Assignment Management Section / Card (Phase 7) -->
+        <div class="card" style="margin-bottom: 1.5rem; border-left: 5px solid #4f46e5; box-shadow: var(--shadow-md);">
+          <div class="card-body" style="padding: 1.75rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.25rem;">
+              <div style="max-width: 620px;">
+                <div style="display: inline-flex; align-items: center; gap: 0.5rem; background-color: rgba(79,70,229,0.1); color: #4f46e5; padding: 0.2rem 0.65rem; border-radius: var(--radius-full); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.05em; margin-bottom: 0.5rem;">
+                  📋 PHASE 7 ACTIVE MODULE
+                </div>
+                <h3 style="font-size: 1.375rem; font-weight: 800; letter-spacing: 0.03em; color: #4f46e5; margin-bottom: 0.35rem;">
+                  TEACHING ASSIGNMENTS & FACULTY ALLOCATION
+                </h3>
+                <p style="color: var(--text-muted); font-size: 0.9375rem; margin: 0; line-height: 1.5;">
+                  Manage the central link between Faculty, Program, Branch, Semester, Subject, and Class Section.
+                </p>
+              </div>
+
+              <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                <a href="teaching-assignments.html" class="btn btn-outline" style="border-color: #4f46e5; color: #4f46e5; font-weight: 700;">
+                  View All Assignments
+                </a>
+                <a href="add-teaching-assignment.html" class="btn btn-primary" style="background-color: #4f46e5; border-color: #4f46e5; display: inline-flex; align-items: center; gap: 0.5rem;">
+                  <span>➕</span>
+                  <span>Assign Faculty</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Phase 7 Real-Time Statistics Cards -->
+        <div class="stats-grid" style="margin-bottom: 2rem;">
+          <a href="teaching-assignments.html" class="stat-card" style="text-decoration: none; cursor: pointer;">
+            <div class="stat-icon-box" style="background-color: rgba(79,70,229,0.12); color: #4f46e5;">📋</div>
+            <div class="stat-info">
+              <span class="stat-value" id="dashboard-total-assignments">0</span>
+              <span class="stat-label">Total Assignments</span>
+            </div>
+          </a>
+
+          <a href="teaching-assignments.html?status=ACTIVE" class="stat-card" style="text-decoration: none; cursor: pointer;">
+            <div class="stat-icon-box" style="background-color: rgba(16,185,129,0.12); color: #059669;">✓</div>
+            <div class="stat-info">
+              <span class="stat-value" id="dashboard-active-assignments">0</span>
+              <span class="stat-label">Active Assignments</span>
+            </div>
+          </a>
+
+          <a href="teaching-assignments.html" class="stat-card" style="text-decoration: none; cursor: pointer;">
+            <div class="stat-icon-box" style="background-color: rgba(37,99,235,0.12); color: #2563eb;">👨‍🏫</div>
+            <div class="stat-info">
+              <span class="stat-value" id="dashboard-assigned-faculty">0</span>
+              <span class="stat-label">Allocated Faculty</span>
+            </div>
+          </a>
+
+          <a href="teaching-assignments.html" class="stat-card" style="text-decoration: none; cursor: pointer;">
+            <div class="stat-icon-box" style="background-color: rgba(217,119,6,0.12); color: #d97706;">📚</div>
+            <div class="stat-info">
+              <span class="stat-value" id="dashboard-assigned-subjects">0</span>
+              <span class="stat-label">Subjects Covered</span>
+            </div>
+          </a>
+        </div>
+
+        <!-- Prominent Syllabus & Study Material Section (Phase 8) -->
+        <div class="card" style="margin-bottom: 1.5rem; border-left: 5px solid #0d9488; box-shadow: var(--shadow-md);">
+          <div class="card-body" style="padding: 1.75rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.25rem;">
+              <div style="max-width: 620px;">
+                <div style="display: inline-flex; align-items: center; gap: 0.5rem; background-color: rgba(13,148,136,0.1); color: #0d9488; padding: 0.2rem 0.65rem; border-radius: var(--radius-full); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.05em; margin-bottom: 0.5rem;">
+                  📖 PHASE 8 ACTIVE MODULE
+                </div>
+                <h3 style="font-size: 1.375rem; font-weight: 800; letter-spacing: 0.03em; color: #0d9488; margin-bottom: 0.35rem;">
+                  SYLLABUS & STUDY MATERIAL REPOSITORY
+                </h3>
+                <p style="color: var(--text-muted); font-size: 0.9375rem; margin: 0; line-height: 1.5;">
+                  Configure versioned academic syllabi and manage course materials uploaded by teaching faculty.
+                </p>
+              </div>
+
+              <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                <a href="syllabus.html" class="btn btn-outline" style="border-color: #0d9488; color: #0d9488; font-weight: 700;">
+                  📖 Syllabus Repository
+                </a>
+                <a href="add-syllabus.html" class="btn btn-secondary" style="font-weight: 700;">
+                  + Add Syllabus
+                </a>
+                <a href="study-materials.html" class="btn btn-primary" style="background-color: #0d9488; border-color: #0d9488; display: inline-flex; align-items: center; gap: 0.5rem;">
+                  📁 Study Materials
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Phase 8 Real-Time Statistics Cards -->
+        <div class="stats-grid" style="margin-bottom: 2rem;">
+          <a href="syllabus.html" class="stat-card" style="text-decoration: none; cursor: pointer;">
+            <div class="stat-icon-box" style="background-color: rgba(13,148,136,0.12); color: #0d9488;">📖</div>
+            <div class="stat-info">
+              <span class="stat-value" id="dashboard-total-syllabi">0</span>
+              <span class="stat-label">Total Syllabi</span>
+            </div>
+          </a>
+
+          <a href="syllabus.html?status=ACTIVE" class="stat-card" style="text-decoration: none; cursor: pointer;">
+            <div class="stat-icon-box" style="background-color: rgba(16,185,129,0.12); color: #059669;">✓</div>
+            <div class="stat-info">
+              <span class="stat-value" id="dashboard-active-syllabi">0</span>
+              <span class="stat-label">Active Schemes</span>
+            </div>
+          </a>
+
+          <a href="study-materials.html" class="stat-card" style="text-decoration: none; cursor: pointer;">
+            <div class="stat-icon-box" style="background-color: rgba(37,99,235,0.12); color: #2563eb;">📁</div>
+            <div class="stat-info">
+              <span class="stat-value" id="dashboard-total-materials">0</span>
+              <span class="stat-label">Uploaded Materials</span>
+            </div>
+          </a>
+
+          <a href="study-materials.html?visibility=PUBLISHED" class="stat-card" style="text-decoration: none; cursor: pointer;">
+            <div class="stat-icon-box" style="background-color: rgba(124,58,237,0.12); color: #7c3aed;">🌐</div>
+            <div class="stat-info">
+              <span class="stat-value" id="dashboard-published-materials">0</span>
+              <span class="stat-label">Published Live</span>
+            </div>
+          </a>
+        </div>
+
+        <!-- Prominent Examination Management Section (Phase 10) -->
+        <div class="card" style="margin-bottom: 1.5rem; border-left: 5px solid #6366f1; box-shadow: var(--shadow-md);">
+          <div class="card-body" style="padding: 1.75rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.25rem;">
+              <div style="max-width: 620px;">
+                <div style="display: inline-flex; align-items: center; gap: 0.5rem; background-color: rgba(99,102,241,0.1); color: #6366f1; padding: 0.2rem 0.65rem; border-radius: var(--radius-full); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.05em; margin-bottom: 0.5rem;">
+                  📝 PHASE 10 ACTIVE MODULE
+                </div>
+                <h3 style="font-size: 1.375rem; font-weight: 800; letter-spacing: 0.03em; color: #6366f1; margin-bottom: 0.35rem;">
+                  EXAMINATION & TIMETABLE MANAGEMENT
+                </h3>
+                <p style="color: var(--text-muted); font-size: 0.9375rem; margin: 0; line-height: 1.5;">
+                  Configure institutional examination cycles, manage subject paper schedules, conflict detection, and room allocations.
+                </p>
+              </div>
+
+              <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                <a href="examinations.html" class="btn btn-outline" style="border-color: #6366f1; color: #6366f1; font-weight: 700;">
+                  📝 Examinations
+                </a>
+                <a href="add-examination.html" class="btn btn-secondary" style="font-weight: 700;">
+                  + New Exam Cycle
+                </a>
+                <a href="exam-schedules.html" class="btn btn-primary" style="background-color: #6366f1; border-color: #6366f1; display: inline-flex; align-items: center; gap: 0.5rem;">
+                  ⏱️ Exam Schedules
+                </a>
+                <a href="exam-rooms.html" class="btn btn-outline" style="font-weight: 700;">
+                  🏢 Exam Rooms
+                </a>
+                <a href="exam-calendar.html" class="btn btn-outline" style="font-weight: 700;">
+                  📅 Exam Calendar
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Phase 10 Real-Time Statistics Cards -->
+        <div class="stats-grid" style="margin-bottom: 2rem;">
+          <a href="examinations.html" class="stat-card" style="text-decoration: none; cursor: pointer;">
+            <div class="stat-icon-box" style="background-color: rgba(99,102,241,0.12); color: #6366f1;">📝</div>
+            <div class="stat-info">
+              <span class="stat-value" id="dashboard-total-exams">0</span>
+              <span class="stat-label">Total Examinations</span>
+            </div>
+          </a>
+
+          <a href="examinations.html?status=PUBLISHED" class="stat-card" style="text-decoration: none; cursor: pointer;">
+            <div class="stat-icon-box" style="background-color: rgba(16,185,129,0.12); color: #059669;">✓</div>
+            <div class="stat-info">
+              <span class="stat-value" id="dashboard-published-exams">0</span>
+              <span class="stat-label">Published Exams</span>
+            </div>
+          </a>
+
+          <a href="exam-schedules.html" class="stat-card" style="text-decoration: none; cursor: pointer;">
+            <div class="stat-icon-box" style="background-color: rgba(37,99,235,0.12); color: #2563eb;">⏱️</div>
+            <div class="stat-info">
+              <span class="stat-value" id="dashboard-total-schedules">0</span>
+              <span class="stat-label">Scheduled Papers</span>
+            </div>
+          </a>
+
+          <a href="exam-rooms.html" class="stat-card" style="text-decoration: none; cursor: pointer;">
+            <div class="stat-icon-box" style="background-color: rgba(217,119,6,0.12); color: #d97706;">🏢</div>
+            <div class="stat-info">
+              <span class="stat-value" id="dashboard-active-rooms">0</span>
+              <span class="stat-label">Exam Rooms / Halls</span>
+            </div>
+          </a>
+        </div>
+
+        <!-- Phase 13: Notice Management & Institutional Broadcast System -->
+        <div class="card" style="margin-bottom: 1.5rem; border-left: 5px solid #0284c7; box-shadow: var(--shadow-md);">
+          <div class="card-body" style="padding: 1.75rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.25rem;">
+              <div style="max-width: 620px;">
+                <div style="display: inline-flex; align-items: center; gap: 0.5rem; background-color: rgba(2,132,199,0.1); color: #0284c7; padding: 0.2rem 0.65rem; border-radius: var(--radius-full); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.05em; margin-bottom: 0.5rem;">
+                  📢 PHASE 13 ACTIVE MODULE
+                </div>
+                <h3 style="font-size: 1.375rem; font-weight: 800; letter-spacing: 0.03em; color: #0284c7; margin-bottom: 0.35rem;">
+                  NOTICE MANAGEMENT SYSTEM
+                </h3>
+                <p style="color: var(--text-muted); font-size: 0.9375rem; margin: 0; line-height: 1.5;">
+                  Institutional announcements, circulars, target audience broadcasts, scheduling, and notice administration.
+                </p>
+              </div>
+
+              <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                <a href="notices.html" class="btn btn-secondary" style="padding: 0.65rem 1.15rem; font-weight: 700;">
+                  📢 All Notices
+                </a>
+                <a href="add-notice.html" class="btn btn-primary" style="padding: 0.65rem 1.15rem; font-weight: 700; background-color: #0284c7; border-color: #0284c7;">
+                  ➕ Create Notice
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Phase 13 Real-Time Notice Metrics Grid -->
+        <div class="stats-grid" style="margin-bottom: 2rem;">
+          <a href="notices.html" class="stat-card" style="text-decoration: none; cursor: pointer;">
+            <div class="stat-icon-box" style="background-color: rgba(2,132,199,0.1); color: #0284c7;">📢</div>
+            <div class="stat-info">
+              <span class="stat-value" id="dashboard-total-notices">0</span>
+              <span class="stat-label">Total Notices</span>
+            </div>
+          </a>
+
+          <a href="notices.html" class="stat-card" style="text-decoration: none; cursor: pointer;">
+            <div class="stat-icon-box" style="background-color: rgba(22,101,52,0.1); color: #166534;">🚀</div>
+            <div class="stat-info">
+              <span class="stat-value" id="dashboard-published-notices">0</span>
+              <span class="stat-label">Published</span>
+            </div>
+          </a>
+
+          <a href="notices.html" class="stat-card" style="text-decoration: none; cursor: pointer;">
+            <div class="stat-icon-box" style="background-color: rgba(55,48,163,0.1); color: #3730a3;">⏱️</div>
+            <div class="stat-info">
+              <span class="stat-value" id="dashboard-scheduled-notices">0</span>
+              <span class="stat-label">Scheduled</span>
+            </div>
+          </a>
+
+          <a href="notices.html" class="stat-card" style="text-decoration: none; cursor: pointer;">
+            <div class="stat-icon-box" style="background-color: rgba(153,27,27,0.1); color: #991b1b;">⚠️</div>
+            <div class="stat-info">
+              <span class="stat-value" id="dashboard-expired-notices">0</span>
+              <span class="stat-label">Expired</span>
+            </div>
+          </a>
+        </div>
+
+        <!-- Phase 14: Academic Discussions Oversight Section -->
+        <div class="card" style="margin-bottom: 1.5rem; border-left: 5px solid #2563eb; box-shadow: var(--shadow-md);">
+          <div class="card-body" style="padding: 1.75rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.25rem;">
+              <div style="max-width: 620px;">
+                <div style="display: inline-flex; align-items: center; gap: 0.5rem; background-color: rgba(37,99,235,0.1); color: #2563eb; padding: 0.2rem 0.65rem; border-radius: var(--radius-full); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.05em; margin-bottom: 0.5rem;">
+                  💬 PHASE 14 ACTIVE MODULE
+                </div>
+                <h3 style="font-size: 1.375rem; font-weight: 800; letter-spacing: 0.03em; color: #2563eb; margin-bottom: 0.35rem;">
+                  INSTITUTIONAL ACADEMIC DISCUSSIONS OVERSIGHT
+                </h3>
+                <p style="color: var(--text-muted); font-size: 0.9375rem; margin: 0; line-height: 1.5;">
+                  Monitor student-faculty subject discourse across all academic departments, supervise inquiry resolution rates, and manage archival lifecycle.
+                </p>
+              </div>
+
+              <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                <a href="discussions.html" class="btn btn-primary" style="padding: 0.65rem 1.15rem; font-weight: 700; background: #2563eb; border-color: #2563eb;">
+                  💬 View All Discussions
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- System Foundation Status Card -->
+
+        <div class="card" style="margin-bottom: 2rem;">
+          <div class="card-header">
+            <h3 class="card-title">Phase 1 Foundation Status</h3>
+            <span class="badge badge-active">Operational</span>
+          </div>
+          <div class="card-body">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem;">
+              <div style="background-color: var(--bg-surface-alt); padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                <div style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted);">Database</div>
+                <div style="font-weight: 700; color: var(--text-main); margin-top: 0.25rem;">Cloudflare D1 Database</div>
+                <div style="font-size: 0.8125rem; color: #059669; margin-top: 0.25rem;">✓ User Schema Ready</div>
+              </div>
+
+              <div style="background-color: var(--bg-surface-alt); padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                <div style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted);">Security</div>
+                <div style="font-weight: 700; color: var(--text-main); margin-top: 0.25rem;">JWT & bcrypt Hashing</div>
+                <div style="font-size: 0.8125rem; color: #059669; margin-top: 0.25rem;">✓ 256-bit Token Auth</div>
+              </div>
+
+              <div style="background-color: var(--bg-surface-alt); padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                <div style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted);">Access Control</div>
+                <div style="font-weight: 700; color: var(--text-main); margin-top: 0.25rem;">Role-Based Middleware</div>
+                <div style="font-size: 0.8125rem; color: #059669; margin-top: 0.25rem;">✓ Strict OWNER Guard</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Academic Modules Placeholder -->
+        <div class="placeholder-box">
+          <div class="placeholder-icon">📦</div>
+          <div class="placeholder-title">Academic & Student Modules</div>
+          <div class="placeholder-text">
+            Student Admission, Faculty Management, Attendance, Results, Examinations, and Assignments will be introduced in future phases. Foundation is established.
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../scripts/api.js"></script>
+  <script src="../scripts/auth.js"></script>
+  <script src="../scripts/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Enforce OWNER role on this page
+      if (window.auth.protectPage('OWNER')) {
+        window.auth.populateDashboardUI();
+
+        // Fetch live student statistics
+        api.get('/api/students/stats')
+          .then((res) => {
+            if (res.success && res.stats) {
+              const totalEl = document.getElementById('dashboard-total-students');
+              const activeEl = document.getElementById('dashboard-active-students');
+              const inactiveEl = document.getElementById('dashboard-inactive-students');
+              const suspendedEl = document.getElementById('dashboard-suspended-students');
+
+              if (totalEl) totalEl.textContent = res.stats.total ?? 0;
+              if (activeEl) activeEl.textContent = res.stats.active ?? 0;
+              if (inactiveEl) inactiveEl.textContent = res.stats.inactive ?? 0;
+              if (suspendedEl) suspendedEl.textContent = res.stats.suspended ?? 0;
+            }
+          })
+          .catch((e) => console.warn('[Student Stats]', e.message));
+
+        // Fetch live faculty statistics (Phase 3)
+        api.get('/api/faculty/stats')
+          .then((res) => {
+            if (res.success && res.stats) {
+              const totalEl = document.getElementById('dashboard-total-faculty');
+              const activeEl = document.getElementById('dashboard-active-faculty');
+              const inactiveEl = document.getElementById('dashboard-inactive-faculty');
+              const suspendedEl = document.getElementById('dashboard-suspended-faculty');
+
+              if (totalEl) totalEl.textContent = res.stats.total ?? 0;
+              if (activeEl) activeEl.textContent = res.stats.active ?? 0;
+              if (inactiveEl) inactiveEl.textContent = res.stats.inactive ?? 0;
+              if (suspendedEl) suspendedEl.textContent = res.stats.suspended ?? 0;
+            }
+          })
+          .catch((e) => console.warn('[Faculty Stats]', e.message));
+
+        // Fetch live academic statistics (Phase 4)
+        api.get('/api/programs/stats')
+          .then((res) => {
+            if (res.success && res.stats) {
+              const el = document.getElementById('dashboard-total-programs');
+              if (el) el.textContent = res.stats.total ?? 0;
+            }
+          })
+          .catch((e) => console.warn('[Programs Stats]', e.message));
+
+        api.get('/api/departments/stats')
+          .then((res) => {
+            if (res.success && res.stats) {
+              const el = document.getElementById('dashboard-total-departments');
+              if (el) el.textContent = res.stats.total ?? 0;
+            }
+          })
+          .catch((e) => console.warn('[Departments Stats]', e.message));
+
+        api.get('/api/branches/stats')
+          .then((res) => {
+            if (res.success && res.stats) {
+              const el = document.getElementById('dashboard-total-branches');
+              if (el) el.textContent = res.stats.total ?? 0;
+            }
+          })
+          .catch((e) => console.warn('[Branches Stats]', e.message));
+
+        // Fetch live academic structure statistics (Phase 5)
+        api.get('/api/academic-years/stats')
+          .then((res) => {
+            if (res.success && res.stats) {
+              const el = document.getElementById('dashboard-total-ay');
+              if (el) el.textContent = res.stats.total ?? 0;
+            }
+          })
+          .catch((e) => console.warn('[AY Stats]', e.message));
+
+        api.get('/api/semesters/stats')
+          .then((res) => {
+            if (res.success && res.stats) {
+              const el = document.getElementById('dashboard-total-semesters');
+              if (el) el.textContent = res.stats.total ?? 0;
+            }
+          })
+          .catch((e) => console.warn('[Semesters Stats]', e.message));
+
+        api.get('/api/subjects/stats')
+          .then((res) => {
+            if (res.success && res.stats) {
+              const el = document.getElementById('dashboard-total-subjects');
+              if (el) el.textContent = res.stats.total ?? 0;
+            }
+          })
+          .catch((e) => console.warn('[Subjects Stats]', e.message));
+
+        api.get('/api/curriculums/stats')
+          .then((res) => {
+            if (res.success && res.stats) {
+              const el = document.getElementById('dashboard-total-curriculums');
+              if (el) el.textContent = res.stats.total ?? 0;
+            }
+          })
+          .catch((e) => console.warn('[Curriculums Stats]', e.message));
+
+        // Fetch live teaching assignment statistics (Phase 7)
+        api.get('/api/teaching-assignments/stats')
+          .then((res) => {
+            if (res.success && res.stats) {
+              const elTotal = document.getElementById('dashboard-total-assignments');
+              const elActive = document.getElementById('dashboard-active-assignments');
+              const elFac = document.getElementById('dashboard-assigned-faculty');
+              const elSub = document.getElementById('dashboard-assigned-subjects');
+              if (elTotal) elTotal.textContent = res.stats.total ?? 0;
+              if (elActive) elActive.textContent = res.stats.active ?? 0;
+              if (elFac) elFac.textContent = res.stats.uniqueFacultyAssigned ?? 0;
+              if (elSub) elSub.textContent = res.stats.uniqueSubjectsAssigned ?? 0;
+            }
+          })
+          .catch((e) => console.warn('[Teaching Assignments Stats]', e.message));
+
+        // Fetch live syllabus & study material statistics (Phase 8)
+        api.get('/api/syllabus')
+          .then((res) => {
+            if (res.success && res.syllabi) {
+              const elTotal = document.getElementById('dashboard-total-syllabi');
+              const elActive = document.getElementById('dashboard-active-syllabi');
+              if (elTotal) elTotal.textContent = res.syllabi.length;
+              if (elActive) elActive.textContent = res.syllabi.filter(s => s.status === 'ACTIVE').length;
+            }
+          })
+          .catch((e) => console.warn('[Syllabi Stats]', e.message));
+
+        api.get('/api/study-materials')
+          .then((res) => {
+            if (res.success && res.materials) {
+              const elTotal = document.getElementById('dashboard-total-materials');
+              const elPub = document.getElementById('dashboard-published-materials');
+              if (elTotal) elTotal.textContent = res.materials.length;
+              if (elPub) elPub.textContent = res.materials.filter(m => m.visibility === 'PUBLISHED').length;
+            }
+          })
+          .catch((e) => console.warn('[Study Materials Stats]', e.message));
+
+        // Fetch live examination statistics (Phase 10)
+        api.get('/api/examinations/stats')
+          .then((res) => {
+            if (res.success && res.stats) {
+              const elExams = document.getElementById('dashboard-total-exams');
+              const elPub = document.getElementById('dashboard-published-exams');
+              const elSched = document.getElementById('dashboard-total-schedules');
+              const elRooms = document.getElementById('dashboard-active-rooms');
+              if (elExams) elExams.textContent = res.stats.totalExaminations ?? 0;
+              if (elPub) elPub.textContent = res.stats.publishedExaminations ?? 0;
+              if (elSched) elSched.textContent = res.stats.totalSchedules ?? 0;
+              if (elRooms) elRooms.textContent = res.stats.activeRooms ?? 0;
+            }
+          })
+          .catch((e) => console.warn('[Examination Stats]', e.message));
+
+        // Fetch live notice statistics (Phase 13 Step 1)
+        api.get('/api/notices/stats')
+          .then((res) => {
+            if (res.success && res.stats) {
+              const elTotal = document.getElementById('dashboard-total-notices');
+              const elPub = document.getElementById('dashboard-published-notices');
+              const elSched = document.getElementById('dashboard-scheduled-notices');
+              const elExp = document.getElementById('dashboard-expired-notices');
+              if (elTotal) elTotal.textContent = res.stats.total ?? 0;
+              if (elPub) elPub.textContent = res.stats.published ?? 0;
+              if (elSched) elSched.textContent = res.stats.scheduled ?? 0;
+              if (elExp) elExp.textContent = res.stats.expired ?? 0;
+            }
+          })
+          .catch((e) => console.warn('[Notice Stats]', e.message));
+      }
+
+
+      // Sidebar mobile drawer toggler
+      const sidebar = document.getElementById('portal-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      const toggleBtn = document.getElementById('btn-toggle-sidebar');
+
+      if (toggleBtn && sidebar && backdrop) {
+        toggleBtn.addEventListener('click', () => {
+          sidebar.classList.toggle('show');
+          backdrop.classList.toggle('show');
+        });
+
+        backdrop.addEventListener('click', () => {
+          sidebar.classList.remove('show');
+          backdrop.classList.remove('show');
+        });
+      }
+    });
+  </script>
+  <script src="../config/brand.js"></script>
+  <script src="../scripts/brand.js"></script>
+  <script src="../scripts/animations.js"></script>
+</body>
+</html>

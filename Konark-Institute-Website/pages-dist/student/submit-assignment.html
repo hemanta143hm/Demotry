@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Submit Assignment | Student Portal | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .submission-box {
+      background: var(--bg-card, #ffffff);
+      border: 1px solid var(--border-color, #e2e8f0);
+      border-radius: var(--radius-md, 8px);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .asgn-info-banner {
+      background: #f8fafc;
+      border-left: 4px solid var(--kist-primary, #0f4c81);
+      padding: 1rem 1.25rem;
+      border-radius: 4px;
+      margin-bottom: 1.5rem;
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.75rem;
+      font-size: 0.875rem;
+      margin-top: 0.75rem;
+    }
+    .tab-btn {
+      padding: 0.5rem 1rem;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      cursor: pointer;
+      border-radius: 6px 6px 0 0;
+      font-weight: 600;
+      font-size: 0.875rem;
+    }
+    .tab-btn.active {
+      background: #ffffff;
+      border-bottom-color: transparent;
+      color: var(--kist-primary, #0f4c81);
+    }
+    .tab-content {
+      border: 1px solid #cbd5e1;
+      border-top: none;
+      padding: 1.25rem;
+      border-radius: 0 0 6px 6px;
+      background: #ffffff;
+      margin-bottom: 1.5rem;
+    }
+    .badge-status {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .badge-evaluated { background: #dcfce7; color: #166534; }
+    .badge-submitted { background: #e0f2fe; color: #075985; }
+    .badge-late { background: #fef3c7; color: #92400e; }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Student Portal</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="materials.html" class="sidebar-link">
+            <span class="sidebar-icon">📚</span>
+            <span>Study Materials</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="assignments.html" class="sidebar-link active">
+            <span class="sidebar-icon">📝</span>
+            <span>Assignments</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="attendance.html" class="sidebar-link">
+            <span class="sidebar-icon">📅</span>
+            <span>My Attendance</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="timetable.html" class="sidebar-link">
+            <span class="sidebar-icon">🕒</span>
+            <span>Exam Schedule</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="results.html" class="sidebar-link">
+            <span class="sidebar-icon">🎓</span>
+            <span>Semester Results</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="profile.html" class="sidebar-link">
+            <span class="sidebar-icon">👤</span>
+            <span>My Profile</span>
+          </a>
+        </li>
+        <li class="sidebar-item" style="margin-top: 2rem;">
+          <a href="#" id="btn-logout" class="sidebar-link text-danger">
+            <span class="sidebar-icon">🚪</span>
+            <span>Logout</span>
+          </a>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="portal-main">
+      <!-- Top Header -->
+      <header class="portal-header">
+        <div class="portal-header-left">
+          <button class="mobile-menu-btn" id="sidebar-toggle" aria-label="Toggle Navigation">☰</button>
+          <div class="portal-breadcrumb">
+            <a href="dashboard.html">Dashboard</a> &rsaquo; 
+            <a href="assignments.html">Assignments</a> &rsaquo; 
+            <span id="breadcrumb-title">Submit Work</span>
+          </div>
+        </div>
+        <div class="portal-header-right">
+          <span class="badge" style="background:#e0f2fe; color:#0369a1; font-weight: 600;">Student</span>
+        </div>
+      </header>
+
+      <div class="portal-content" style="max-width: 900px; margin: 0 auto;">
+        
+        <!-- Assignment Information Card -->
+        <div id="loading-spinner" class="card" style="text-align: center; padding: 2rem;">
+          <p class="text-muted">Loading assignment details...</p>
+        </div>
+
+        <div id="assignment-container" style="display: none;">
+          <div class="asgn-info-banner">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.5rem;">
+              <div>
+                <h2 id="asgn-title" style="margin: 0 0 0.25rem 0; font-size: 1.3rem; color: var(--kist-primary, #0f4c81);">Assignment Title</h2>
+                <div id="asgn-subject" class="text-muted" style="font-size: 0.9rem; font-weight: 600;">Subject Name</div>
+              </div>
+              <div id="asgn-status-badge"></div>
+            </div>
+
+            <div class="info-grid">
+              <div><strong>Instructor:</strong> <span id="asgn-faculty">—</span></div>
+              <div><strong>Due Date:</strong> <span id="asgn-due-date">—</span></div>
+              <div><strong>Maximum Marks:</strong> <span id="asgn-max-marks">—</span></div>
+              <div><strong>Section:</strong> <span id="asgn-section">—</span></div>
+              <div><strong>Late Submission:</strong> <span id="asgn-late-allowed">—</span></div>
+              <div><strong>Max File Size:</strong> <span id="asgn-max-size">25 MB</span></div>
+            </div>
+
+            <div id="asgn-instructions-box" style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid #e2e8f0; font-size: 0.875rem;">
+              <strong>Instructions:</strong>
+              <p id="asgn-instructions" style="margin: 0.25rem 0 0 0; color: #475569; white-space: pre-wrap;">—</p>
+            </div>
+          </div>
+
+          <!-- Existing Submissions History -->
+          <div id="submissions-history-box" class="submission-box" style="display: none;">
+            <h3 style="margin-top: 0; font-size: 1.1rem; color: var(--kist-primary, #0f4c81);">Your Submission History</h3>
+            <div id="submissions-list"></div>
+          </div>
+
+          <!-- Submission Form Box -->
+          <div id="submission-form-container" class="submission-box">
+            <h3 id="form-heading" style="margin-top: 0; font-size: 1.1rem; color: var(--kist-primary, #0f4c81);">Submit Your Work</h3>
+            <p class="text-muted" style="font-size: 0.85rem; margin-bottom: 1rem;">
+              You can upload a document/file, provide an external repository/drive link, or write a direct text response.
+            </p>
+
+            <!-- Mode Tabs -->
+            <div style="display: flex; gap: 2px;">
+              <button type="button" class="tab-btn active" id="tab-file" onclick="switchTab('file')">📁 File Upload</button>
+              <button type="button" class="tab-btn" id="tab-text" onclick="switchTab('text')">✍️ Text Response</button>
+              <button type="button" class="tab-btn" id="tab-link" onclick="switchTab('link')">🔗 External Link</button>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="tab-content">
+              <!-- File Upload Panel -->
+              <div id="panel-file">
+                <div class="form-group">
+                  <label class="form-label">Select File to Upload <span class="text-danger">*</span></label>
+                  <input type="file" id="submission-file" class="form-control" style="padding: 0.5rem;">
+                  <div class="text-muted" style="font-size: 0.75rem; margin-top: 0.25rem;" id="file-restrictions-text">
+                    Allowed formats: PDF, DOC, DOCX, PPT, PPTX, XLS, XLSX, TXT, ZIP, Images. Max size: 25 MB.
+                  </div>
+                </div>
+              </div>
+
+              <!-- Text Response Panel -->
+              <div id="panel-text" style="display: none;">
+                <div class="form-group">
+                  <label class="form-label">Written Response / Code / Answer <span class="text-danger">*</span></label>
+                  <textarea id="submission-text" class="form-control" rows="8" placeholder="Type or paste your assignment solution here..."></textarea>
+                  <div class="text-muted" style="font-size: 0.75rem; margin-top: 0.25rem;">Maximum 10,000 characters.</div>
+                </div>
+              </div>
+
+              <!-- External Link Panel -->
+              <div id="panel-link" style="display: none;">
+                <div class="form-group">
+                  <label class="form-label">Project / Resource URL <span class="text-danger">*</span></label>
+                  <input type="url" id="submission-link" class="form-control" placeholder="https://github.com/... or https://drive.google.com/...">
+                  <div class="text-muted" style="font-size: 0.75rem; margin-top: 0.25rem;">Must start with http:// or https://</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Submit Button & Feedback -->
+            <div id="submission-alert" style="display: none; margin-bottom: 1rem; padding: 0.75rem; border-radius: 6px; font-size: 0.85rem;"></div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+              <a href="assignments.html" class="btn btn-secondary">Cancel</a>
+              <button type="button" id="btn-submit" class="btn btn-primary" onclick="submitWork()">Submit Assignment</button>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const token = localStorage.getItem('kist_token') || sessionStorage.getItem('kist_token');
+    const user = JSON.parse(localStorage.getItem('kist_user') || sessionStorage.getItem('kist_user') || '{}');
+
+    if (!token || user.role !== 'STUDENT') {
+      window.location.href = '../login.html';
+    }
+
+    document.getElementById('btn-logout')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      localStorage.clear();
+      sessionStorage.clear();
+      window.location.href = '../login.html';
+    });
+
+    // Mobile sidebar toggle
+    const sidebar = document.getElementById('portal-sidebar');
+    const backdrop = document.getElementById('sidebar-backdrop');
+    document.getElementById('sidebar-toggle')?.addEventListener('click', () => {
+      sidebar?.classList.toggle('open');
+      backdrop?.classList.toggle('active');
+    });
+    backdrop?.addEventListener('click', () => {
+      sidebar?.classList.remove('open');
+      backdrop?.classList.remove('active');
+    });
+
+    let currentMode = 'file';
+    let loadedAssignment = null;
+    let existingSubmissions = [];
+
+    function switchTab(mode) {
+      currentMode = mode;
+      document.getElementById('tab-file').classList.toggle('active', mode === 'file');
+      document.getElementById('tab-text').classList.toggle('active', mode === 'text');
+      document.getElementById('tab-link').classList.toggle('active', mode === 'link');
+
+      document.getElementById('panel-file').style.display = mode === 'file' ? 'block' : 'none';
+      document.getElementById('panel-text').style.display = mode === 'text' ? 'block' : 'none';
+      document.getElementById('panel-link').style.display = mode === 'link' ? 'block' : 'none';
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const assignmentId = urlParams.get('id');
+
+    if (!assignmentId) {
+      alert('Assignment ID is required.');
+      window.location.href = 'assignments.html';
+    }
+
+    async function loadAssignmentAndSubmissions() {
+      try {
+        // Fetch assignment
+        const resAsgn = await fetch(`/api/assignments/${assignmentId}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const asgnData = await resAsgn.json();
+
+        if (!asgnData.success || !asgnData.data) {
+          document.getElementById('loading-spinner').innerHTML = `
+            <div class="text-danger" style="padding: 2rem;">${asgnData.message || 'Unable to load assignment.'}</div>
+            <a href="assignments.html" class="btn btn-sm btn-secondary">Back to Assignments</a>
+          `;
+          return;
+        }
+
+        loadedAssignment = asgnData.data;
+
+        // Populate info banner
+        document.getElementById('asgn-title').textContent = loadedAssignment.title;
+        document.getElementById('breadcrumb-title').textContent = loadedAssignment.title;
+        document.getElementById('asgn-subject').textContent = loadedAssignment.subjectId
+          ? `${loadedAssignment.subjectId.subjectCode || ''} - ${loadedAssignment.subjectId.subjectName || ''}`
+          : '—';
+        document.getElementById('asgn-faculty').textContent = loadedAssignment.facultyId ? loadedAssignment.facultyId.name : '—';
+        document.getElementById('asgn-due-date').textContent = loadedAssignment.dueDate ? new Date(loadedAssignment.dueDate).toLocaleString() : '—';
+        document.getElementById('asgn-max-marks').textContent = loadedAssignment.maximumMarks;
+        document.getElementById('asgn-section').textContent = loadedAssignment.section || 'All';
+        document.getElementById('asgn-late-allowed').textContent = loadedAssignment.lateSubmissionAllowed ? 'Allowed' : 'Not Allowed';
+        document.getElementById('asgn-instructions').textContent = loadedAssignment.instructions || 'No special instructions provided.';
+
+        const now = new Date();
+        const dueDate = new Date(loadedAssignment.dueDate);
+        const isPastDue = now > dueDate;
+
+        let statusBadge = '<span class="badge-status badge-evaluated">OPEN</span>';
+        if (isPastDue) {
+          statusBadge = loadedAssignment.lateSubmissionAllowed
+            ? '<span class="badge-status badge-late">LATE SUBMISSIONS ONLY</span>'
+            : '<span class="badge-status" style="background:#fee2e2; color:#991b1b;">CLOSED</span>';
+        }
+        document.getElementById('asgn-status-badge').innerHTML = statusBadge;
+
+        // Fetch student's prior submissions for this assignment
+        const resSubs = await fetch(`/api/assignment-submissions/my?assignmentId=${assignmentId}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const subsData = await resSubs.json();
+
+        existingSubmissions = (subsData.success && subsData.data) ? subsData.data : [];
+        renderSubmissionsHistory();
+
+        // Check if submission form should be shown or disabled
+        if (isPastDue && !loadedAssignment.lateSubmissionAllowed) {
+          document.getElementById('submission-form-container').innerHTML = `
+            <div style="text-align:center; padding: 1.5rem;">
+              <p class="text-danger" style="font-weight: 600; margin: 0;">The due date for this assignment has passed and late submissions are disabled.</p>
+            </div>
+          `;
+        }
+
+        document.getElementById('loading-spinner').style.display = 'none';
+        document.getElementById('assignment-container').style.display = 'block';
+
+      } catch (err) {
+        console.error(err);
+        document.getElementById('loading-spinner').innerHTML = `
+          <div class="text-danger" style="padding: 2rem;">Error communicating with server.</div>
+        `;
+      }
+    }
+
+    function renderSubmissionsHistory() {
+      const historyBox = document.getElementById('submissions-history-box');
+      const list = document.getElementById('submissions-list');
+
+      if (existingSubmissions.length === 0) {
+        historyBox.style.display = 'none';
+        return;
+      }
+
+      historyBox.style.display = 'block';
+      list.innerHTML = '';
+
+      existingSubmissions.forEach(sub => {
+        const item = document.createElement('div');
+        item.style.cssText = 'border-bottom: 1px solid #e2e8f0; padding: 0.75rem 0;';
+
+        const submittedTime = new Date(sub.submittedAt).toLocaleString();
+        let statusBadge = `<span class="badge-status badge-submitted">${sub.status}</span>`;
+        if (sub.status === 'EVALUATED') {
+          statusBadge = `<span class="badge-status badge-evaluated">EVALUATED (${sub.marks} / ${loadedAssignment.maximumMarks})</span>`;
+        } else if (sub.lateSubmission || sub.status === 'LATE') {
+          statusBadge = `<span class="badge-status badge-late">LATE SUBMISSION</span>`;
+        }
+
+        item.innerHTML = `
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap;">
+            <div>
+              <strong>Attempt #${sub.attempt}</strong> &bull; <span class="text-muted" style="font-size:0.85rem;">Submitted on ${submittedTime}</span>
+              ${sub.fileName ? `<div style="font-size: 0.85rem; margin-top: 0.25rem;">📄 File: <a href="/api/assignment-submissions/download/${sub.storageReference}" target="_blank" style="color:var(--kist-primary);">${sub.fileName}</a></div>` : ''}
+              ${sub.externalLink ? `<div style="font-size: 0.85rem; margin-top: 0.25rem;">🔗 Link: <a href="${sub.externalLink}" target="_blank" style="color:var(--kist-primary);">${sub.externalLink}</a></div>` : ''}
+              ${sub.textResponse ? `<div style="font-size: 0.85rem; margin-top: 0.25rem; background:#f8fafc; padding:0.5rem; border-radius:4px;">${sub.textResponse}</div>` : ''}
+            </div>
+            <div>${statusBadge}</div>
+          </div>
+          ${sub.status === 'EVALUATED' ? `
+            <div style="margin-top: 0.5rem; background: #f0fdf4; border-left: 3px solid #16a34a; padding: 0.5rem 0.75rem; border-radius: 4px; font-size: 0.85rem;">
+              <strong>Faculty Feedback:</strong> ${sub.feedback || 'No feedback provided.'}
+            </div>
+          ` : ''}
+        `;
+        list.appendChild(item);
+      });
+
+      // Adjust heading if resubmission
+      document.getElementById('form-heading').textContent = `Submit Resubmission (Attempt #${existingSubmissions.length + 1})`;
+    }
+
+    async function submitWork() {
+      const alertBox = document.getElementById('submission-alert');
+      alertBox.style.display = 'none';
+
+      const payload = {
+        assignmentId: loadedAssignment._id,
+      };
+
+      if (currentMode === 'file') {
+        const fileInput = document.getElementById('submission-file');
+        if (!fileInput.files || fileInput.files.length === 0) {
+          alertBox.className = 'bg-danger text-white';
+          alertBox.textContent = 'Please choose a file to upload.';
+          alertBox.style.display = 'block';
+          return;
+        }
+
+        const file = fileInput.files[0];
+        payload.fileName = file.name;
+        payload.fileSize = file.size;
+        payload.mimeType = file.type;
+
+        // Read file as base64
+        try {
+          payload.fileData = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = (e) => reject(e);
+            reader.readAsDataURL(file);
+          });
+        } catch (e) {
+          alertBox.className = 'bg-danger text-white';
+          alertBox.textContent = 'Failed to read file from your system.';
+          alertBox.style.display = 'block';
+          return;
+        }
+      } else if (currentMode === 'text') {
+        const text = document.getElementById('submission-text').value.trim();
+        if (!text) {
+          alertBox.className = 'bg-danger text-white';
+          alertBox.textContent = 'Please enter your written solution before submitting.';
+          alertBox.style.display = 'block';
+          return;
+        }
+        payload.textResponse = text;
+      } else if (currentMode === 'link') {
+        const link = document.getElementById('submission-link').value.trim();
+        if (!link || !/^https?:\/\/.+/i.test(link)) {
+          alertBox.className = 'bg-danger text-white';
+          alertBox.textContent = 'Please enter a valid external link starting with http:// or https://';
+          alertBox.style.display = 'block';
+          return;
+        }
+        payload.externalLink = link;
+      }
+
+      const btn = document.getElementById('btn-submit');
+      btn.disabled = true;
+      btn.textContent = 'Submitting...';
+
+      try {
+        const res = await fetch('/api/assignment-submissions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        if (data.success) {
+          alertBox.className = 'bg-success text-white';
+          alertBox.textContent = data.message || 'Assignment submitted successfully!';
+          alertBox.style.display = 'block';
+
+          // Reset inputs
+          document.getElementById('submission-file').value = '';
+          document.getElementById('submission-text').value = '';
+          document.getElementById('submission-link').value = '';
+
+          // Reload history
+          await loadAssignmentAndSubmissions();
+        } else {
+          alertBox.className = 'bg-danger text-white';
+          alertBox.textContent = data.message || 'Submission failed.';
+          alertBox.style.display = 'block';
+        }
+      } catch (err) {
+        console.error(err);
+        alertBox.className = 'bg-danger text-white';
+        alertBox.textContent = 'Network error while submitting work.';
+        alertBox.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Submit Assignment';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadAssignmentAndSubmissions);
+  </script>
+</body>
+</html>

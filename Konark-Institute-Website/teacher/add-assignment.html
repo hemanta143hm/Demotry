@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Assignment | Faculty Portal | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.25rem;
+    }
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      font-size: 0.875rem;
+    }
+    .required-star {
+      color: #ef4444;
+      margin-left: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Faculty Portal</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="subjects.html" class="sidebar-link">
+            <span class="sidebar-icon">📚</span>
+            <span>My Subjects</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="assignments.html" class="sidebar-link active">
+            <span class="sidebar-icon">📝</span>
+            <span>Assignments</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="attendance.html" class="sidebar-link">
+            <span class="sidebar-icon">📋</span>
+            <span>Attendance</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="exam-schedule.html" class="sidebar-link">
+            <span class="sidebar-icon">📅</span>
+            <span>Exam Schedule</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="marks.html" class="sidebar-link">
+            <span class="sidebar-icon">✍️</span>
+            <span>Enter Marks</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="results.html" class="sidebar-link">
+            <span class="sidebar-icon">🏆</span>
+            <span>Class Results</span>
+          </a>
+        </li>
+        <li class="sidebar-item" style="margin-top: 2rem;">
+          <a href="#" class="sidebar-link" id="logout-btn" style="color: var(--kist-danger, #ef4444);">
+            <span class="sidebar-icon">🚪</span>
+            <span>Logout</span>
+          </a>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="portal-main">
+      <header class="portal-header">
+        <div style="display: flex; align-items: center; gap: 1rem;">
+          <button class="mobile-nav-toggle" id="mobile-sidebar-toggle" aria-label="Toggle Sidebar">☰</button>
+          <div>
+            <h1 class="page-title" style="margin-bottom: 0.25rem;">Create New Assignment</h1>
+            <p class="text-muted" style="font-size: 0.875rem;">Create an assignment for your assigned subjects and sections</p>
+          </div>
+        </div>
+        <div>
+          <a href="assignments.html" class="btn btn-secondary">Back to Assignments</a>
+        </div>
+      </header>
+
+      <main class="portal-content">
+        <div class="card" style="max-width: 900px; margin: 0 auto; padding: 2rem;">
+          <div id="error-alert" style="display: none; padding: 1rem; margin-bottom: 1.5rem; background: #fee2e2; color: #991b1b; border-radius: 6px; font-weight: 500;"></div>
+          <div id="success-alert" style="display: none; padding: 1rem; margin-bottom: 1.5rem; background: #dcfce7; color: #166534; border-radius: 6px; font-weight: 500;"></div>
+
+          <form id="assignment-form">
+            <div class="form-grid">
+              <!-- Assigned Teaching Assignment / Subject Selection -->
+              <div class="form-group" style="grid-column: 1 / -1;">
+                <label for="teaching-assignment-select">Subject & Class Roster <span class="required-star">*</span></label>
+                <select id="teaching-assignment-select" class="form-control" required>
+                  <option value="">-- Select Your Assigned Subject & Section --</option>
+                </select>
+                <small class="text-muted" style="margin-top: 4px; display: block;">
+                  Only courses assigned to you in the official Teaching Allocation are available.
+                </small>
+              </div>
+
+              <!-- Title -->
+              <div class="form-group" style="grid-column: 1 / -1;">
+                <label for="assignment-title">Assignment Title <span class="required-star">*</span></label>
+                <input type="text" id="assignment-title" class="form-control" placeholder="e.g. Module 3: Binary Search Tree Implementation" required maxlength="200">
+              </div>
+
+              <!-- Assignment Type -->
+              <div class="form-group">
+                <label for="assignment-type">Assignment Type <span class="required-star">*</span></label>
+                <select id="assignment-type" class="form-control" required>
+                  <option value="HOMEWORK">HOMEWORK</option>
+                  <option value="LAB">LAB</option>
+                  <option value="QUIZ">QUIZ</option>
+                  <option value="PROJECT">PROJECT</option>
+                  <option value="PRESENTATION">PRESENTATION</option>
+                  <option value="CASE_STUDY">CASE_STUDY</option>
+                  <option value="OTHER">OTHER</option>
+                </select>
+              </div>
+
+              <!-- Maximum Marks -->
+              <div class="form-group">
+                <label for="maximum-marks">Maximum Marks <span class="required-star">*</span></label>
+                <input type="number" id="maximum-marks" class="form-control" value="100" min="0" required>
+              </div>
+
+              <!-- Start Date -->
+              <div class="form-group">
+                <label for="start-date">Start Date & Time <span class="required-star">*</span></label>
+                <input type="datetime-local" id="start-date" class="form-control" required>
+              </div>
+
+              <!-- Due Date -->
+              <div class="form-group">
+                <label for="due-date">Due Date & Time <span class="required-star">*</span></label>
+                <input type="datetime-local" id="due-date" class="form-control" required>
+              </div>
+
+              <!-- Allowed File Types -->
+              <div class="form-group">
+                <label for="allowed-file-types">Allowed File Extensions</label>
+                <input type="text" id="allowed-file-types" class="form-control" value=".pdf, .doc, .docx, .zip, .txt" placeholder="e.g. .pdf, .zip, .docx">
+                <small class="text-muted">Comma-separated extensions</small>
+              </div>
+
+              <!-- Max File Size (MB) -->
+              <div class="form-group">
+                <label for="max-file-size">Maximum File Size (MB)</label>
+                <input type="number" id="max-file-size" class="form-control" value="25" min="1" max="100">
+              </div>
+
+              <!-- Status -->
+              <div class="form-group">
+                <label for="assignment-status">Initial Status</label>
+                <select id="assignment-status" class="form-control">
+                  <option value="DRAFT">DRAFT (Hidden from Students)</option>
+                  <option value="PUBLISHED">PUBLISHED (Visible to Enrolled Students)</option>
+                </select>
+              </div>
+
+              <!-- Late Submission Allowed -->
+              <div class="form-group" style="display: flex; align-items: center; gap: 0.5rem; margin-top: 1.5rem;">
+                <input type="checkbox" id="late-submission-allowed" style="width: 18px; height: 18px;">
+                <label for="late-submission-allowed" style="margin-bottom: 0; cursor: pointer;">Allow Late Submissions</label>
+              </div>
+
+              <!-- Description -->
+              <div class="form-group" style="grid-column: 1 / -1;">
+                <label for="assignment-description">Description</label>
+                <textarea id="assignment-description" class="form-control" rows="3" placeholder="Brief summary of assignment learning objectives..."></textarea>
+              </div>
+
+              <!-- Instructions -->
+              <div class="form-group" style="grid-column: 1 / -1;">
+                <label for="assignment-instructions">Submission Instructions</label>
+                <textarea id="assignment-instructions" class="form-control" rows="4" placeholder="Detailed submission rules, required file structure, or rubric guidelines..."></textarea>
+              </div>
+            </div>
+
+            <div style="margin-top: 1.5rem; display: flex; justify-content: flex-end; gap: 1rem;">
+              <a href="assignments.html" class="btn btn-secondary">Cancel</a>
+              <button type="submit" class="btn btn-primary" id="save-btn" style="min-width: 160px;">Create Assignment</button>
+            </div>
+          </form>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const token = localStorage.getItem('kist_portal_token') || sessionStorage.getItem('kist_portal_token');
+      if (!token) {
+        window.location.href = '../login.html';
+        return;
+      }
+
+      document.getElementById('logout-btn')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        localStorage.removeItem('kist_portal_token');
+        sessionStorage.removeItem('kist_portal_token');
+        window.location.href = '../login.html';
+      });
+
+      const sidebarToggle = document.getElementById('mobile-sidebar-toggle');
+      const sidebar = document.getElementById('portal-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      sidebarToggle?.addEventListener('click', () => {
+        sidebar?.classList.toggle('open');
+        backdrop?.classList.toggle('active');
+      });
+      backdrop?.addEventListener('click', () => {
+        sidebar?.classList.remove('open');
+        backdrop?.classList.remove('active');
+      });
+
+      // Set default Start Date to now and Due Date to 7 days later
+      const now = new Date();
+      const due = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+      
+      const toIsoLocal = (d) => {
+        const offset = d.getTimezoneOffset() * 60000;
+        return new Date(d.getTime() - offset).toISOString().slice(0, 16);
+      };
+
+      document.getElementById('start-date').value = toIsoLocal(now);
+      document.getElementById('due-date').value = toIsoLocal(due);
+
+      const taSelect = document.getElementById('teaching-assignment-select');
+      const errorAlert = document.getElementById('error-alert');
+      const successAlert = document.getElementById('success-alert');
+
+      // Load teaching assignments
+      try {
+        const res = await fetch('/api/teaching-assignments/me', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (data.success && data.assignments && data.assignments.length > 0) {
+          data.assignments.forEach(ta => {
+            const opt = document.createElement('option');
+            opt.value = ta._id;
+            const subCode = ta.subjectId ? ta.subjectId.subjectCode : '';
+            const subName = ta.subjectId ? ta.subjectId.subjectName : 'Subject';
+            const brCode = ta.branchId ? (ta.branchId.code || ta.branchId.shortName || '') : '';
+            const sem = ta.semesterId ? `Sem ${ta.semesterId.semesterNumber}` : '';
+            opt.textContent = `${subCode} - ${subName} (${brCode} ${sem} - Sec ${ta.section})`;
+            taSelect.appendChild(opt);
+          });
+        } else {
+          taSelect.innerHTML = '<option value="">-- No active teaching assignments found --</option>';
+        }
+      } catch (err) {
+        console.error(err);
+        errorAlert.textContent = 'Could not load your assigned subjects. Please contact the administrator.';
+        errorAlert.style.display = 'block';
+      }
+
+      // Handle form submit
+      const form = document.getElementById('assignment-form');
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        errorAlert.style.display = 'none';
+        successAlert.style.display = 'none';
+
+        const teachingAssignmentId = taSelect.value;
+        if (!teachingAssignmentId) {
+          errorAlert.textContent = 'Please select an assigned subject & section.';
+          errorAlert.style.display = 'block';
+          return;
+        }
+
+        const title = document.getElementById('assignment-title').value.trim();
+        const assignmentType = document.getElementById('assignment-type').value;
+        const maximumMarks = Number(document.getElementById('maximum-marks').value);
+        const startDate = document.getElementById('start-date').value;
+        const dueDate = document.getElementById('due-date').value;
+        const status = document.getElementById('assignment-status').value;
+        const lateSubmissionAllowed = document.getElementById('late-submission-allowed').checked;
+        const description = document.getElementById('assignment-description').value.trim();
+        const instructions = document.getElementById('assignment-instructions').value.trim();
+
+        const fileTypesStr = document.getElementById('allowed-file-types').value;
+        const allowedFileTypes = fileTypesStr.split(',').map(s => s.trim()).filter(Boolean);
+
+        const maxMb = Number(document.getElementById('max-file-size').value) || 25;
+        const maxFileSize = maxMb * 1024 * 1024;
+
+        const payload = {
+          teachingAssignmentId,
+          title,
+          assignmentType,
+          maximumMarks,
+          startDate,
+          dueDate,
+          status,
+          lateSubmissionAllowed,
+          description,
+          instructions,
+          allowedFileTypes,
+          maxFileSize
+        };
+
+        const saveBtn = document.getElementById('save-btn');
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'Creating...';
+
+        try {
+          const res = await fetch('/api/assignments', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify(payload)
+          });
+          const result = await res.json();
+
+          if (result.success) {
+            successAlert.textContent = 'Assignment created successfully! Redirecting...';
+            successAlert.style.display = 'block';
+            setTimeout(() => {
+              window.location.href = 'assignments.html';
+            }, 1000);
+          } else {
+            errorAlert.textContent = result.message || 'Failed to create assignment.';
+            errorAlert.style.display = 'block';
+            saveBtn.disabled = false;
+            saveBtn.textContent = 'Create Assignment';
+          }
+        } catch (err) {
+          console.error(err);
+          errorAlert.textContent = 'Network error while creating assignment.';
+          errorAlert.style.display = 'block';
+          saveBtn.disabled = false;
+          saveBtn.textContent = 'Create Assignment';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project Details | Student Portal | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .detail-card {
+      background: var(--bg-card, #ffffff);
+      border: 1px solid var(--border-color, #e2e8f0);
+      border-radius: var(--radius-md, 8px);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .badge-status {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .status-PLANNED { background: #e0e7ff; color: #3730a3; }
+    .status-ONGOING { background: #fef3c7; color: #92400e; }
+    .status-SUBMITTED { background: #e0f2fe; color: #075985; }
+    .status-COMPLETED { background: #dcfce7; color: #166534; }
+    .status-ARCHIVED { background: #f1f5f9; color: #475569; }
+
+    .review-PENDING { background: #fef3c7; color: #92400e; }
+    .review-REVIEWED { background: #e0e7ff; color: #3730a3; }
+    .review-APPROVED { background: #dcfce7; color: #166534; }
+    .review-NEEDS_REVISION { background: #fee2e2; color: #991b1b; }
+
+    .tech-tag {
+      display: inline-block;
+      background: #f1f5f9;
+      color: #334155;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      margin-right: 6px;
+      margin-bottom: 6px;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      background: #f8fafc;
+      padding: 1rem;
+      border-radius: 6px;
+      margin: 1rem 0;
+    }
+    .meta-item label {
+      display: block;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: #64748b;
+      font-weight: 700;
+      margin-bottom: 0.2rem;
+    }
+    .meta-item div {
+      font-size: 0.95rem;
+      color: #1e293b;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Student Portal</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="projects.html" class="sidebar-link active">
+            <span class="sidebar-icon">💡</span>
+            <span>My Projects</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="assignments.html" class="sidebar-link">
+            <span class="sidebar-icon">📝</span>
+            <span>My Assignments</span>
+          </a>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="portal-main">
+      <header class="portal-header">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; width: 100%;">
+          <div style="display: flex; align-items: center; gap: 1rem;">
+            <button class="mobile-nav-toggle" id="mobile-sidebar-toggle" aria-label="Toggle Sidebar">☰</button>
+            <div>
+              <h1 class="page-title" id="page-title-display" style="margin-bottom: 0.25rem;">Project Details</h1>
+              <p class="text-muted" style="font-size: 0.875rem;">View project progress, repository links, and faculty review</p>
+            </div>
+          </div>
+          <div>
+            <a href="projects.html" class="btn btn-outline btn-sm">&larr; Back to My Projects</a>
+          </div>
+        </div>
+      </header>
+
+      <main class="portal-content" style="max-width: 900px; margin: 0 auto;">
+        <div id="loading-state" style="text-align: center; padding: 3rem 1rem; color: #64748b;">
+          Loading project information...
+        </div>
+
+        <div id="project-view" style="display: none;">
+          <!-- Top summary card -->
+          <div class="detail-card">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem;">
+              <div>
+                <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                  <span id="proj-id-badge" style="font-size: 0.85rem; font-weight: 700; color: #4338ca; background: #e0e7ff; padding: 2px 8px; border-radius: 4px;">KISTPROJ</span>
+                  <span id="proj-status-badge" class="badge-status">PLANNED</span>
+                  <span id="proj-review-badge" class="badge-status">Review: PENDING</span>
+                </div>
+                <h2 id="proj-title" style="margin: 0.25rem 0; font-size: 1.4rem; color: #0f172a;"></h2>
+              </div>
+              <div style="display: flex; gap: 0.5rem;">
+                <select id="update-status-select" class="form-control" style="width: auto; font-size: 0.875rem;">
+                  <option value="PLANNED">Planned</option>
+                  <option value="ONGOING">Ongoing</option>
+                  <option value="SUBMITTED">Submitted</option>
+                  <option value="COMPLETED">Completed</option>
+                </select>
+                <button id="save-status-btn" class="btn btn-primary btn-sm">Update Status</button>
+              </div>
+            </div>
+
+            <!-- Metadata -->
+            <div class="meta-grid">
+              <div class="meta-item">
+                <label>Project Type</label>
+                <div id="proj-type"></div>
+              </div>
+              <div class="meta-item">
+                <label>Semester</label>
+                <div id="proj-semester"></div>
+              </div>
+              <div class="meta-item">
+                <label>Timeline</label>
+                <div id="proj-dates"></div>
+              </div>
+              <div class="meta-item">
+                <label>Faculty Mentor</label>
+                <div id="proj-mentor"></div>
+              </div>
+            </div>
+
+            <!-- Technology Stack -->
+            <div style="margin: 1.25rem 0;">
+              <h4 style="font-size: 0.875rem; text-transform: uppercase; color: #64748b; margin-bottom: 0.5rem;">Technology Stack</h4>
+              <div id="proj-tech-stack"></div>
+            </div>
+
+            <!-- Description -->
+            <div style="margin: 1.25rem 0;">
+              <h4 style="font-size: 0.875rem; text-transform: uppercase; color: #64748b; margin-bottom: 0.5rem;">Project Abstract & Description</h4>
+              <p id="proj-description" style="color: #334155; line-height: 1.6; white-space: pre-line; background: #f8fafc; padding: 1rem; border-radius: 6px;"></p>
+            </div>
+
+            <!-- Links -->
+            <div style="margin-top: 1.25rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+              <div id="proj-github-container"></div>
+              <div id="proj-live-container"></div>
+            </div>
+          </div>
+
+          <!-- Faculty Mentor Review Section -->
+          <div class="detail-card">
+            <h3 style="font-size: 1.1rem; color: var(--kist-navy, #1e3a8a); margin-bottom: 1rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.5rem;">
+              Faculty Mentor Review & Feedback
+            </h3>
+
+            <div id="mentor-review-content">
+              <div class="meta-grid" style="background: transparent; padding: 0; margin-bottom: 1rem;">
+                <div class="meta-item">
+                  <label>Review Status</label>
+                  <div id="review-status-val"></div>
+                </div>
+                <div class="meta-item">
+                  <label>Reviewed By</label>
+                  <div id="reviewed-by-val"></div>
+                </div>
+                <div class="meta-item">
+                  <label>Review Date</label>
+                  <div id="reviewed-at-val"></div>
+                </div>
+              </div>
+
+              <div style="margin-top: 1rem;">
+                <label style="font-size: 0.75rem; text-transform: uppercase; color: #64748b; font-weight: 700; display: block; margin-bottom: 0.35rem;">
+                  Mentor Feedback / Directives
+                </label>
+                <div id="mentor-feedback-box" style="background: #ecfdf5; border-left: 4px solid #10b981; padding: 1rem; border-radius: 4px; color: #065f46; font-size: 0.95rem; line-height: 1.5;">
+                  No review feedback received yet.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../scripts/auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const token = localStorage.getItem('token');
+      const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+      if (!token || user.role !== 'STUDENT') {
+        window.location.href = '../login.html';
+        return;
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const projectId = params.get('id');
+
+      if (!projectId) {
+        alert('No project ID specified.');
+        window.location.href = 'projects.html';
+        return;
+      }
+
+      let currentProject = null;
+
+      async function loadProjectDetails() {
+        try {
+          const res = await fetch(`/api/projects/${projectId}`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.message || 'Failed to load project details');
+
+          currentProject = data.project || data.data;
+          renderProject(currentProject);
+        } catch (err) {
+          document.getElementById('loading-state').innerHTML = `
+            <div style="color: #ef4444; padding: 2rem;">
+              <p>Error: ${escapeHtml(err.message)}</p>
+              <a href="projects.html" class="btn btn-primary btn-sm" style="margin-top: 0.5rem;">Back to Projects</a>
+            </div>
+          `;
+        }
+      }
+
+      function renderProject(p) {
+        document.getElementById('loading-state').style.display = 'none';
+        document.getElementById('project-view').style.display = 'block';
+
+        document.getElementById('page-title-display').textContent = p.title;
+        document.getElementById('proj-id-badge').textContent = p.projectId;
+        document.getElementById('proj-title').textContent = p.title;
+
+        // Status badge
+        const statusBadge = document.getElementById('proj-status-badge');
+        statusBadge.className = `badge-status status-${p.status}`;
+        statusBadge.textContent = p.status;
+
+        // Review badge
+        const reviewBadge = document.getElementById('proj-review-badge');
+        reviewBadge.className = `badge-status review-${p.reviewStatus}`;
+        reviewBadge.textContent = `Review: ${p.reviewStatus}`;
+
+        // Select initial value
+        const statusSelect = document.getElementById('update-status-select');
+        statusSelect.value = p.status;
+
+        // Metadata
+        document.getElementById('proj-type').textContent = p.projectType.replace('_', ' ');
+        document.getElementById('proj-semester').textContent = p.semesterId ? `Semester ${p.semesterId.semesterNumber || ''}` : 'N/A';
+        document.getElementById('proj-dates').textContent = `${p.startDate ? new Date(p.startDate).toLocaleDateString() : 'TBD'} - ${p.endDate ? new Date(p.endDate).toLocaleDateString() : 'TBD'}`;
+        document.getElementById('proj-mentor').textContent = p.mentorFacultyId ? `${p.mentorFacultyId.name} (${p.mentorFacultyId.department || 'Dept'})` : 'None Assigned';
+
+        // Tech stack
+        const techBox = document.getElementById('proj-tech-stack');
+        if (p.technologyStack && p.technologyStack.length > 0) {
+          techBox.innerHTML = p.technologyStack.map(t => `<span class="tech-tag">${escapeHtml(t)}</span>`).join('');
+        } else {
+          techBox.innerHTML = '<span style="color: #94a3b8; font-size: 0.85rem;">None specified</span>';
+        }
+
+        // Description
+        document.getElementById('proj-description').textContent = p.description;
+
+        // Links
+        const ghContainer = document.getElementById('proj-github-container');
+        if (p.githubUrl) {
+          ghContainer.innerHTML = `<a href="${escapeHtml(p.githubUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" style="display: inline-flex; align-items: center; gap: 0.4rem;">📁 View GitHub Repository</a>`;
+        } else {
+          ghContainer.innerHTML = '';
+        }
+
+        const liveContainer = document.getElementById('proj-live-container');
+        if (p.liveUrl) {
+          liveContainer.innerHTML = `<a href="${escapeHtml(p.liveUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="display: inline-flex; align-items: center; gap: 0.4rem;">🚀 View Live Demo</a>`;
+        } else {
+          liveContainer.innerHTML = '';
+        }
+
+        // Mentor feedback details
+        document.getElementById('review-status-val').textContent = p.reviewStatus;
+        document.getElementById('reviewed-by-val').textContent = p.reviewedBy ? p.reviewedBy.name : (p.mentorFacultyId ? p.mentorFacultyId.name : 'Pending Review');
+        document.getElementById('reviewed-at-val').textContent = p.reviewedAt ? new Date(p.reviewedAt).toLocaleDateString() : 'Not reviewed yet';
+
+        const fbBox = document.getElementById('mentor-feedback-box');
+        if (p.mentorFeedback) {
+          fbBox.textContent = p.mentorFeedback;
+          fbBox.style.background = '#ecfdf5';
+          fbBox.style.borderLeftColor = '#10b981';
+          fbBox.style.color = '#065f46';
+        } else {
+          fbBox.textContent = 'No review feedback submitted yet by your faculty mentor.';
+          fbBox.style.background = '#f8fafc';
+          fbBox.style.borderLeftColor = '#94a3b8';
+          fbBox.style.color = '#64748b';
+        }
+      }
+
+      // Update status button handler
+      document.getElementById('save-status-btn').addEventListener('click', async () => {
+        const newStatus = document.getElementById('update-status-select').value;
+        const btn = document.getElementById('save-status-btn');
+        btn.disabled = true;
+        btn.textContent = 'Updating...';
+
+        try {
+          const res = await fetch(`/api/projects/${projectId}/status`, {
+            method: 'PATCH',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ status: newStatus })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.message || 'Failed to update status');
+
+          alert('Project status updated successfully!');
+          loadProjectDetails();
+        } catch (e) {
+          alert('Error: ' + e.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Update Status';
+        }
+      });
+
+      function escapeHtml(str) {
+        if (!str) return '';
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      loadProjectDetails();
+    });
+  </script>
+</body>
+</html>

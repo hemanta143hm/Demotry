@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Syllabus Management | KIST Digital College Portal</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+</head>
+<body>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Owner / Admin</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="students.html" class="sidebar-link">
+            <span class="sidebar-icon">🎓</span>
+            <span>Student Management</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="faculty.html" class="sidebar-link">
+            <span class="sidebar-icon">👨‍🏫</span>
+            <span>Faculty Management</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="programs.html" class="sidebar-link">
+            <span class="sidebar-icon">🏛️</span>
+            <span>Programs</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="departments.html" class="sidebar-link">
+            <span class="sidebar-icon">🏢</span>
+            <span>Departments</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="branches.html" class="sidebar-link">
+            <span class="sidebar-icon">🌿</span>
+            <span>Branches</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="academic-years.html" class="sidebar-link">
+            <span class="sidebar-icon">📅</span>
+            <span>Academic Years</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="semesters.html" class="sidebar-link">
+            <span class="sidebar-icon">🗓️</span>
+            <span>Semesters</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="subjects.html" class="sidebar-link">
+            <span class="sidebar-icon">📚</span>
+            <span>Subject Repository</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="curriculum.html" class="sidebar-link">
+            <span class="sidebar-icon">📑</span>
+            <span>Curriculum</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="teaching-assignments.html" class="sidebar-link">
+            <span class="sidebar-icon">📋</span>
+            <span>Teaching Assignments</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="syllabus.html" class="sidebar-link active">
+            <span class="sidebar-icon">📖</span>
+            <span>Syllabus</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 8</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="study-materials.html" class="sidebar-link">
+            <span class="sidebar-icon">📁</span>
+            <span>Study Materials</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 8</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <button class="sidebar-user-card" id="logout-btn" title="Sign Out">
+          <div class="user-avatar" id="nav-user-avatar" style="background-color: var(--primary); color: white;">O</div>
+          <div class="user-info">
+            <span class="user-name" id="nav-user-name">Owner Account</span>
+            <span class="user-role">Super Admin</span>
+          </div>
+          <span style="margin-left: auto; opacity: 0.7;">🚪</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="portal-main">
+      <header class="portal-header">
+        <div class="header-left">
+          <button class="mobile-sidebar-toggle" id="sidebar-toggle" aria-label="Toggle Sidebar">☰</button>
+          <div>
+            <h1 class="page-title">Syllabus Management</h1>
+            <p class="page-subtitle">Configure, version, and manage course syllabi with dynamic units & reference books</p>
+          </div>
+        </div>
+        <div class="header-right">
+          <a href="add-syllabus.html" class="btn btn-primary" id="btn-add-syllabus">
+            <span>+ Add Syllabus</span>
+          </a>
+        </div>
+      </header>
+
+      <div class="portal-content">
+        <!-- Metric Cards -->
+        <div class="stats-grid" style="margin-bottom: 1.5rem;">
+          <div class="stat-card">
+            <div class="stat-icon" style="background: rgba(13, 148, 136, 0.1); color: var(--primary);">📖</div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-total-syllabi">--</span>
+              <span class="stat-label">Total Syllabi</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background: rgba(16, 185, 129, 0.1); color: #10b981;">✅</div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-active-syllabi">--</span>
+              <span class="stat-label">Active Schemes</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background: rgba(99, 102, 241, 0.1); color: #6366f1;">📑</div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-total-units">--</span>
+              <span class="stat-label">Configured Units</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b;">🔄</div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-versions-tracked">--</span>
+              <span class="stat-label">Versions Tracked</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter Card -->
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <div class="card-body">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; align-items: end;">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="filter-program">Program</label>
+                <select id="filter-program" class="form-control">
+                  <option value="">All Programs</option>
+                </select>
+              </div>
+
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="filter-branch">Branch</label>
+                <select id="filter-branch" class="form-control">
+                  <option value="">All Branches</option>
+                </select>
+              </div>
+
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="filter-academic-year">Academic Year</label>
+                <select id="filter-academic-year" class="form-control">
+                  <option value="">All Academic Years</option>
+                </select>
+              </div>
+
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="filter-semester">Semester</label>
+                <select id="filter-semester" class="form-control">
+                  <option value="">All Semesters</option>
+                </select>
+              </div>
+
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="filter-status">Status</label>
+                <select id="filter-status" class="form-control">
+                  <option value="">All Statuses</option>
+                  <option value="ACTIVE">ACTIVE</option>
+                  <option value="INACTIVE">INACTIVE</option>
+                  <option value="ARCHIVED">ARCHIVED</option>
+                </select>
+              </div>
+
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="filter-search">Search</label>
+                <input type="text" id="filter-search" class="form-control" placeholder="Subject / Title / ID...">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Table Card -->
+        <div class="card">
+          <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+            <h2 class="card-title">Course Syllabi Directory</h2>
+            <span class="badge badge-info" id="syllabi-count-badge">0 Found</span>
+          </div>
+          <div class="table-container">
+            <table class="table" id="syllabi-table">
+              <thead>
+                <tr>
+                  <th>Syllabus ID</th>
+                  <th>Subject Details</th>
+                  <th>Academic Program & Branch</th>
+                  <th>Sem & Year</th>
+                  <th>Version</th>
+                  <th>Units</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="syllabi-table-body">
+                <tr>
+                  <td colspan="8" style="text-align: center; padding: 2rem;">
+                    <div class="spinner"></div>
+                    <p style="margin-top: 0.5rem; color: var(--text-secondary);">Loading course syllabi...</p>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Detail Viewer Modal -->
+  <div class="modal" id="syllabus-modal">
+    <div class="modal-dialog" style="max-width: 800px;">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 class="modal-title" id="modal-syllabus-title">Syllabus Details</h3>
+          <button type="button" class="modal-close" id="modal-close-btn">&times;</button>
+        </div>
+        <div class="modal-body" id="modal-syllabus-body">
+          <!-- Populated dynamically -->
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="modal-dismiss-btn">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="../scripts/auth.js"></script>
+  <script src="../scripts/app.js"></script>
+  <script src="../scripts/api.js"></script>
+  <script>
+    let allSyllabi = [];
+    let allPrograms = [];
+    let allBranches = [];
+    let allAcademicYears = [];
+    let allSemesters = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      // 1. Guard Owner Access
+      const user = auth.getUser();
+      if (!user || user.role !== 'OWNER') {
+        window.location.href = '../login.html';
+        return;
+      }
+
+      // Populate Header
+      document.getElementById('nav-user-name').textContent = user.name || 'Owner';
+
+      // Setup Sidebar toggle
+      const sidebarToggle = document.getElementById('sidebar-toggle');
+      const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+      const sidebar = document.getElementById('portal-sidebar');
+
+      if (sidebarToggle && sidebar) {
+        sidebarToggle.addEventListener('click', () => {
+          sidebar.classList.toggle('open');
+          sidebarBackdrop.classList.toggle('active');
+        });
+      }
+      if (sidebarBackdrop) {
+        sidebarBackdrop.addEventListener('click', () => {
+          sidebar.classList.remove('open');
+          sidebarBackdrop.classList.remove('active');
+        });
+      }
+
+      // Logout handler
+      document.getElementById('logout-btn').addEventListener('click', () => {
+        auth.logout();
+      });
+
+      // 2. Load Academic Metadata & Syllabi
+      await Promise.all([
+        loadFilterDropdowns(),
+        fetchSyllabi()
+      ]);
+
+      // 3. Event Listeners for Filters
+      ['filter-program', 'filter-branch', 'filter-academic-year', 'filter-semester', 'filter-status'].forEach(id => {
+        document.getElementById(id).addEventListener('change', filterAndRenderSyllabi);
+      });
+      document.getElementById('filter-search').addEventListener('input', debounce(filterAndRenderSyllabi, 250));
+
+      // Modal close events
+      document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+      document.getElementById('modal-dismiss-btn').addEventListener('click', closeModal);
+    });
+
+    async function loadFilterDropdowns() {
+      try {
+        const [progRes, branchRes, ayRes, semRes] = await Promise.all([
+          api.get('/api/programs').catch(() => ({ programs: [] })),
+          api.get('/api/branches').catch(() => ({ branches: [] })),
+          api.get('/api/academic-years').catch(() => ({ academicYears: [] })),
+          api.get('/api/semesters').catch(() => ({ semesters: [] }))
+        ]);
+
+        allPrograms = progRes.programs || [];
+        allBranches = branchRes.branches || [];
+        allAcademicYears = ayRes.academicYears || [];
+        allSemesters = semRes.semesters || [];
+
+        populateSelect('filter-program', allPrograms, '_id', p => `${p.name} (${p.shortName || p.code})`);
+        populateSelect('filter-branch', allBranches, '_id', b => `${b.name} (${b.code})`);
+        populateSelect('filter-academic-year', allAcademicYears, '_id', y => `${y.name} ${y.isCurrent ? '★ Current' : ''}`);
+        populateSelect('filter-semester', allSemesters, '_id', s => `Semester ${s.semesterNumber}`);
+      } catch (err) {
+        console.warn('Filter dropdown load warning:', err);
+      }
+    }
+
+    function populateSelect(elemId, items, valKey, labelFn) {
+      const select = document.getElementById(elemId);
+      if (!select) return;
+      const initial = select.options[0].outerHTML;
+      select.innerHTML = initial;
+      items.forEach(item => {
+        const opt = document.createElement('option');
+        opt.value = item[valKey];
+        opt.textContent = labelFn(item);
+        select.appendChild(opt);
+      });
+    }
+
+    async function fetchSyllabi() {
+      try {
+        const res = await api.get('/api/syllabus');
+        allSyllabi = res.syllabi || [];
+        updateMetrics(allSyllabi);
+        filterAndRenderSyllabi();
+      } catch (err) {
+        console.error('Fetch syllabi error:', err);
+        document.getElementById('syllabi-table-body').innerHTML = `
+          <tr>
+            <td colspan="8" style="text-align: center; color: var(--danger); padding: 2rem;">
+              Failed to load course syllabi. Please ensure database connectivity.
+            </td>
+          </tr>
+        `;
+      }
+    }
+
+    function updateMetrics(list) {
+      document.getElementById('stat-total-syllabi').textContent = list.length;
+      document.getElementById('stat-active-syllabi').textContent = list.filter(s => s.status === 'ACTIVE').length;
+      
+      let unitCount = 0;
+      let versionsSet = new Set();
+      list.forEach(s => {
+        if (Array.isArray(s.units)) unitCount += s.units.length;
+        if (s.version) versionsSet.add(s.version);
+      });
+      document.getElementById('stat-total-units').textContent = unitCount;
+      document.getElementById('stat-versions-tracked').textContent = versionsSet.size || 1;
+    }
+
+    function filterAndRenderSyllabi() {
+      const pId = document.getElementById('filter-program').value;
+      const bId = document.getElementById('filter-branch').value;
+      const ayId = document.getElementById('filter-academic-year').value;
+      const semId = document.getElementById('filter-semester').value;
+      const status = document.getElementById('filter-status').value;
+      const search = document.getElementById('filter-search').value.toLowerCase().trim();
+
+      const filtered = allSyllabi.filter(s => {
+        const programId = s.programId ? (s.programId._id || s.programId) : '';
+        const branchId = s.branchId ? (s.branchId._id || s.branchId) : '';
+        const academicYearId = s.academicYearId ? (s.academicYearId._id || s.academicYearId) : '';
+        const semesterId = s.semesterId ? (s.semesterId._id || s.semesterId) : '';
+
+        if (pId && programId !== pId) return false;
+        if (bId && branchId !== bId) return false;
+        if (ayId && academicYearId !== ayId) return false;
+        if (semId && semesterId !== semId) return false;
+        if (status && s.status !== status) return false;
+
+        if (search) {
+          const subName = s.subjectId ? (s.subjectId.subjectName || '').toLowerCase() : '';
+          const subCode = s.subjectId ? (s.subjectId.subjectCode || '').toLowerCase() : '';
+          const sylId = (s.syllabusId || '').toLowerCase();
+          const title = (s.title || '').toLowerCase();
+          if (!subName.includes(search) && !subCode.includes(search) && !sylId.includes(search) && !title.includes(search)) {
+            return false;
+          }
+        }
+        return true;
+      });
+
+      renderTable(filtered);
+    }
+
+    function renderTable(list) {
+      const tbody = document.getElementById('syllabi-table-body');
+      document.getElementById('syllabi-count-badge').textContent = `${list.length} Found`;
+
+      if (list.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" style="text-align: center; padding: 2rem; color: var(--text-secondary);">
+              No syllabi found matching current criteria. Click <strong>+ Add Syllabus</strong> to create one.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = list.map(s => {
+        const subName = s.subjectId ? s.subjectId.subjectName : 'Unassigned Subject';
+        const subCode = s.subjectId ? s.subjectId.subjectCode : '---';
+        const credits = s.subjectId ? s.subjectId.credits : 0;
+        const progName = s.programId ? (s.programId.shortName || s.programId.name) : '---';
+        const branchName = s.branchId ? (s.branchId.shortName || s.branchId.code || s.branchId.name) : '---';
+        const semNum = s.semesterId ? (s.semesterId.semesterNumber || '---') : '---';
+        const ayName = s.academicYearId ? (s.academicYearId.name || '---') : '---';
+        const unitCount = Array.isArray(s.units) ? s.units.length : 0;
+        const statusBadge = s.status === 'ACTIVE'
+          ? '<span class="badge badge-active">ACTIVE</span>'
+          : (s.status === 'ARCHIVED' ? '<span class="badge" style="background:#f3f4f6; color:#6b7280;">ARCHIVED</span>' : '<span class="badge badge-inactive">INACTIVE</span>');
+
+        return `
+          <tr>
+            <td>
+              <strong style="font-family: monospace; color: var(--primary);">${s.syllabusId}</strong>
+            </td>
+            <td>
+              <div style="font-weight: 600;">${escapeHtml(subName)}</div>
+              <div style="font-size: 0.8rem; color: var(--text-secondary);">${escapeHtml(subCode)} • ${credits} Credits</div>
+            </td>
+            <td>
+              <div>${escapeHtml(progName)}</div>
+              <div style="font-size: 0.8rem; color: var(--text-secondary);">${escapeHtml(branchName)}</div>
+            </td>
+            <td>
+              <div>Sem ${semNum}</div>
+              <div style="font-size: 0.8rem; color: var(--text-secondary);">${escapeHtml(ayName)}</div>
+            </td>
+            <td>
+              <span class="badge" style="background: rgba(99, 102, 241, 0.1); color: #6366f1; font-weight: 600;">v${s.version || 1}</span>
+            </td>
+            <td>
+              <strong>${unitCount}</strong> Units
+            </td>
+            <td>
+              ${statusBadge}
+            </td>
+            <td>
+              <div style="display: flex; gap: 0.4rem; align-items: center;">
+                <button class="btn btn-sm btn-outline" onclick="openSyllabusModal('${s._id}')" title="View Units & Reference Books">
+                  👁️ View
+                </button>
+                <button class="btn btn-sm ${s.status === 'ACTIVE' ? 'btn-outline' : 'btn-success'}" onclick="toggleStatus('${s._id}', '${s.status}')" title="${s.status === 'ACTIVE' ? 'Deactivate' : 'Activate'}">
+                  ${s.status === 'ACTIVE' ? 'Pause' : 'Activate'}
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function toggleStatus(id, currentStatus) {
+      const newStatus = currentStatus === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
+      try {
+        await api.patch(`/api/syllabus/${id}/status`, { status: newStatus });
+        const item = allSyllabi.find(s => s._id === id);
+        if (item) item.status = newStatus;
+        updateMetrics(allSyllabi);
+        filterAndRenderSyllabi();
+      } catch (err) {
+        alert(err.message || 'Failed to update syllabus status.');
+      }
+    }
+
+    async function openSyllabusModal(id) {
+      const s = allSyllabi.find(item => item._id === id);
+      if (!s) return;
+
+      document.getElementById('modal-syllabus-title').textContent = `${s.syllabusId}: ${s.title}`;
+      const sub = s.subjectId || {};
+      const prog = s.programId || {};
+      const branch = s.branchId || {};
+      const sem = s.semesterId || {};
+      const ay = s.academicYearId || {};
+
+      let unitsHtml = '';
+      if (Array.isArray(s.units) && s.units.length > 0) {
+        unitsHtml = s.units.map(u => `
+          <div style="border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.85rem; margin-bottom: 0.75rem; background: var(--bg-card);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+              <strong style="color: var(--primary);">Unit ${u.unitNumber}: ${escapeHtml(u.title)}</strong>
+            </div>
+            ${u.description ? `<p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 0.5rem;">${escapeHtml(u.description)}</p>` : ''}
+            ${Array.isArray(u.topics) && u.topics.length > 0 ? `
+              <div style="display: flex; flex-wrap: wrap; gap: 0.35rem;">
+                ${u.topics.map(t => `<span class="badge" style="background: rgba(13, 148, 136, 0.08); color: var(--primary); font-size: 0.75rem;">${escapeHtml(t)}</span>`).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `).join('');
+      } else {
+        unitsHtml = '<p style="color: var(--text-secondary); font-style: italic;">No specific units detailed for this syllabus.</p>';
+      }
+
+      let booksHtml = '';
+      if (Array.isArray(s.referenceBooks) && s.referenceBooks.length > 0) {
+        booksHtml = `
+          <ul style="margin: 0; padding-left: 1.25rem;">
+            ${s.referenceBooks.map(b => `
+              <li style="margin-bottom: 0.35rem; font-size: 0.9rem;">
+                <strong>${escapeHtml(b.title)}</strong>
+                ${b.author ? ` — by <em>${escapeHtml(b.author)}</em>` : ''}
+                ${b.publisher ? ` (${escapeHtml(b.publisher)})` : ''}
+                ${b.edition ? ` [${escapeHtml(b.edition)} Ed.]` : ''}
+              </li>
+            `).join('')}
+          </ul>
+        `;
+      } else {
+        booksHtml = '<p style="color: var(--text-secondary); font-style: italic;">No reference books specified.</p>';
+      }
+
+      document.getElementById('modal-syllabus-body').innerHTML = `
+        <div style="background: var(--bg-body); padding: 1rem; border-radius: var(--radius-sm); margin-bottom: 1.25rem;">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; font-size: 0.9rem;">
+            <div><strong>Subject:</strong> ${escapeHtml(sub.subjectName || '---')} (${escapeHtml(sub.subjectCode || '---')})</div>
+            <div><strong>Program:</strong> ${escapeHtml(prog.name || '---')}</div>
+            <div><strong>Branch:</strong> ${escapeHtml(branch.name || '---')}</div>
+            <div><strong>Semester:</strong> Semester ${sem.semesterNumber || '---'}</div>
+            <div><strong>Academic Year:</strong> ${escapeHtml(ay.name || '---')}</div>
+            <div><strong>Version:</strong> <span class="badge badge-info">v${s.version || 1}</span></div>
+          </div>
+          ${s.description ? `<p style="margin-top: 0.75rem; font-size: 0.9rem; border-top: 1px dashed var(--border-color); padding-top: 0.5rem;">${escapeHtml(s.description)}</p>` : ''}
+        </div>
+
+        <h4 style="margin-bottom: 0.75rem;">Configured Units (${Array.isArray(s.units) ? s.units.length : 0})</h4>
+        ${unitsHtml}
+
+        <h4 style="margin-top: 1.25rem; margin-bottom: 0.75rem;">Prescribed Reference Books</h4>
+        ${booksHtml}
+      `;
+
+      document.getElementById('syllabus-modal').classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('syllabus-modal').classList.remove('active');
+    }
+
+    function debounce(fn, wait) {
+      let timeout;
+      return function(...args) {
+        clearTimeout(timeout);
+        timeout = setTimeout(() => fn.apply(this, args), wait);
+      };
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>

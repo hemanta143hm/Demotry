@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Assignment Submissions & Evaluation | Faculty Portal | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .status-badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .status-SUBMITTED { background: #e0f2fe; color: #0369a1; }
+    .status-LATE { background: #fef3c7; color: #92400e; }
+    .status-EVALUATED { background: #dcfce7; color: #166534; }
+    .status-RETURNED { background: #fee2e2; color: #991b1b; }
+    .status-RESUBMITTED { background: #ede9fe; color: #6d28d9; }
+
+    /* Modal styling */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal-overlay.active {
+      display: flex;
+    }
+    .modal-card {
+      background: #ffffff;
+      border-radius: 8px;
+      max-width: 600px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 1.5rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Faculty Portal</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="subjects.html" class="sidebar-link">
+            <span class="sidebar-icon">📚</span>
+            <span>My Subjects</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="assignments.html" class="sidebar-link active">
+            <span class="sidebar-icon">📝</span>
+            <span>Assignments</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="attendance.html" class="sidebar-link">
+            <span class="sidebar-icon">📋</span>
+            <span>Attendance</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="exam-schedule.html" class="sidebar-link">
+            <span class="sidebar-icon">📅</span>
+            <span>Exam Schedule</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="marks.html" class="sidebar-link">
+            <span class="sidebar-icon">✍️</span>
+            <span>Enter Marks</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="results.html" class="sidebar-link">
+            <span class="sidebar-icon">🏆</span>
+            <span>Class Results</span>
+          </a>
+        </li>
+        <li class="sidebar-item" style="margin-top: 2rem;">
+          <a href="#" class="sidebar-link" id="logout-btn" style="color: var(--kist-danger, #ef4444);">
+            <span class="sidebar-icon">🚪</span>
+            <span>Logout</span>
+          </a>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="portal-main">
+      <!-- Top Header -->
+      <header class="portal-header">
+        <div class="portal-header-left">
+          <button class="mobile-menu-btn" id="sidebar-toggle" aria-label="Toggle Sidebar">☰</button>
+          <div class="portal-breadcrumb">
+            <a href="dashboard.html">Dashboard</a> &rsaquo; 
+            <a href="assignments.html">Assignments</a> &rsaquo; 
+            <span>Submissions & Evaluation</span>
+          </div>
+        </div>
+        <div class="portal-header-right">
+          <span class="badge badge-info" id="user-display">Faculty</span>
+        </div>
+      </header>
+
+      <div class="portal-content">
+        
+        <!-- Assignment Summary Banner -->
+        <div class="card" style="margin-bottom: 1.5rem; padding: 1.25rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <div>
+              <h2 id="asgn-title-display" style="margin: 0 0 0.25rem 0; font-size: 1.3rem; color: var(--kist-primary, #0f4c81);">Assignment Submissions</h2>
+              <div id="asgn-sub-display" class="text-muted" style="font-size: 0.875rem;">Loading assignment details...</div>
+            </div>
+            <div style="display: flex; gap: 0.5rem; align-items: center;">
+              <a href="assignments.html" class="btn btn-sm btn-outline-primary">&larr; Back to Assignments</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter & Table Card -->
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.25rem; border-bottom: 1px solid var(--border-color, #e2e8f0); flex-wrap: wrap; gap: 0.75rem;">
+            <div style="font-weight: 600;" id="submission-count">Loading submissions...</div>
+            <div style="display: flex; gap: 0.5rem; align-items: center;">
+              <label for="status-filter" style="font-size: 0.85rem; font-weight: 600;">Status:</label>
+              <select id="status-filter" class="form-control" style="padding: 4px 8px; font-size: 0.85rem; width: 140px;">
+                <option value="">All Statuses</option>
+                <option value="SUBMITTED">Submitted</option>
+                <option value="LATE">Late</option>
+                <option value="RESUBMITTED">Resubmitted</option>
+                <option value="EVALUATED">Evaluated</option>
+                <option value="RETURNED">Returned</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table" style="width: 100%; border-collapse: collapse; font-size: 0.875rem;">
+              <thead>
+                <tr style="background: #f8fafc; border-bottom: 2px solid var(--border-color, #e2e8f0); text-align: left;">
+                  <th style="padding: 10px 12px;">Roll No</th>
+                  <th style="padding: 10px 12px;">Student Name</th>
+                  <th style="padding: 10px 12px;">Sec</th>
+                  <th style="padding: 10px 12px; text-align: center;">Attempt</th>
+                  <th style="padding: 10px 12px;">Submitted At</th>
+                  <th style="padding: 10px 12px; text-align: center;">Timing</th>
+                  <th style="padding: 10px 12px; text-align: center;">Status</th>
+                  <th style="padding: 10px 12px; text-align: center;">Marks</th>
+                  <th style="padding: 10px 12px; text-align: right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="submissions-tbody">
+                <tr>
+                  <td colspan="9" style="text-align: center; padding: 2.5rem;" class="text-muted">Loading submissions...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Evaluation Modal -->
+  <div class="modal-overlay" id="eval-modal">
+    <div class="modal-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.75rem; margin-bottom: 1rem;">
+        <h3 style="margin: 0; font-size: 1.15rem; color: var(--kist-primary, #0f4c81);">Evaluate Submission</h3>
+        <button type="button" style="background:none; border:none; font-size: 1.25rem; cursor:pointer;" onclick="closeEvalModal()">&times;</button>
+      </div>
+
+      <div style="background: #f8fafc; padding: 0.75rem 1rem; border-radius: 6px; margin-bottom: 1rem; font-size: 0.85rem;">
+        <div><strong>Student:</strong> <span id="modal-student-name">—</span> (<span id="modal-student-roll">—</span>)</div>
+        <div><strong>Attempt:</strong> #<span id="modal-attempt">1</span> &bull; <strong>Submitted:</strong> <span id="modal-submitted-at">—</span></div>
+        <div id="modal-submission-content" style="margin-top: 0.5rem; border-top: 1px solid #e2e8f0; padding-top: 0.5rem;"></div>
+      </div>
+
+      <form id="eval-form" onsubmit="submitEvaluation(event)">
+        <input type="hidden" id="modal-submission-id">
+        <div class="form-group" style="margin-bottom: 1rem;">
+          <label class="form-label" style="font-weight: 600;">Marks Awarded <span class="text-danger">*</span> (Max: <span id="modal-max-marks">100</span>)</label>
+          <input type="number" id="modal-marks-input" class="form-control" min="0" step="0.5" required placeholder="Enter marks awarded">
+        </div>
+
+        <div class="form-group" style="margin-bottom: 1.5rem;">
+          <label class="form-label" style="font-weight: 600;">Faculty Feedback / Comments</label>
+          <textarea id="modal-feedback-input" class="form-control" rows="4" placeholder="Enter constructive feedback or notes for student..."></textarea>
+        </div>
+
+        <div id="modal-alert" style="display: none; padding: 0.75rem; border-radius: 6px; margin-bottom: 1rem; font-size: 0.85rem;"></div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+          <button type="button" class="btn btn-secondary" onclick="closeEvalModal()">Cancel</button>
+          <button type="submit" id="btn-save-eval" class="btn btn-primary">Save Evaluation</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const token = localStorage.getItem('kist_token') || sessionStorage.getItem('kist_token');
+    const user = JSON.parse(localStorage.getItem('kist_user') || sessionStorage.getItem('kist_user') || '{}');
+
+    if (!token || (user.role !== 'TEACHER' && user.role !== 'OWNER')) {
+      window.location.href = '../login.html';
+    }
+
+    document.getElementById('logout-btn')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      localStorage.clear();
+      sessionStorage.clear();
+      window.location.href = '../login.html';
+    });
+
+    const sidebar = document.getElementById('portal-sidebar');
+    const backdrop = document.getElementById('sidebar-backdrop');
+    document.getElementById('sidebar-toggle')?.addEventListener('click', () => {
+      sidebar?.classList.toggle('open');
+      backdrop?.classList.toggle('active');
+    });
+    backdrop?.addEventListener('click', () => {
+      sidebar?.classList.remove('open');
+      backdrop?.classList.remove('active');
+    });
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const assignmentId = urlParams.get('id');
+
+    if (!assignmentId) {
+      alert('Assignment ID is required.');
+      window.location.href = 'assignments.html';
+    }
+
+    let loadedAssignment = null;
+    let submissionsList = [];
+
+    async function loadSubmissions() {
+      const status = document.getElementById('status-filter').value;
+      const tbody = document.getElementById('submissions-tbody');
+      const countLabel = document.getElementById('submission-count');
+
+      try {
+        let url = `/api/assignments/${assignmentId}/submissions`;
+        if (status) url += `?status=${encodeURIComponent(status)}`;
+
+        const res = await fetch(url, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const result = await res.json();
+
+        if (result.success) {
+          loadedAssignment = result.assignment;
+          submissionsList = result.data || [];
+
+          document.getElementById('asgn-title-display').textContent = loadedAssignment.title;
+          document.getElementById('asgn-sub-display').textContent = `Max Marks: ${loadedAssignment.maximumMarks} | Due Date: ${new Date(loadedAssignment.dueDate).toLocaleString()} | Status: ${loadedAssignment.status}`;
+          countLabel.textContent = `${submissionsList.length} Submissions`;
+
+          if (submissionsList.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; padding: 2.5rem;" class="text-muted">No student submissions received yet for this assignment.</td></tr>';
+            return;
+          }
+
+          tbody.innerHTML = '';
+          submissionsList.forEach(sub => {
+            const tr = document.createElement('tr');
+            tr.style.borderBottom = '1px solid #e2e8f0';
+
+            const st = sub.studentId || {};
+            const roll = st.rollNumber || st.studentId || '—';
+            const name = st.name || 'Student';
+            const sec = st.section || '—';
+            const submittedAtStr = new Date(sub.submittedAt).toLocaleString();
+
+            const isLate = sub.lateSubmission || sub.status === 'LATE';
+            const timingBadge = isLate
+              ? '<span class="status-badge status-LATE">LATE</span>'
+              : '<span class="status-badge status-EVALUATED">ON TIME</span>';
+
+            const marksDisplay = sub.status === 'EVALUATED'
+              ? `<strong>${sub.marks}</strong> / ${loadedAssignment.maximumMarks}`
+              : '<span class="text-muted">—</span>';
+
+            let fileOrText = '';
+            if (sub.fileName) {
+              fileOrText += `<a href="/api/assignment-submissions/download/${sub.storageReference}" target="_blank" class="btn btn-sm btn-outline-primary" style="padding: 2px 6px; font-size: 0.75rem;">Download</a> `;
+            }
+            if (sub.externalLink) {
+              fileOrText += `<a href="${sub.externalLink}" target="_blank" class="btn btn-sm btn-outline-secondary" style="padding: 2px 6px; font-size: 0.75rem;">Link</a> `;
+            }
+
+            tr.innerHTML = `
+              <td style="padding: 10px 12px; font-family: monospace;">${roll}</td>
+              <td style="padding: 10px 12px; font-weight: 600;">${name}</td>
+              <td style="padding: 10px 12px; font-weight: 700;">${sec}</td>
+              <td style="padding: 10px 12px; text-align: center;">#${sub.attempt}</td>
+              <td style="padding: 10px 12px; font-size: 0.8rem;">${submittedAtStr}</td>
+              <td style="padding: 10px 12px; text-align: center;">${timingBadge}</td>
+              <td style="padding: 10px 12px; text-align: center;">
+                <span class="status-badge status-${sub.status}">${sub.status}</span>
+              </td>
+              <td style="padding: 10px 12px; text-align: center;">${marksDisplay}</td>
+              <td style="padding: 10px 12px; text-align: right;">
+                <div style="display: flex; gap: 0.35rem; justify-content: flex-end; align-items: center;">
+                  ${fileOrText}
+                  <button class="btn btn-sm btn-primary" style="padding: 2px 8px; font-size: 0.75rem;" onclick="openEvalModal('${sub._id}')">
+                    ${sub.status === 'EVALUATED' ? 'Re-evaluate' : 'Evaluate'}
+                  </button>
+                </div>
+              </td>
+            `;
+            tbody.appendChild(tr);
+          });
+        } else {
+          tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; padding: 2rem; color: #ef4444;">${result.message || 'Error loading submissions.'}</td></tr>`;
+        }
+      } catch (err) {
+        console.error(err);
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; padding: 2rem; color: #ef4444;">Network error while retrieving submissions.</td></tr>';
+      }
+    }
+
+    document.getElementById('status-filter').addEventListener('change', loadSubmissions);
+
+    function openEvalModal(submissionId) {
+      const sub = submissionsList.find(s => s._id === submissionId);
+      if (!sub) return;
+
+      const st = sub.studentId || {};
+      document.getElementById('modal-submission-id').value = sub._id;
+      document.getElementById('modal-student-name').textContent = st.name || 'Student';
+      document.getElementById('modal-student-roll').textContent = st.rollNumber || st.studentId || '—';
+      document.getElementById('modal-attempt').textContent = sub.attempt;
+      document.getElementById('modal-submitted-at').textContent = new Date(sub.submittedAt).toLocaleString();
+      document.getElementById('modal-max-marks').textContent = loadedAssignment.maximumMarks;
+      document.getElementById('modal-marks-input').max = loadedAssignment.maximumMarks;
+
+      document.getElementById('modal-marks-input').value = sub.marks !== null && sub.marks !== undefined ? sub.marks : '';
+      document.getElementById('modal-feedback-input').value = sub.feedback || '';
+
+      let contentHtml = '';
+      if (sub.fileName) {
+        contentHtml += `<div><strong>File:</strong> <a href="/api/assignment-submissions/download/${sub.storageReference}" target="_blank">${sub.fileName}</a></div>`;
+      }
+      if (sub.externalLink) {
+        contentHtml += `<div><strong>External Link:</strong> <a href="${sub.externalLink}" target="_blank">${sub.externalLink}</a></div>`;
+      }
+      if (sub.textResponse) {
+        contentHtml += `<div style="margin-top:0.25rem;"><strong>Text:</strong> <div style="background:#fff; padding:0.5rem; border:1px solid #e2e8f0; border-radius:4px; max-height:100px; overflow-y:auto; font-size:0.8rem;">${sub.textResponse}</div></div>`;
+      }
+      document.getElementById('modal-submission-content').innerHTML = contentHtml;
+
+      document.getElementById('modal-alert').style.display = 'none';
+      document.getElementById('eval-modal').classList.add('active');
+    }
+
+    function closeEvalModal() {
+      document.getElementById('eval-modal').classList.remove('active');
+    }
+
+    async function submitEvaluation(e) {
+      e.preventDefault();
+      const submissionId = document.getElementById('modal-submission-id').value;
+      const marks = document.getElementById('modal-marks-input').value;
+      const feedback = document.getElementById('modal-feedback-input').value;
+      const alertBox = document.getElementById('modal-alert');
+      const btn = document.getElementById('btn-save-eval');
+
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+      alertBox.style.display = 'none';
+
+      try {
+        const res = await fetch(`/api/assignment-submissions/${submissionId}/evaluate`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ marks, feedback })
+        });
+
+        const data = await res.json();
+        if (data.success) {
+          closeEvalModal();
+          await loadSubmissions();
+        } else {
+          alertBox.className = 'bg-danger text-white';
+          alertBox.textContent = data.message || 'Failed to save evaluation.';
+          alertBox.style.display = 'block';
+        }
+      } catch (err) {
+        console.error(err);
+        alertBox.className = 'bg-danger text-white';
+        alertBox.textContent = 'Network error while saving evaluation.';
+        alertBox.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Save Evaluation';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadSubmissions);
+  </script>
+</body>
+</html>

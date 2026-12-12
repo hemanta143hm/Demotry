@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Events & Activities | Student Portal | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .tab-bar { display: flex; gap: 0.5rem; border-bottom: 2px solid #e2e8f0; margin-bottom: 1.5rem; }
+    .tab-btn { padding: 0.6rem 1.25rem; background: none; border: none; font-weight: 600; font-size: 0.9rem; color: #64748b; cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; }
+    .tab-btn.active { color: #0284c7; border-bottom-color: #0284c7; }
+    .event-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.25rem; }
+    .event-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.5rem; display: flex; flex-direction: column; justify-content: space-between; }
+    .event-title { font-size: 1.2rem; font-weight: 700; color: #0f172a; }
+    .event-cat { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: #0284c7; margin-bottom: 0.5rem; }
+    .meta-row { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 0.35rem; color: #334155; }
+    .data-table { width: 100%; border-collapse: collapse; background: #ffffff; border-radius: 8px; overflow: hidden; border: 1px solid #e2e8f0; font-size: 0.875rem; }
+    .data-table th { background: #f8fafc; padding: 0.75rem 1rem; text-align: left; font-weight: 700; color: #334155; border-bottom: 1px solid #e2e8f0; }
+    .data-table td { padding: 0.75rem 1rem; border-bottom: 1px solid #f1f5f9; color: #0f172a; }
+  </style>
+</head>
+<body>
+  <div class="portal-layout">
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div><div class="sidebar-brand-name">KIST Portal</div><div class="sidebar-brand-sub">Student Portal</div></div>
+      </div>
+      <ul class="sidebar-nav">
+        <li class="sidebar-item"><a href="dashboard.html" class="sidebar-link"><span class="sidebar-icon">📊</span><span>Dashboard</span></a></li>
+        <li class="sidebar-item"><a href="library.html" class="sidebar-link"><span class="sidebar-icon">📚</span><span>Library</span></a></li>
+        <li class="sidebar-item"><a href="placement.html" class="sidebar-link"><span class="sidebar-icon">💼</span><span>Placements</span></a></li>
+        <li class="sidebar-item"><a href="scholarship.html" class="sidebar-link"><span class="sidebar-icon">🎓</span><span>Scholarships</span></a></li>
+        <li class="sidebar-item"><a href="events.html" class="sidebar-link active"><span class="sidebar-icon">🎪</span><span>Events</span></a></li>
+        <li class="sidebar-item"><a href="notices.html" class="sidebar-link"><span class="sidebar-icon">📢</span><span>Notices</span></a></li>
+      </ul>
+    </aside>
+
+    <div class="portal-main">
+      <header class="portal-header">
+        <div class="header-left"><h1 class="header-title">Campus Life, Clubs & Cultural Events</h1></div>
+      </header>
+
+      <main class="portal-content">
+        <div class="tab-bar">
+          <button class="tab-btn active" onclick="switchTab('events')">Upcoming Events</button>
+          <button class="tab-btn" onclick="switchTab('myevents')">My Registered Events (<span id="reg-count">0</span>)</button>
+        </div>
+
+        <div id="tab-events">
+          <div class="event-grid" id="events-grid">
+            <div style="grid-column: 1/-1; text-align: center; padding: 2rem;">Loading events...</div>
+          </div>
+        </div>
+
+        <div id="tab-myevents" style="display: none;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Registration Pass ID</th>
+                <th>Event Title</th>
+                <th>Venue</th>
+                <th>Event Date</th>
+                <th>Registered On</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="myevents-tbody">
+              <tr><td colspan="7" style="text-align: center; padding: 2rem;">Loading your registered events...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../scripts/app.js"></script>
+  <script src="../scripts/api.js"></script>
+  <script src="../scripts/auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!window.auth.protectPage('STUDENT')) return;
+      loadEvents();
+      loadMyRegistrations();
+    });
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      if (tab === 'events') {
+        document.getElementById('tab-events').style.display = 'block';
+        document.getElementById('tab-myevents').style.display = 'none';
+        event.target.classList.add('active');
+      } else {
+        document.getElementById('tab-events').style.display = 'none';
+        document.getElementById('tab-myevents').style.display = 'block';
+        event.target.classList.add('active');
+      }
+    }
+
+    async function loadEvents() {
+      const container = document.getElementById('events-grid');
+      try {
+        const res = await api.get('/api/events');
+        if (res.success && res.data.length > 0) {
+          container.innerHTML = res.data.map(e => `
+            <div class="event-card">
+              <div>
+                <div class="event-cat">${e.category}</div>
+                <div class="event-title">${e.title}</div>
+                <div style="font-size: 0.85rem; color: #64748b; margin-bottom: 0.75rem;">Organized by ${e.organizer}</div>
+                <div class="meta-row"><span>Venue:</span><strong>${e.venue}</strong></div>
+                <div class="meta-row"><span>Date:</span><span>${new Date(e.startDate).toLocaleDateString()}</span></div>
+                <div class="meta-row"><span>Seats:</span><span>${e.registeredCount} / ${e.capacity}</span></div>
+                <div class="meta-row"><span>Reg Deadline:</span><strong>${new Date(e.registrationDeadline).toLocaleDateString()}</strong></div>
+              </div>
+              <div style="margin-top: 1.25rem;">
+                ${e.isRegistered ? `
+                  <button class="btn btn-outline" style="width: 100%; background: #f0fdf4; color: #166534; border-color: #bbf7d0;" disabled>
+                    ✓ Registered (Pass: ${e.registrationId})
+                  </button>
+                ` : e.isFull ? `
+                  <button class="btn btn-outline" style="width: 100%;" disabled>
+                    Event Housefull
+                  </button>
+                ` : `
+                  <button class="btn btn-primary" style="width: 100%;" onclick="registerForEvent('${e.eventId}', '${e.title}')">
+                    Register Now
+                  </button>
+                `}
+              </div>
+            </div>
+          `).join('');
+        } else {
+          container.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 2rem; color: #64748b;">No campus events scheduled at this moment.</div>';
+        }
+      } catch (err) { container.innerHTML = `<div style="color: #ef4444;">${err.message}</div>`; }
+    }
+
+    async function registerForEvent(eventId, title) {
+      if (!confirm(`Register for "${title}"?`)) return;
+      try {
+        const res = await api.post(`/api/events/${eventId}/register`);
+        if (res.success) {
+          alert(`Successfully registered! Registration Pass: ${res.data.registration.registrationId}`);
+          loadEvents();
+          loadMyRegistrations();
+        }
+      } catch (err) { alert(err.message); }
+    }
+
+    async function loadMyRegistrations() {
+      const tbody = document.getElementById('myevents-tbody');
+      try {
+        const res = await api.get('/api/events/registrations/me');
+        if (res.success && res.data) {
+          document.getElementById('reg-count').textContent = res.data.length;
+          if (res.data.length > 0) {
+            tbody.innerHTML = res.data.map(r => `
+              <tr>
+                <td><strong>${r.registrationId}</strong></td>
+                <td><strong>${r.event ? r.event.title : 'Event'}</strong></td>
+                <td>${r.event ? r.event.venue : ''}</td>
+                <td>${r.event ? new Date(r.event.startDate).toLocaleDateString() : ''}</td>
+                <td>${new Date(r.registeredAt).toLocaleDateString()}</td>
+                <td><span style="background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 4px; font-weight: 600;">${r.status}</span></td>
+                <td>
+                  <button class="btn btn-sm btn-outline" style="color: #ef4444;" onclick="cancelRegistration('${r.registrationId}')">Cancel Pass</button>
+                </td>
+              </tr>
+            `).join('');
+          } else {
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 2rem; color: #64748b;">You have not registered for any events yet.</td></tr>';
+          }
+        }
+      } catch (err) { tbody.innerHTML = `<tr><td colspan="7">${err.message}</td></tr>`; }
+    }
+
+    async function cancelRegistration(regId) {
+      if (!confirm('Are you sure you want to cancel your event registration?')) return;
+      try {
+        const res = await api.patch(`/api/events/registrations/${regId}/cancel`);
+        if (res.success) {
+          alert('Registration cancelled.');
+          loadEvents();
+          loadMyRegistrations();
+        }
+      } catch (err) { alert(err.message); }
+    }
+  </script>
+</body>
+</html>

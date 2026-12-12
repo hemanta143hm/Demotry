@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Training & Placements | Student Portal | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .tab-bar { display: flex; gap: 0.5rem; border-bottom: 2px solid #e2e8f0; margin-bottom: 1.5rem; }
+    .tab-btn { padding: 0.6rem 1.25rem; background: none; border: none; font-weight: 600; font-size: 0.9rem; color: #64748b; cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; }
+    .tab-btn.active { color: #0284c7; border-bottom-color: #0284c7; }
+    .drive-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.25rem; }
+    .drive-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.5rem; display: flex; flex-direction: column; justify-content: space-between; }
+    .company-title { font-size: 1.2rem; font-weight: 700; color: #0f172a; }
+    .role-title { font-size: 0.95rem; font-weight: 600; color: #0284c7; margin-bottom: 0.75rem; }
+    .meta-row { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 0.35rem; color: #334155; }
+    .data-table { width: 100%; border-collapse: collapse; background: #ffffff; border-radius: 8px; overflow: hidden; border: 1px solid #e2e8f0; font-size: 0.875rem; }
+    .data-table th { background: #f8fafc; padding: 0.75rem 1rem; text-align: left; font-weight: 700; color: #334155; border-bottom: 1px solid #e2e8f0; }
+    .data-table td { padding: 0.75rem 1rem; border-bottom: 1px solid #f1f5f9; color: #0f172a; }
+    .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.6); z-index: 1000; justify-content: center; align-items: center; padding: 1rem; }
+    .modal-overlay.active { display: flex; }
+    .modal-box { background: #ffffff; border-radius: 8px; max-width: 500px; width: 100%; padding: 1.5rem; }
+  </style>
+</head>
+<body>
+  <div class="portal-layout">
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div><div class="sidebar-brand-name">KIST Portal</div><div class="sidebar-brand-sub">Student Portal</div></div>
+      </div>
+      <ul class="sidebar-nav">
+        <li class="sidebar-item"><a href="dashboard.html" class="sidebar-link"><span class="sidebar-icon">📊</span><span>Dashboard</span></a></li>
+        <li class="sidebar-item"><a href="library.html" class="sidebar-link"><span class="sidebar-icon">📚</span><span>Library</span></a></li>
+        <li class="sidebar-item"><a href="placement.html" class="sidebar-link active"><span class="sidebar-icon">💼</span><span>Placements</span></a></li>
+        <li class="sidebar-item"><a href="scholarship.html" class="sidebar-link"><span class="sidebar-icon">🎓</span><span>Scholarships</span></a></li>
+        <li class="sidebar-item"><a href="events.html" class="sidebar-link"><span class="sidebar-icon">🎪</span><span>Events</span></a></li>
+        <li class="sidebar-item"><a href="notices.html" class="sidebar-link"><span class="sidebar-icon">📢</span><span>Notices</span></a></li>
+      </ul>
+    </aside>
+
+    <div class="portal-main">
+      <header class="portal-header">
+        <div class="header-left"><h1 class="header-title">Campus Placements & Career Cell</h1></div>
+      </header>
+
+      <main class="portal-content">
+        <div class="tab-bar">
+          <button class="tab-btn active" onclick="switchTab('drives')">Active Recruitment Drives</button>
+          <button class="tab-btn" onclick="switchTab('myapps')">My Applications (<span id="apps-count">0</span>)</button>
+        </div>
+
+        <!-- Tab 1: Drives -->
+        <div id="tab-drives">
+          <div class="drive-grid" id="drives-grid">
+            <div style="grid-column: 1/-1; text-align: center; padding: 2rem;">Loading drives...</div>
+          </div>
+        </div>
+
+        <!-- Tab 2: My Applications -->
+        <div id="tab-myapps" style="display: none;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>App ID</th>
+                <th>Company</th>
+                <th>Job Title</th>
+                <th>Package</th>
+                <th>Applied Date</th>
+                <th>Status</th>
+                <th>Remarks</th>
+              </tr>
+            </thead>
+            <tbody id="myapps-tbody">
+              <tr><td colspan="7" style="text-align: center; padding: 2rem;">Loading your applications...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Apply Modal -->
+  <div class="modal-overlay" id="apply-modal">
+    <div class="modal-box">
+      <h3 style="margin-top: 0; margin-bottom: 0.5rem;" id="modal-drive-company">Apply for Drive</h3>
+      <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 1rem;" id="modal-drive-role"></p>
+      <form id="apply-form" onsubmit="handleApplyDrive(event)">
+        <input type="hidden" id="apply-drive-id">
+        <div style="margin-bottom: 0.75rem;">
+          <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.25rem;">Resume URL / Google Drive Link</label>
+          <input type="url" id="apply-resume" placeholder="https://drive.google.com/..." style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+        </div>
+        <div style="margin-bottom: 0.75rem;">
+          <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.25rem;">Portfolio / GitHub Link</label>
+          <input type="url" id="apply-portfolio" placeholder="https://github.com/..." style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+        </div>
+        <div style="margin-bottom: 1.25rem;">
+          <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.25rem;">Cover Note / Remarks</label>
+          <textarea id="apply-remarks" rows="3" placeholder="Explain your suitability..." style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;"></textarea>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+          <button type="button" class="btn btn-outline" onclick="closeApplyModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Submit Application</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="../scripts/app.js"></script>
+  <script src="../scripts/api.js"></script>
+  <script src="../scripts/auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!window.auth.protectPage('STUDENT')) return;
+      loadDrives();
+      loadMyApplications();
+    });
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      if (tab === 'drives') {
+        document.getElementById('tab-drives').style.display = 'block';
+        document.getElementById('tab-myapps').style.display = 'none';
+        event.target.classList.add('active');
+      } else {
+        document.getElementById('tab-drives').style.display = 'none';
+        document.getElementById('tab-myapps').style.display = 'block';
+        event.target.classList.add('active');
+      }
+    }
+
+    function openApplyModal(driveId, company, role) {
+      document.getElementById('apply-drive-id').value = driveId;
+      document.getElementById('modal-drive-company').textContent = `Apply to ${company}`;
+      document.getElementById('modal-drive-role').textContent = `Position: ${role}`;
+      document.getElementById('apply-modal').classList.add('active');
+    }
+    function closeApplyModal() { document.getElementById('apply-modal').classList.remove('active'); }
+
+    async function loadDrives() {
+      const container = document.getElementById('drives-grid');
+      try {
+        const res = await api.get('/api/placements/drives');
+        if (res.success && res.data.length > 0) {
+          container.innerHTML = res.data.map(d => `
+            <div class="drive-card">
+              <div>
+                <div class="company-title">${d.company}</div>
+                <div class="role-title">${d.jobTitle}</div>
+                <div class="meta-row"><span>CTC / Package:</span><strong>${d.salaryPackage || 'Undisclosed'}</strong></div>
+                <div class="meta-row"><span>Location:</span><span>${d.location || 'Pan India'}</span></div>
+                <div class="meta-row"><span>Eligible Branch:</span><span>${d.branch || 'All'}</span></div>
+                <div class="meta-row"><span>Min CGPA:</span><span>${d.minimumCGPA}</span></div>
+                <div class="meta-row"><span>Deadline:</span><strong>${new Date(d.applicationDeadline).toLocaleDateString()}</strong></div>
+              </div>
+              <div style="margin-top: 1.25rem;">
+                ${d.hasApplied ? `
+                  <button class="btn btn-outline" style="width: 100%; background: #f0fdf4; color: #166534; border-color: #bbf7d0;" disabled>
+                    ✓ Applied (${d.applicationStatus})
+                  </button>
+                ` : `
+                  <button class="btn btn-primary" style="width: 100%;" onclick="openApplyModal('${d.driveId}', '${d.company}', '${d.jobTitle}')">
+                    Apply Now
+                  </button>
+                `}
+              </div>
+            </div>
+          `).join('');
+        } else {
+          container.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 2rem; color: #64748b;">No active placement drives currently announced.</div>';
+        }
+      } catch (err) { container.innerHTML = `<div style="color: #ef4444;">${err.message}</div>`; }
+    }
+
+    async function handleApplyDrive(e) {
+      e.preventDefault();
+      const driveId = document.getElementById('apply-drive-id').value;
+      const resumeUrl = document.getElementById('apply-resume').value.trim();
+      const portfolioUrl = document.getElementById('apply-portfolio').value.trim();
+      const remarks = document.getElementById('apply-remarks').value.trim();
+
+      try {
+        const res = await api.post('/api/placements/applications', {
+          driveId,
+          resumeUrl,
+          portfolioUrl,
+          remarks
+        });
+        if (res.success) {
+          alert('Application successfully submitted!');
+          closeApplyModal();
+          loadDrives();
+          loadMyApplications();
+        }
+      } catch (err) { alert(err.message); }
+    }
+
+    async function loadMyApplications() {
+      const tbody = document.getElementById('myapps-tbody');
+      try {
+        const res = await api.get('/api/placements/applications/me');
+        if (res.success && res.data) {
+          document.getElementById('apps-count').textContent = res.data.length;
+          if (res.data.length > 0) {
+            tbody.innerHTML = res.data.map(a => `
+              <tr>
+                <td><strong>${a.applicationId}</strong></td>
+                <td><strong>${a.drive ? a.drive.company : 'Drive'}</strong></td>
+                <td>${a.drive ? a.drive.jobTitle : ''}</td>
+                <td>${a.drive ? a.drive.salaryPackage : ''}</td>
+                <td>${new Date(a.appliedAt).toLocaleDateString()}</td>
+                <td><strong style="color: ${a.status === 'SELECTED' ? '#16a34a' : a.status === 'REJECTED' ? '#ef4444' : '#0284c7'};">${a.status}</strong></td>
+                <td>${a.remarks || '—'}</td>
+              </tr>
+            `).join('');
+          } else {
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 2rem; color: #64748b;">You have not applied for any placement drives yet.</td></tr>';
+          }
+        }
+      } catch (err) { tbody.innerHTML = `<tr><td colspan="7">${err.message}</td></tr>`; }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Communication Hub | Student Portal | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .metric-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 1.25rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .metric-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .metric-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-top: 0.5rem;
+    }
+    .metric-badge {
+      font-size: 0.75rem;
+      margin-top: 0.25rem;
+      color: #2563eb;
+    }
+    .tab-nav {
+      display: flex;
+      border-bottom: 2px solid #e2e8f0;
+      margin-bottom: 1.5rem;
+      gap: 1rem;
+    }
+    .tab-btn {
+      padding: 0.75rem 1.25rem;
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #64748b;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .tab-btn.active {
+      color: #2563eb;
+      border-bottom-color: #2563eb;
+    }
+    .hub-item-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      transition: all 0.2s;
+    }
+    .hub-item-card:hover {
+      border-color: #cbd5e1;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .hub-item-card.unread {
+      border-left: 4px solid #2563eb;
+      background: #f8faff;
+    }
+    .badge-status {
+      padding: 0.2rem 0.6rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .badge-status-OPEN { background: #fef3c7; color: #92400e; }
+    .badge-status-ANSWERED { background: #dcfce7; color: #166534; }
+    .badge-status-CLOSED { background: #f1f5f9; color: #475569; }
+    .badge-status-ARCHIVED { background: #e2e8f0; color: #334155; }
+    .badge-subject {
+      font-size: 0.75rem;
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    .badge-unread-count {
+      background: #ef4444;
+      color: #ffffff;
+      border-radius: 9999px;
+      padding: 0.15rem 0.45rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="portal-layout">
+    <aside class="portal-sidebar" id="portalSidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">🎓</div>
+        <div>
+          <div class="brand-title">KIST PORTAL</div>
+          <div class="brand-sub">Student Portal</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="dashboard.html" class="nav-item"><span>Dashboard</span></a>
+        <a href="subjects.html" class="nav-item"><span>Enrolled Subjects</span></a>
+        <a href="materials.html" class="nav-item"><span>Study Materials</span></a>
+        <a href="discussions.html" class="nav-item"><span>Academic Doubts</span></a>
+        <a href="messages.html" class="nav-item"><span>Private Messages</span></a>
+        <a href="communication.html" class="nav-item active"><span>Communication Hub</span></a>
+        <a href="notifications.html" class="nav-item"><span>Alerts & Notices</span></a>
+        <a href="../login.html" class="nav-item nav-logout" onclick="logout()"><span>Logout</span></a>
+      </nav>
+    </aside>
+
+    <div class="portal-main">
+      <header class="portal-header">
+        <div class="header-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle menu">☰</button>
+          <h1>Academic Communication Hub</h1>
+        </div>
+        <div class="header-right" style="display: flex; gap: 0.5rem; align-items: center;">
+          <a href="add-discussion.html" class="btn btn-outline btn-sm">+ Ask Doubt</a>
+          <a href="new-message.html" class="btn btn-primary btn-sm">✉️ Message Mentor</a>
+        </div>
+      </header>
+
+      <main class="portal-content">
+        <!-- Communication Subnav -->
+        <div style="display: flex; gap: 0.5rem; margin-bottom: 1.25rem; flex-wrap: wrap;">
+          <a href="discussions.html" class="btn btn-sm btn-outline" style="text-decoration: none;">💬 Discussions</a>
+          <a href="messages.html" class="btn btn-sm btn-outline" style="text-decoration: none;">✉️ Private Messages</a>
+          <a href="communication.html" class="btn btn-sm btn-primary" style="text-decoration: none;">📱 Communication Hub</a>
+          <a href="notifications.html" class="btn btn-sm btn-outline" style="text-decoration: none;">🔔 Notifications</a>
+        </div>
+
+        <!-- Metrics Overview -->
+        <div class="metric-grid">
+          <div class="metric-card">
+            <div class="metric-title">Unread Messages</div>
+            <div class="metric-value" id="metricUnreadMessages">0</div>
+            <div class="metric-badge">Private faculty responses</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-title">Open Discussions</div>
+            <div class="metric-value" id="metricOpenDiscussions">0</div>
+            <div class="metric-badge">Awaiting faculty reply</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-title">Answered Discussions</div>
+            <div class="metric-value" id="metricAnsweredDiscussions">0</div>
+            <div class="metric-badge">Resolved by mentors</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-title">Active Conversations</div>
+            <div class="metric-value" id="metricActiveConversations">0</div>
+            <div class="metric-badge">Ongoing 1-on-1 mentorship</div>
+          </div>
+        </div>
+
+        <!-- Tabs Navigation -->
+        <div class="tab-nav">
+          <button class="tab-btn active" id="tabDiscussionsBtn" onclick="switchTab('discussions')">
+            💬 Academic Discussions (<span id="discussionsCount">0</span>)
+          </button>
+          <button class="tab-btn" id="tabMessagesBtn" onclick="switchTab('messages')">
+            ✉️ Private Messages (<span id="messagesCount">0</span>)
+          </button>
+        </div>
+
+        <!-- Discussions Tab Content -->
+        <div id="discussionsTabPane">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <h3 style="font-size: 1rem; font-weight: 700; color: #334155; margin: 0;">Recent Subject Inquiries</h3>
+            <a href="discussions.html" class="btn btn-outline btn-sm">View All Discussions →</a>
+          </div>
+          <div id="discussionsListContainer">
+            <div style="text-align: center; padding: 2rem; color: #64748b;">Loading discussions...</div>
+          </div>
+        </div>
+
+        <!-- Messages Tab Content -->
+        <div id="messagesTabPane" style="display: none;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <h3 style="font-size: 1rem; font-weight: 700; color: #334155; margin: 0;">1-on-1 Mentorship Channels</h3>
+            <a href="messages.html" class="btn btn-outline btn-sm">View All Messages →</a>
+          </div>
+          <div id="messagesListContainer">
+            <div style="text-align: center; padding: 2rem; color: #64748b;">Loading conversations...</div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const token = localStorage.getItem('token') || localStorage.getItem('kist_token');
+    if (!token) window.location.href = '../login.html';
+
+    const authHeaders = {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`
+    };
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function switchTab(tab) {
+      const discBtn = document.getElementById('tabDiscussionsBtn');
+      const msgBtn = document.getElementById('tabMessagesBtn');
+      const discPane = document.getElementById('discussionsTabPane');
+      const msgPane = document.getElementById('messagesTabPane');
+
+      if (tab === 'discussions') {
+        discBtn.classList.add('active');
+        msgBtn.classList.remove('active');
+        discPane.style.display = 'block';
+        msgPane.style.display = 'none';
+      } else {
+        msgBtn.classList.add('active');
+        discBtn.classList.remove('active');
+        msgPane.style.display = 'block';
+        discPane.style.display = 'none';
+      }
+    }
+
+    async function loadStats() {
+      try {
+        const res = await fetch('/api/discussions/stats', { headers: authHeaders });
+        const data = await res.json();
+        if (data.success && data.data) {
+          const s = data.data;
+          document.getElementById('metricUnreadMessages').textContent = s.unreadMessages || 0;
+          document.getElementById('metricOpenDiscussions').textContent = s.openDiscussions || 0;
+          document.getElementById('metricAnsweredDiscussions').textContent = s.answeredDiscussions || 0;
+          document.getElementById('metricActiveConversations').textContent = s.activeConversations || s.totalConversations || 0;
+          document.getElementById('discussionsCount').textContent = s.totalDiscussions || 0;
+          document.getElementById('messagesCount').textContent = s.totalConversations || 0;
+        }
+      } catch (err) {
+        console.error('Failed to load communication stats:', err);
+      }
+    }
+
+    async function loadDiscussions() {
+      const container = document.getElementById('discussionsListContainer');
+      try {
+        const res = await fetch('/api/discussions/my?limit=5', { headers: authHeaders });
+        const data = await res.json();
+        if (!data.success || !data.data || !data.data.length) {
+          container.innerHTML = `
+            <div style="text-align: center; padding: 2rem; background: #ffffff; border: 1px dashed #cbd5e1; border-radius: 8px;">
+              <p style="color: #64748b; margin-bottom: 0.75rem;">No academic discussions yet.</p>
+              <a href="add-discussion.html" class="btn btn-primary btn-sm">+ Ask Your First Question</a>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = data.data.map(d => {
+          const subjectName = d.subjectId ? (d.subjectId.name || d.subjectId.subjectName || 'Subject') : 'Subject';
+          const facultyName = d.facultyId ? (d.facultyId.name || 'Assigned Faculty') : 'Faculty Mentor';
+          const createdDate = new Date(d.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+
+          return `
+            <div class="hub-item-card">
+              <div style="flex: 1; min-width: 0;">
+                <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.25rem; flex-wrap: wrap;">
+                  <span class="badge-subject">${escapeHtml(subjectName)}</span>
+                  <span class="badge-status badge-status-${d.status}">${d.status}</span>
+                  <span style="font-size: 0.75rem; color: #94a3b8;">${createdDate}</span>
+                </div>
+                <div style="font-weight: 700; font-size: 1rem; color: #0f172a; margin-bottom: 0.25rem;">
+                  <a href="discussion-details.html?id=${d.discussionId || d._id}" style="color: inherit; text-decoration: none;">
+                    ${escapeHtml(d.title)}
+                  </a>
+                </div>
+                <div style="font-size: 0.8125rem; color: #64748b;">
+                  Mentor: <strong>${escapeHtml(facultyName)}</strong>
+                </div>
+              </div>
+              <div style="display: flex; gap: 0.5rem; align-items: center;">
+                <a href="discussion-details.html?id=${d.discussionId || d._id}" class="btn btn-outline btn-sm">View Discussion</a>
+                ${d.facultyId ? `
+                  <a href="new-message.html?facultyId=${d.facultyId._id || d.facultyId}&subjectId=${d.subjectId ? (d.subjectId._id || d.subjectId) : ''}" class="btn btn-primary btn-sm" title="Message Mentor Privately">✉️ Message</a>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        container.innerHTML = `<div style="color: #ef4444; padding: 1rem;">Failed to load discussions: ${err.message}</div>`;
+      }
+    }
+
+    async function loadConversations() {
+      const container = document.getElementById('messagesListContainer');
+      try {
+        const res = await fetch('/api/messages/conversations', { headers: authHeaders });
+        const data = await res.json();
+        if (!data.success || !data.data || !data.data.length) {
+          container.innerHTML = `
+            <div style="text-align: center; padding: 2rem; background: #ffffff; border: 1px dashed #cbd5e1; border-radius: 8px;">
+              <p style="color: #64748b; margin-bottom: 0.75rem;">No private mentor conversations found.</p>
+              <a href="new-message.html" class="btn btn-primary btn-sm">+ Start 1-on-1 Message</a>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = data.data.map(c => {
+          const facultyName = c.facultyId ? (c.facultyId.name || `${c.facultyId.firstName || ''} ${c.facultyId.lastName || ''}`.trim()) : 'Faculty Mentor';
+          const subjectName = c.subjectId ? (c.subjectId.name || c.subjectId.subjectName || 'Course') : 'Academic Course';
+          const isUnread = (c.unreadCount || 0) > 0;
+          const snippet = c.lastMessage ? (c.lastMessage.message || 'No messages yet') : 'No messages yet';
+          const timeStr = c.lastMessageAt ? new Date(c.lastMessageAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '';
+
+          return `
+            <div class="hub-item-card ${isUnread ? 'unread' : ''}">
+              <div style="flex: 1; min-width: 0;">
+                <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.25rem; flex-wrap: wrap;">
+                  <span class="badge-subject">${escapeHtml(subjectName)}</span>
+                  ${isUnread ? `<span class="badge-unread-count">${c.unreadCount} new</span>` : ''}
+                  <span style="font-size: 0.75rem; color: #94a3b8;">${timeStr}</span>
+                </div>
+                <div style="font-weight: 700; font-size: 1rem; color: #0f172a; margin-bottom: 0.25rem;">
+                  <a href="conversation.html?id=${c.conversationId || c._id}" style="color: inherit; text-decoration: none;">
+                    ${escapeHtml(facultyName)}
+                  </a>
+                </div>
+                <div style="font-size: 0.8125rem; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 500px;">
+                  ${escapeHtml(snippet)}
+                </div>
+              </div>
+              <div>
+                <a href="conversation.html?id=${c.conversationId || c._id}" class="btn btn-primary btn-sm">Open Chat</a>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        container.innerHTML = `<div style="color: #ef4444; padding: 1rem;">Failed to load conversations: ${err.message}</div>`;
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('token');
+      localStorage.removeItem('kist_token');
+      localStorage.removeItem('kist_user');
+      window.location.href = '../login.html';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadStats();
+      loadDiscussions();
+      loadConversations();
+    });
+  </script>
+  <script src="../scripts/app.js"></script>
+</body>
+</html>

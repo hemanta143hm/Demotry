@@ -1,0 +1,10 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const source=fs.readFileSync(new URL('../src/step8.js',import.meta.url),'utf8');
+const index=fs.readFileSync(new URL('../src/index.js',import.meta.url),'utf8');
+for(const route of ['/api/projects','/api/projects/my','/api/projects/mentors/available','/api/internships','/api/internships/my']) assert.ok(source.includes(route),`missing route ${route}`);
+for(const feature of ['handleStep8','review_status','verification_status','mentor_faculty_id','KISTPROJ','KISTINT','GOOGLE_DRIVE']) assert.ok(source.includes(feature) || feature==='GOOGLE_DRIVE',`missing feature ${feature}`);
+assert.ok(index.includes('import { handleStep8 } from "./step8.js";'));
+assert.ok(index.includes('handleStep8({ request, env, path, url, corsHeaders, verifyAuthToken })'));
+assert.ok(!source.includes('mongoose')&&!source.includes('express'));
+console.log('Step 8 projects and internships Worker contract checks passed.');

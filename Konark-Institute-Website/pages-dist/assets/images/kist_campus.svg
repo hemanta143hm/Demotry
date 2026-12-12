@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675">
+  <defs>
+    <linearGradient id="skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#071b34" />
+      <stop offset="40%" stop-color="#0d315d" />
+      <stop offset="70%" stop-color="#1e4e8c" />
+      <stop offset="100%" stop-color="#3b82f6" />
+    </linearGradient>
+    <linearGradient id="buildingGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f8fafc" />
+      <stop offset="30%" stop-color="#ffffff" />
+      <stop offset="70%" stop-color="#e2e8f0" />
+      <stop offset="100%" stop-color="#cbd5e1" />
+    </linearGradient>
+    <linearGradient id="facadeAccent" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0284c7" />
+      <stop offset="100%" stop-color="#0369a1" />
+    </linearGradient>
+    <linearGradient id="terraceOrange" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#d97706" />
+    </linearGradient>
+    <linearGradient id="lawnGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#166534" />
+      <stop offset="50%" stop-color="#15803d" />
+      <stop offset="100%" stop-color="#14532d" />
+    </linearGradient>
+    <filter id="campusShadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#000000" flood-opacity="0.3" />
+    </filter>
+  </defs>
+
+  <!-- Sky & Atmospheric Glow -->
+  <rect width="1200" height="675" fill="url(#skyGrad)" />
+  <circle cx="950" cy="180" r="140" fill="#fef08a" opacity="0.18" />
+  <circle cx="950" cy="180" r="70" fill="#ffffff" opacity="0.25" />
+
+  <!-- Background Hills & Trees Outline -->
+  <path d="M0,450 Q250,410 500,440 T1000,420 Q1120,430 1200,450 L1200,675 L0,675 Z" fill="#064e3b" opacity="0.4" />
+  <path d="M0,465 Q350,440 700,460 T1200,455 L1200,675 L0,675 Z" fill="#047857" opacity="0.6" />
+
+  <!-- Main KIST Multi-Storey Engineering Complex (Frontal Architectural Elevation) -->
+  <g filter="url(#campusShadow)">
+    <!-- Base Plinth -->
+    <rect x="150" y="460" width="900" height="25" fill="#334155" rx="3" />
+
+    <!-- Left Wing (Engineering & Labs) -->
+    <rect x="180" y="270" width="260" height="190" fill="url(#buildingGrad)" rx="4" />
+    <rect x="180" y="260" width="260" height="14" fill="url(#terraceOrange)" rx="2" />
+    <!-- Left Wing Windows Grid -->
+    <g fill="#0284c7" opacity="0.85">
+      <rect x="205" y="290" width="28" height="36" rx="2" /><rect x="245" y="290" width="28" height="36" rx="2" /><rect x="285" y="290" width="28" height="36" rx="2" /><rect x="325" y="290" width="28" height="36" rx="2" /><rect x="365" y="290" width="28" height="36" rx="2" /><rect x="405" y="290" width="20" height="36" rx="2" />
+      <rect x="205" y="340" width="28" height="36" rx="2" /><rect x="245" y="340" width="28" height="36" rx="2" /><rect x="285" y="340" width="28" height="36" rx="2" /><rect x="325" y="340" width="28" height="36" rx="2" /><rect x="365" y="340" width="28" height="36" rx="2" /><rect x="405" y="340" width="20" height="36" rx="2" />
+      <rect x="205" y="390" width="28" height="36" rx="2" /><rect x="245" y="390" width="28" height="36" rx="2" /><rect x="285" y="390" width="28" height="36" rx="2" /><rect x="325" y="390" width="28" height="36" rx="2" /><rect x="365" y="390" width="28" height="36" rx="2" /><rect x="405" y="390" width="20" height="36" rx="2" />
+    </g>
+
+    <!-- Right Wing (Technology & Research) -->
+    <rect x="760" y="270" width="260" height="190" fill="url(#buildingGrad)" rx="4" />
+    <rect x="760" y="260" width="260" height="14" fill="url(#terraceOrange)" rx="2" />
+    <!-- Right Wing Windows Grid -->
+    <g fill="#0284c7" opacity="0.85">
+      <rect x="775" y="290" width="28" height="36" rx="2" /><rect x="815" y="290" width="28" height="36" rx="2" /><rect x="855" y="290" width="28" height="36" rx="2" /><rect x="895" y="290" width="28" height="36" rx="2" /><rect x="935" y="290" width="28" height="36" rx="2" /><rect x="975" y="290" width="28" height="36" rx="2" />
+      <rect x="775" y="340" width="28" height="36" rx="2" /><rect x="815" y="340" width="28" height="36" rx="2" /><rect x="855" y="340" width="28" height="36" rx="2" /><rect x="895" y="340" width="28" height="36" rx="2" /><rect x="935" y="340" width="28" height="36" rx="2" /><rect x="975" y="340" width="28" height="36" rx="2" />
+      <rect x="775" y="390" width="28" height="36" rx="2" /><rect x="815" y="390" width="28" height="36" rx="2" /><rect x="855" y="390" width="28" height="36" rx="2" /><rect x="895" y="390" width="28" height="36" rx="2" /><rect x="935" y="390" width="28" height="36" rx="2" /><rect x="975" y="390" width="28" height="36" rx="2" />
+    </g>
+
+    <!-- Central Administrative & Grand Portico Tower -->
+    <rect x="420" y="210" width="360" height="250" fill="#ffffff" rx="6" />
+    <rect x="410" y="198" width="380" height="18" fill="url(#facadeAccent)" rx="3" />
+    <polygon points="400,198 600,140 800,198" fill="#0b2545" />
+
+    <!-- KIST Pediment Insignia -->
+    <circle cx="600" cy="172" r="18" fill="#f59e0b" />
+    <circle cx="600" cy="172" r="14" fill="#0b2545" />
+
+    <!-- College Name on Frieze -->
+    <text x="600" y="235" font-family="'Outfit', -apple-system, sans-serif" font-size="14" font-weight="800" fill="#0b2545" text-anchor="middle" letter-spacing="1.5">KONARK INSTITUTE OF SCIENCE &amp; TECHNOLOGY</text>
+    <text x="600" y="252" font-family="'Outfit', -apple-system, sans-serif" font-size="10" font-weight="600" fill="#d97706" text-anchor="middle" letter-spacing="2">KIST CAMPUS • JATNI, BHUBANESWAR</text>
+
+    <!-- Glass Facade Windows on Central Block -->
+    <g fill="#38bdf8" opacity="0.9">
+      <rect x="460" y="270" width="45" height="50" rx="3" /><rect x="520" y="270" width="45" height="50" rx="3" /><rect x="635" y="270" width="45" height="50" rx="3" /><rect x="695" y="270" width="45" height="50" rx="3" />
+      <rect x="460" y="335" width="45" height="45" rx="3" /><rect x="520" y="335" width="45" height="45" rx="3" /><rect x="635" y="335" width="45" height="45" rx="3" /><rect x="695" y="335" width="45" height="45" rx="3" />
+    </g>
+
+    <!-- Grand Entrance Pillars & Archway -->
+    <rect x="560" y="390" width="16" height="70" fill="#cbd5e1" />
+    <rect x="624" y="390" width="16" height="70" fill="#cbd5e1" />
+    <path d="M560,390 Q600,370 640,390 L640,460 L560,460 Z" fill="#0b2545" opacity="0.9" />
+    <!-- Glass Main Portal Entrance Door -->
+    <rect x="575" y="405" width="50" height="55" fill="#38bdf8" opacity="0.5" />
+    <line x1="600" y1="405" x2="600" y2="460" stroke="#0b2545" stroke-width="2" />
+  </g>
+
+  <!-- Front Green Lawns, Trees & Landscaping -->
+  <rect x="0" y="475" width="1200" height="200" fill="url(#lawnGrad)" />
+
+  <!-- Central Paved Boulevard / Driveway -->
+  <polygon points="540,475 660,475 750,675 450,675" fill="#475569" />
+  <line x1="600" y1="480" x2="600" y2="675" stroke="#fbbf24" stroke-width="3" stroke-dasharray="14,14" />
+
+  <!-- Ornamental Campus Palm Trees & Shrubbery -->
+  <g fill="#15803d">
+    <circle cx="150" cy="470" r="35" /><circle cx="190" cy="465" r="40" /><circle cx="230" cy="475" r="30" />
+    <circle cx="970" cy="475" r="32" /><circle cx="1010" cy="465" r="40" /><circle cx="1050" cy="470" r="35" />
+  </g>
+  <g fill="#16a34a">
+    <circle cx="160" cy="460" r="25" /><circle cx="200" cy="455" r="30" /><circle cx="990" cy="455" r="28" /><circle cx="1030" cy="460" r="28" />
+  </g>
+
+  <!-- Campus Pathway Lights -->
+  <g fill="#f59e0b">
+    <circle cx="490" cy="510" r="5" /><circle cx="710" cy="510" r="5" />
+    <circle cx="450" cy="580" r="7" /><circle cx="750" cy="580" r="7" />
+  </g>
+
+  <!-- Watermark / Tag Badge in Corner -->
+  <g transform="translate(40, 615)">
+    <rect width="320" height="34" rx="17" fill="rgba(11,37,69,0.75)" />
+    <text x="160" y="22" font-family="'Outfit', sans-serif" font-size="12" font-weight="700" fill="#f8fafc" text-anchor="middle">📍 KIST Main Campus • Bhubaneswar, Odisha</text>
+  </g>
+</svg>

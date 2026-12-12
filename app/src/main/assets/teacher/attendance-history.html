@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attendance History | Faculty Portal | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+</head>
+<body>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Faculty Portal</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="profile.html" class="sidebar-link">
+            <span class="sidebar-icon">👤</span>
+            <span>My Profile</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="subjects.html" class="sidebar-link">
+            <span class="sidebar-icon">📚</span>
+            <span>My Subjects</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="classes.html" class="sidebar-link">
+            <span class="sidebar-icon">🏫</span>
+            <span>My Classes</span>
+          </a>
+        </li>
+        <!-- Phase 9: Attendance Management -->
+        <li class="sidebar-item">
+          <a href="attendance.html" class="sidebar-link">
+            <span class="sidebar-icon">📝</span>
+            <span>Mark Attendance</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 9</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="attendance-history.html" class="sidebar-link active">
+            <span class="sidebar-icon">📅</span>
+            <span>Attendance History</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 9</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="materials.html" class="sidebar-link">
+            <span class="sidebar-icon">📁</span>
+            <span>Study Materials</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="syllabus.html" class="sidebar-link">
+            <span class="sidebar-icon">📖</span>
+            <span>Course Syllabus</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="settings.html" class="sidebar-link">
+            <span class="sidebar-icon">⚙️</span>
+            <span>Settings</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <button class="sidebar-user-card" id="logout-btn" title="Sign Out">
+          <div class="user-avatar" id="nav-user-avatar" style="background-color: var(--primary); color: white;">F</div>
+          <div class="user-info">
+            <div class="user-name" id="nav-user-name">Faculty</div>
+            <div class="user-role" id="nav-user-email">faculty@kist.ac.in</div>
+          </div>
+          <span style="margin-left: auto; font-size: 1.1rem;">🚪</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="portal-main">
+      <header class="portal-topbar">
+        <button class="menu-toggle" id="sidebar-toggle" aria-label="Toggle menu">☰</button>
+        <div class="topbar-title">
+          <h1>Attendance History & Log</h1>
+          <p class="text-secondary" style="font-size: 0.85rem; margin-top: 0.2rem;">
+            Review previously conducted class sessions, attendance records and student turnout
+          </p>
+        </div>
+        <div class="topbar-actions" style="margin-left: auto; display: flex; gap: 0.5rem;">
+          <a href="attendance.html" class="btn btn-primary btn-sm">
+            📝 Mark Attendance
+          </a>
+        </div>
+      </header>
+
+      <div class="portal-content">
+        <!-- Notification Alert -->
+        <div id="alert-box" style="display: none; margin-bottom: 1.25rem;"></div>
+
+        <!-- Metric KPI Cards -->
+        <div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+          <div class="stat-card">
+            <div class="stat-icon" style="background: rgba(59, 130, 246, 0.1); color: #3b82f6;">🏫</div>
+            <div class="stat-value" id="kpi-sessions">0</div>
+            <div class="stat-label">Classes Conducted</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background: rgba(16, 185, 129, 0.1); color: #10b981;">👥</div>
+            <div class="stat-value" id="kpi-total-records">0</div>
+            <div class="stat-label">Total Student Records</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b;">📊</div>
+            <div class="stat-value" id="kpi-avg-turnout">0.00%</div>
+            <div class="stat-label">Average Attendance</div>
+          </div>
+        </div>
+
+        <!-- Filters Card -->
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <div class="card-header">
+            <h2 class="card-title">Filter Sessions</h2>
+          </div>
+          <div class="card-body">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="filter-assignment">Class / Subject</label>
+                <select id="filter-assignment" class="form-control">
+                  <option value="">All Assigned Classes</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="filter-start-date">From Date</label>
+                <input type="date" id="filter-start-date" class="form-control">
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="filter-end-date">To Date</label>
+                <input type="date" id="filter-end-date" class="form-control">
+              </div>
+              <div class="form-group" style="margin-bottom: 0; display: flex; align-items: flex-end; gap: 0.5rem;">
+                <button type="button" id="btn-apply-filters" class="btn btn-primary" style="flex: 1;">Filter</button>
+                <button type="button" id="btn-reset-filters" class="btn btn-secondary">Reset</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sessions List Table Card -->
+        <div class="card">
+          <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+            <h2 class="card-title">Recorded Class Sessions</h2>
+            <span class="badge badge-info" id="badge-session-count">0 Sessions</span>
+          </div>
+
+          <div class="table-container">
+            <table class="data-table" id="history-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Subject</th>
+                  <th>Class / Section</th>
+                  <th>Turnout</th>
+                  <th>Present</th>
+                  <th>Absent</th>
+                  <th>Late</th>
+                  <th>Excused</th>
+                  <th>Attendance %</th>
+                  <th style="text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="history-table-body">
+                <tr>
+                  <td colspan="10" style="text-align: center; padding: 2rem; color: var(--text-secondary);">
+                    Loading attendance sessions...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../scripts/auth.js"></script>
+  <script>
+    const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+    const userRole = localStorage.getItem('userRole') || sessionStorage.getItem('userRole');
+
+    if (!token || (userRole !== 'TEACHER' && userRole !== 'OWNER')) {
+      window.location.href = '../login.html';
+    }
+
+    const userName = localStorage.getItem('userName') || 'Faculty Member';
+    const userEmail = localStorage.getItem('userEmail') || 'faculty@kist.ac.in';
+    const navName = document.getElementById('nav-user-name');
+    const navEmail = document.getElementById('nav-user-email');
+    const navAvatar = document.getElementById('nav-user-avatar');
+    if (navName) navName.textContent = userName;
+    if (navEmail) navEmail.textContent = userEmail;
+    if (navAvatar) navAvatar.textContent = userName.charAt(0).toUpperCase();
+
+    // Mobile sidebar toggle
+    const sidebar = document.getElementById('portal-sidebar');
+    const toggleBtn = document.getElementById('sidebar-toggle');
+    const backdrop = document.getElementById('sidebar-backdrop');
+    if (toggleBtn && sidebar && backdrop) {
+      toggleBtn.addEventListener('click', () => {
+        sidebar.classList.toggle('open');
+        backdrop.classList.toggle('active');
+      });
+      backdrop.addEventListener('click', () => {
+        sidebar.classList.remove('open');
+        backdrop.classList.remove('active');
+      });
+    }
+
+    // Logout
+    const logoutBtn = document.getElementById('logout-btn');
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', () => {
+        localStorage.clear();
+        sessionStorage.clear();
+        window.location.href = '../login.html';
+      });
+    }
+
+    const alertBox = document.getElementById('alert-box');
+    const filterAssignment = document.getElementById('filter-assignment');
+    const filterStartDate = document.getElementById('filter-start-date');
+    const filterEndDate = document.getElementById('filter-end-date');
+    const btnApplyFilters = document.getElementById('btn-apply-filters');
+    const btnResetFilters = document.getElementById('btn-reset-filters');
+    const historyTableBody = document.getElementById('history-table-body');
+    const badgeSessionCount = document.getElementById('badge-session-count');
+
+    const kpiSessions = document.getElementById('kpi-sessions');
+    const kpiTotalRecords = document.getElementById('kpi-total-records');
+    const kpiAvgTurnout = document.getElementById('kpi-avg-turnout');
+
+    function showAlert(msg, type = 'danger') {
+      alertBox.className = `alert alert-${type}`;
+      alertBox.textContent = msg;
+      alertBox.style.display = 'block';
+    }
+
+    // Load filter options
+    async function loadFilterClasses() {
+      try {
+        const res = await fetch('/api/attendance/my-classes', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const json = await res.json();
+        if (json.success && json.data) {
+          json.data.forEach(asg => {
+            const sub = asg.subjectId ? asg.subjectId.subjectName : 'Subject';
+            const sec = asg.section || 'A';
+            const opt = document.createElement('option');
+            opt.value = asg._id;
+            opt.textContent = `${sub} (Sec ${sec})`;
+            filterAssignment.appendChild(opt);
+          });
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    // Load summary KPIs
+    async function loadSummaryKPIs() {
+      try {
+        const res = await fetch('/api/attendance/summary', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const json = await res.json();
+        if (json.success && json.data) {
+          kpiSessions.textContent = json.data.totalClassesConducted || 0;
+          kpiTotalRecords.textContent = json.data.totalRecordsMarked || 0;
+          kpiAvgTurnout.textContent = `${(json.data.averageAttendance || 0).toFixed(2)}%`;
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    // Load history records
+    async function loadHistory() {
+      historyTableBody.innerHTML = `
+        <tr>
+          <td colspan="10" style="text-align: center; padding: 2rem; color: var(--text-secondary);">
+            Loading sessions...
+          </td>
+        </tr>
+      `;
+
+      let url = '/api/attendance/history?';
+      const params = [];
+      if (filterAssignment.value) params.push(`assignmentId=${filterAssignment.value}`);
+      if (filterStartDate.value) params.push(`startDate=${filterStartDate.value}`);
+      if (filterEndDate.value) params.push(`endDate=${filterEndDate.value}`);
+
+      url += params.join('&');
+
+      try {
+        const res = await fetch(url, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const json = await res.json();
+        if (!json.success) throw new Error(json.message || 'Failed to load attendance history.');
+
+        const data = json.data || [];
+        badgeSessionCount.textContent = `${data.length} Sessions`;
+
+        if (data.length === 0) {
+          historyTableBody.innerHTML = `
+            <tr>
+              <td colspan="10" style="text-align: center; padding: 2rem; color: var(--text-secondary);">
+                No attendance sessions found matching the selected criteria.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        historyTableBody.innerHTML = '';
+        data.forEach(sess => {
+          const dateObj = new Date(sess.attendanceDate);
+          const dateFormatted = dateObj.toLocaleDateString('en-GB', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric'
+          });
+          const rawDate = sess.attendanceDate.split('T')[0];
+
+          const subName = sess.subject ? sess.subject.subjectName : 'Subject';
+          const subCode = sess.subject ? sess.subject.subjectCode : '';
+          const classStr = `${sess.program ? (sess.program.shortName || sess.program.name) : ''} ${sess.branch ? sess.branch.code : ''} ${sess.semester ? 'Sem ' + sess.semester.semesterNumber : ''} - Sec ${sess.section}`;
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><strong>${dateFormatted}</strong></td>
+            <td>
+              <div style="font-weight: 600;">${subName}</div>
+              <small class="text-secondary">${subCode}</small>
+            </td>
+            <td><span class="badge badge-secondary">${classStr}</span></td>
+            <td><strong>${sess.present + sess.late} / ${sess.totalStudents}</strong></td>
+            <td><span style="color: #10b981; font-weight: 600;">${sess.present}</span></td>
+            <td><span style="color: #ef4444; font-weight: 600;">${sess.absent}</span></td>
+            <td><span style="color: #f59e0b; font-weight: 600;">${sess.late}</span></td>
+            <td><span style="color: #6366f1; font-weight: 600;">${sess.excused}</span></td>
+            <td>
+              <span class="badge ${sess.percentage >= 75 ? 'badge-success' : 'badge-warning'}">
+                ${sess.percentage.toFixed(2)}%
+              </span>
+            </td>
+            <td style="text-align: right;">
+              <a href="attendance.html?assignmentId=${sess.assignmentId}&date=${rawDate}" class="btn btn-sm btn-outline-primary">
+                ✏️ Edit Session
+              </a>
+            </td>
+          `;
+          historyTableBody.appendChild(tr);
+        });
+
+      } catch (err) {
+        showAlert(err.message, 'danger');
+      }
+    }
+
+    btnApplyFilters.addEventListener('click', loadHistory);
+    btnResetFilters.addEventListener('click', () => {
+      filterAssignment.value = '';
+      filterStartDate.value = '';
+      filterEndDate.value = '';
+      loadHistory();
+    });
+
+    // Initialize
+    loadFilterClasses();
+    loadSummaryKPIs();
+    loadHistory();
+  </script>
+</body>
+</html>

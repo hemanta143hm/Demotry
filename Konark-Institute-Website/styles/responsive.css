@@ -1,0 +1,231 @@
+/**
+ * KIST Digital College Portal - Responsive Design Styles
+ * Mobile-First optimization for Phone, Tablet, Laptop, Desktop
+ * Zero horizontal overflow
+ */
+
+/* ================= Mobile-First Base Navigation ================= */
+.mobile-nav-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background-color: var(--bg-surface-alt);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  color: var(--text-main);
+  cursor: pointer;
+  font-size: 1.25rem;
+}
+
+.mobile-sidebar-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  background-color: var(--bg-surface-alt);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  color: var(--text-main);
+  cursor: pointer;
+  font-size: 1.125rem;
+}
+
+/* On small screens, hide desktop menu by default */
+@media (max-width: 991px) {
+  .mobile-sidebar-toggle {
+    display: flex;
+  }
+
+  .nav-menu {
+    position: fixed;
+    top: 65px;
+    left: 0;
+    right: 0;
+    background-color: var(--bg-surface);
+    border-bottom: 2px solid var(--border-color);
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1.25rem 1.5rem;
+    gap: 1rem;
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-120%);
+    opacity: 0;
+    visibility: hidden;
+    transition: transform 0.25s ease, opacity 0.2s ease, visibility 0.2s ease;
+    z-index: 99;
+  }
+
+  .nav-menu.active {
+    transform: translateY(0);
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .nav-link {
+    width: 100%;
+    padding: 0.625rem 0;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  /* Portal Sidebar Mobile Drawer */
+  .portal-layout {
+    position: relative;
+    z-index: auto !important;
+  }
+
+  .portal-sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: var(--sidebar-width, 260px);
+    max-width: 85vw;
+    transform: translateX(-100%);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: var(--shadow-lg);
+    z-index: 1050 !important;
+    pointer-events: auto !important;
+  }
+
+  .portal-sidebar * {
+    pointer-events: auto !important;
+  }
+
+  .portal-sidebar.show,
+  .portal-sidebar.open,
+  .portal-sidebar.active {
+    transform: translateX(0) !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+  }
+
+  .sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 1040 !important;
+    backdrop-filter: blur(2px);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  .sidebar-backdrop:not(.show):not(.open):not(.active) {
+    display: none !important;
+    pointer-events: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+  }
+
+  .sidebar-backdrop.show,
+  .sidebar-backdrop.open,
+  .sidebar-backdrop.active {
+    display: block !important;
+    pointer-events: auto !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+
+  .portal-content {
+    padding: 1.25rem 1rem;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Mobile Screens (< 640px) */
+@media (max-width: 639px) {
+  .brand-title {
+    font-size: 0.95rem;
+  }
+
+  .brand-location {
+    font-size: 0.6875rem;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-actions {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .hero-actions .btn {
+    width: 100%;
+  }
+
+  .portal-topbar {
+    padding: 0.75rem 1rem;
+  }
+
+  .portal-page-title {
+    font-size: 1.0625rem;
+  }
+
+  .user-badge-pill span.user-name-text {
+    display: none;
+  }
+
+  /* Accessible touch targets on mobile (min 44-48px) */
+  .btn, button.btn, .mobile-nav-toggle, .mobile-sidebar-toggle, .portal-nav-item, input[type="submit"], input[type="button"] {
+    min-height: 44px;
+  }
+
+  /* Responsive tables with touch momentum scrolling */
+  .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-bottom: 1rem;
+    border-radius: var(--radius-md);
+  }
+
+  /* Responsive form inputs: prevent auto-zoom on mobile WebViews */
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="number"],
+  input[type="tel"],
+  input[type="date"],
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  /* Modals on mobile */
+  .modal-dialog, .modal-content {
+    width: 95vw !important;
+    max-width: 95vw !important;
+    margin: 10px auto;
+  }
+}
+
+/* Zero horizontal overflow defense */
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+/* Desktop Screens (>= 992px) */
+@media (min-width: 992px) {
+  .mobile-nav-toggle,
+  .mobile-sidebar-toggle {
+    display: none !important;
+  }
+
+  .sidebar-backdrop {
+    display: none !important;
+    pointer-events: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    z-index: -1 !important;
+  }
+}

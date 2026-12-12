@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Institutional Projects | Owner Portal | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .status-badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .status-PLANNED { background: #e0e7ff; color: #3730a3; }
+    .status-ONGOING { background: #fef3c7; color: #92400e; }
+    .status-SUBMITTED { background: #e0f2fe; color: #075985; }
+    .status-COMPLETED { background: #dcfce7; color: #166534; }
+    .status-ARCHIVED { background: #f1f5f9; color: #475569; }
+
+    .review-PENDING { background: #fef3c7; color: #92400e; }
+    .review-REVIEWED { background: #e0e7ff; color: #3730a3; }
+    .review-APPROVED { background: #dcfce7; color: #166534; }
+    .review-NEEDS_REVISION { background: #fee2e2; color: #991b1b; }
+
+    .tech-tag {
+      display: inline-block;
+      background: #f1f5f9;
+      color: #334155;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      margin-right: 4px;
+      margin-bottom: 2px;
+    }
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Owner / Admin</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="examinations.html" class="sidebar-link">
+            <span class="sidebar-icon">📋</span>
+            <span>Examinations</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="marks.html" class="sidebar-link">
+            <span class="sidebar-icon">✍️</span>
+            <span>Marks Entry</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="results.html" class="sidebar-link">
+            <span class="sidebar-icon">🏆</span>
+            <span>Results & SGPA</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="backlogs.html" class="sidebar-link">
+            <span class="sidebar-icon">⚠️</span>
+            <span>Backlogs</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="assignment-submissions.html" class="sidebar-link">
+            <span class="sidebar-icon">📥</span>
+            <span>Assignments Audit</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="projects.html" class="sidebar-link active">
+            <span class="sidebar-icon">💡</span>
+            <span>Projects Ledger</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 12</span>
+          </a>
+        </li>
+        <li class="sidebar-item" style="margin-top: 2rem;">
+          <a href="#" class="sidebar-link" id="logout-btn" style="color: var(--kist-danger, #ef4444);">
+            <span class="sidebar-icon">🚪</span>
+            <span>Logout</span>
+          </a>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="portal-main">
+      <header class="portal-header">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; width: 100%;">
+          <div style="display: flex; align-items: center; gap: 1rem;">
+            <button class="mobile-nav-toggle" id="mobile-sidebar-toggle" aria-label="Toggle Sidebar">☰</button>
+            <div>
+              <h1 class="page-title" style="margin-bottom: 0.25rem;">Institutional Student Projects</h1>
+              <p class="text-muted" style="font-size: 0.875rem;">Institutional oversight, mentorship tracking, and capstone project monitoring</p>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="portal-content">
+        <!-- Advanced Filter Card -->
+        <div class="card" style="margin-bottom: 1.5rem; padding: 1.25rem;">
+          <div class="filter-grid" style="margin-bottom: 0.75rem;">
+            <div>
+              <input type="text" id="search-input" class="form-control" placeholder="Search title, ID, tech stack...">
+            </div>
+            <div>
+              <select id="filter-status" class="form-control">
+                <option value="">All Statuses</option>
+                <option value="PLANNED">Planned</option>
+                <option value="ONGOING">Ongoing</option>
+                <option value="SUBMITTED">Submitted</option>
+                <option value="COMPLETED">Completed</option>
+                <option value="ARCHIVED">Archived</option>
+              </select>
+            </div>
+            <div>
+              <select id="filter-type" class="form-control">
+                <option value="">All Project Types</option>
+                <option value="MINI_PROJECT">Mini Project</option>
+                <option value="MAJOR_PROJECT">Major Project</option>
+                <option value="CAPSTONE">Capstone</option>
+                <option value="OTHER">Other</option>
+              </select>
+            </div>
+            <div>
+              <select id="filter-review" class="form-control">
+                <option value="">All Review Statuses</option>
+                <option value="PENDING">Pending Review</option>
+                <option value="REVIEWED">Reviewed</option>
+                <option value="APPROVED">Approved</option>
+                <option value="NEEDS_REVISION">Needs Revision</option>
+              </select>
+            </div>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div id="project-count" style="font-size: 0.875rem; font-weight: 600; color: #64748b;">
+              Loading projects...
+            </div>
+            <button id="reset-filters-btn" class="btn btn-outline btn-sm">Reset Filters</button>
+          </div>
+        </div>
+
+        <!-- Projects Table -->
+        <div class="card" style="padding: 0; overflow-x: auto;">
+          <table class="table" style="width: 100%; border-collapse: collapse;">
+            <thead>
+              <tr style="background: #f8fafc; border-bottom: 1px solid #e2e8f0; font-size: 0.8rem; text-transform: uppercase; color: #64748b;">
+                <th style="padding: 0.85rem 1rem;">Project ID</th>
+                <th style="padding: 0.85rem 1rem;">Student Details</th>
+                <th style="padding: 0.85rem 1rem;">Title & Type</th>
+                <th style="padding: 0.85rem 1rem;">Branch / Sem</th>
+                <th style="padding: 0.85rem 1rem;">Mentor Faculty</th>
+                <th style="padding: 0.85rem 1rem;">Status</th>
+                <th style="padding: 0.85rem 1rem;">Review</th>
+                <th style="padding: 0.85rem 1rem; text-align: right;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="projects-table-body">
+              <tr>
+                <td colspan="8" style="text-align: center; padding: 2.5rem 1rem; color: #64748b;">
+                  Loading institutional projects...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../scripts/auth.js"></script>
+  <script src="../scripts/step9-cloudflare-compat.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const token = localStorage.getItem('token');
+      const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+      if (!token || user.role !== 'OWNER') {
+        window.location.href = '../login.html';
+        return;
+      }
+
+      // Sidebar mobile toggle
+      const sidebarToggle = document.getElementById('mobile-sidebar-toggle');
+      const sidebar = document.getElementById('portal-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (sidebarToggle && sidebar && backdrop) {
+        sidebarToggle.addEventListener('click', () => {
+          sidebar.classList.toggle('open');
+          backdrop.classList.toggle('open');
+        });
+        backdrop.addEventListener('click', () => {
+          sidebar.classList.remove('open');
+          backdrop.classList.remove('open');
+        });
+      }
+
+      // Logout
+      const logoutBtn = document.getElementById('logout-btn');
+      if (logoutBtn) {
+        logoutBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          localStorage.removeItem('token');
+          localStorage.removeItem('user');
+          window.location.href = '../login.html';
+        });
+      }
+
+      let projects = [];
+
+      async function loadProjects() {
+        const tbody = document.getElementById('projects-table-body');
+        const countEl = document.getElementById('project-count');
+
+        const search = document.getElementById('search-input').value.trim();
+        const status = document.getElementById('filter-status').value;
+        const type = document.getElementById('filter-type').value;
+        const review = document.getElementById('filter-review').value;
+
+        try {
+          let url = '/api/projects';
+          const params = new URLSearchParams();
+          if (search) params.append('search', search);
+          if (status) params.append('status', status);
+          if (type) params.append('projectType', type);
+          if (review) params.append('reviewStatus', review);
+          if (params.toString()) url += `?${params.toString()}`;
+
+          const res = await fetch(url, {
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.message || 'Failed to load projects');
+
+          projects = data.projects || [];
+          countEl.textContent = `${projects.length} Total Project${projects.length === 1 ? '' : 's'}`;
+
+          if (projects.length === 0) {
+            tbody.innerHTML = `
+              <tr>
+                <td colspan="8" style="text-align: center; padding: 2.5rem 1rem; color: #64748b;">
+                  No projects found matching the specified filters.
+                </td>
+              </tr>
+            `;
+            return;
+          }
+
+          tbody.innerHTML = projects.map(p => {
+            const studentInfo = p.studentId ? `
+              <div style="font-weight: 600; color: #1e293b;">${escapeHtml(p.studentId.name)}</div>
+              <div style="font-size: 0.75rem; color: #64748b;">${escapeHtml(p.studentId.studentId)}</div>
+            ` : 'N/A';
+
+            const branchText = p.branchId ? (p.branchId.code || p.branchId.name || '') : '';
+            const semText = p.semesterId ? `Sem ${p.semesterId.semesterNumber || ''}` : '';
+            const mentorText = p.mentorFacultyId ? escapeHtml(p.mentorFacultyId.name) : '<span style="color: #94a3b8;">Unassigned</span>';
+
+            return `
+              <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 0.85rem 1rem; font-family: monospace; font-weight: 700; color: #4338ca;">
+                  ${escapeHtml(p.projectId)}
+                </td>
+                <td style="padding: 0.85rem 1rem;">
+                  ${studentInfo}
+                </td>
+                <td style="padding: 0.85rem 1rem;">
+                  <div style="font-weight: 600; color: #1e293b; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                    ${escapeHtml(p.title)}
+                  </div>
+                  <div style="font-size: 0.75rem; color: #64748b;">
+                    ${escapeHtml(p.projectType.replace('_', ' '))}
+                  </div>
+                </td>
+                <td style="padding: 0.85rem 1rem; font-size: 0.85rem;">
+                  ${escapeHtml(branchText)} ${escapeHtml(semText)}
+                </td>
+                <td style="padding: 0.85rem 1rem; font-size: 0.85rem;">
+                  ${mentorText}
+                </td>
+                <td style="padding: 0.85rem 1rem;">
+                  <span class="status-badge status-${p.status}">${escapeHtml(p.status)}</span>
+                </td>
+                <td style="padding: 0.85rem 1rem;">
+                  <span class="status-badge review-${p.reviewStatus}">${escapeHtml(p.reviewStatus)}</span>
+                </td>
+                <td style="padding: 0.85rem 1rem; text-align: right;">
+                  ${p.status !== 'ARCHIVED' ? `
+                    <button class="btn btn-sm" onclick="archiveProject('${p._id}')" style="color: #64748b; border: 1px solid #cbd5e1; font-size: 0.75rem; padding: 3px 8px;">
+                      Archive
+                    </button>
+                  ` : '<span style="font-size: 0.75rem; color: #94a3b8;">Archived</span>'}
+                </td>
+              </tr>
+            `;
+          }).join('');
+
+        } catch (err) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="8" style="text-align: center; padding: 2rem; color: #ef4444;">
+                Error: ${escapeHtml(err.message)}
+              </td>
+            </tr>
+          `;
+        }
+      }
+
+      window.archiveProject = async function(id) {
+        if (!confirm('Are you sure you want to administratively archive this project?')) return;
+        try {
+          const res = await fetch(`/api/projects/${id}`, {
+            method: 'DELETE',
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.message || 'Failed to archive');
+          loadProjects();
+        } catch (e) {
+          alert('Error: ' + e.message);
+        }
+      };
+
+      function escapeHtml(str) {
+        if (!str) return '';
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      document.getElementById('filter-status').addEventListener('change', loadProjects);
+      document.getElementById('filter-type').addEventListener('change', loadProjects);
+      document.getElementById('filter-review').addEventListener('change', loadProjects);
+      document.getElementById('search-input').addEventListener('input', debounce(loadProjects, 350));
+
+      document.getElementById('reset-filters-btn').addEventListener('click', () => {
+        document.getElementById('search-input').value = '';
+        document.getElementById('filter-status').value = '';
+        document.getElementById('filter-type').value = '';
+        document.getElementById('filter-review').value = '';
+        loadProjects();
+      });
+
+      function debounce(fn, delay) {
+        let timer;
+        return function(...args) {
+          clearTimeout(timer);
+          timer = setTimeout(() => fn.apply(this, args), delay);
+        };
+      }
+
+      loadProjects();
+    });
+  </script>
+  <script src="../scripts/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+KIST PORTAL — CLOUDFLARE + GOOGLE DRIVE UPDATED BUILD
+
+This ZIP preserves the original website and Android project and includes the Step 1–12 Cloudflare Worker/D1 work.
+
+Runtime target:
+- Cloudflare Pages (website)
+- Cloudflare Workers (API)
+- Cloudflare D1 (fresh database; apply migrations 0001–0016)
+- Private Google Drive (uploaded documents)
+
+No existing data export is required; this is a fresh installation.
+
+Verified in this workspace:
+- npm run test:cloudflare: PASS (Worker contract and D1 schema tests through migration 0016)
+- KIST_API_BASE_URL=https://kist-api.example.workers.dev npm run pages:build: PASS (placeholder API URL used for build validation only)
+- Android JS syntax and Worker URL static checks: PASS
+- Firebase Android runtime dependencies and old Render API default removed
+
+Not yet production complete:
+- The Worker does not yet port all 37 legacy Express route modules / all original feature contracts.
+- Full web + Android regression testing is not complete.
+- Android Gradle compile could not be completed because the Gradle distribution download was unavailable in this environment.
+- No live Cloudflare deployment or live Google Drive OAuth/upload verification was performed.
+
+The legacy Express source tree is retained only as a reference for finishing the missing route ports. It is not deployed by the Cloudflare Pages build or Worker entrypoint. Do not treat this archive as a production-complete final release until the remaining migration checklist is complete.

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add New Book | Library Management | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .form-container {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 1.5rem;
+      max-width: 800px;
+    }
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .form-group {
+      margin-bottom: 1rem;
+    }
+    .form-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 0.35rem;
+    }
+    .form-input {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Owner / Admin</div>
+        </div>
+      </div>
+      <ul class="sidebar-nav">
+        <li class="sidebar-item"><a href="dashboard.html" class="sidebar-link"><span class="sidebar-icon">📊</span><span>Dashboard</span></a></li>
+        <li class="sidebar-item"><a href="library.html" class="sidebar-link active"><span class="sidebar-icon">📚</span><span>Library</span></a></li>
+        <li class="sidebar-item"><a href="placement.html" class="sidebar-link"><span class="sidebar-icon">💼</span><span>Placements</span></a></li>
+        <li class="sidebar-item"><a href="scholarship.html" class="sidebar-link"><span class="sidebar-icon">🎓</span><span>Scholarships</span></a></li>
+        <li class="sidebar-item"><a href="events.html" class="sidebar-link"><span class="sidebar-icon">🎪</span><span>Events</span></a></li>
+      </ul>
+    </aside>
+
+    <div class="portal-main">
+      <header class="portal-header">
+        <div class="header-left">
+          <h1 class="header-title">Add Book to Catalog</h1>
+        </div>
+        <div class="header-actions">
+          <a href="library.html" class="btn btn-outline">Back to Library</a>
+        </div>
+      </header>
+
+      <main class="portal-content">
+        <div class="form-container">
+          <form id="add-book-form" onsubmit="handleAddBook(event)">
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label">ISBN Number *</label>
+                <input type="text" id="isbn" required placeholder="e.g. 978-0131103627" class="form-input">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Book Title *</label>
+                <input type="text" id="title" required placeholder="e.g. Introduction to Algorithms" class="form-input">
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label">Author Name *</label>
+                <input type="text" id="author" required placeholder="e.g. Thomas H. Cormen" class="form-input">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Publisher</label>
+                <input type="text" id="publisher" placeholder="e.g. MIT Press" class="form-input">
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label">Category / Subject *</label>
+                <input type="text" id="category" required placeholder="e.g. Computer Science" class="form-input">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Edition</label>
+                <input type="text" id="edition" value="1st Edition" class="form-input">
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label">Total Copies *</label>
+                <input type="number" id="totalCopies" required min="1" value="5" class="form-input">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Available Copies</label>
+                <input type="number" id="availableCopies" min="0" value="5" class="form-input">
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label">Shelf / Rack Location</label>
+                <input type="text" id="shelfLocation" placeholder="e.g. Stacks 4B - Rack 12" class="form-input">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Publication Year</label>
+                <input type="number" id="year" value="2024" class="form-input">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Description / Summary</label>
+              <textarea id="description" rows="3" class="form-input" placeholder="Optional brief synopsis..."></textarea>
+            </div>
+
+            <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+              <button type="submit" class="btn btn-primary">Save Book to Catalog</button>
+              <a href="library.html" class="btn btn-outline">Cancel</a>
+            </div>
+          </form>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../scripts/app.js"></script>
+  <script src="../scripts/api.js"></script>
+  <script src="../scripts/auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!window.auth.protectPage('OWNER')) return;
+    });
+
+    async function handleAddBook(e) {
+      e.preventDefault();
+      const payload = {
+        isbn: document.getElementById('isbn').value.trim(),
+        title: document.getElementById('title').value.trim(),
+        author: document.getElementById('author').value.trim(),
+        publisher: document.getElementById('publisher').value.trim(),
+        category: document.getElementById('category').value.trim(),
+        edition: document.getElementById('edition').value.trim(),
+        totalCopies: parseInt(document.getElementById('totalCopies').value) || 1,
+        availableCopies: parseInt(document.getElementById('availableCopies').value) || 1,
+        shelfLocation: document.getElementById('shelfLocation').value.trim(),
+        year: parseInt(document.getElementById('year').value) || 2024,
+        description: document.getElementById('description').value.trim(),
+      };
+
+      try {
+        const res = await api.post('/api/library/books', payload);
+        if (res.success) {
+          alert('Book added successfully!');
+          window.location.href = 'library.html';
+        }
+      } catch (err) {
+        alert(err.message || 'Failed to add book.');
+      }
+    }
+  </script>
+</body>
+</html>

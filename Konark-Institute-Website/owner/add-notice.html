@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create / Edit Notice | Owner Portal | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .form-section {
+      background: #ffffff;
+      border: 1px solid var(--border-color, #e2e8f0);
+      border-radius: var(--radius-md, 8px);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .form-section-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--kist-primary, #0f172a);
+      border-bottom: 2px solid var(--border-color, #e2e8f0);
+      padding-bottom: 0.5rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.25rem;
+    }
+    .form-group {
+      margin-bottom: 1rem;
+    }
+    .form-label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+      color: var(--text-main, #1e293b);
+    }
+    .form-label .required {
+      color: #ef4444;
+    }
+    .form-hint {
+      font-size: 0.75rem;
+      color: var(--text-muted, #64748b);
+      margin-top: 0.25rem;
+    }
+    .action-bar {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      margin-top: 1.5rem;
+    }
+    .hidden-field {
+      display: none !important;
+    }
+    .badge-urgent-preview {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      background: #ef4444;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Owner / Admin</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="notices.html" class="sidebar-link active">
+            <span class="sidebar-icon">📢</span>
+            <span>Notice Management</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 13</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="add-notice.html" class="sidebar-link active">
+            <span class="sidebar-icon">➕</span>
+            <span id="nav-notice-title">Create Notice</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="students.html" class="sidebar-link">
+            <span class="sidebar-icon">🎓</span>
+            <span>Students</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="faculty.html" class="sidebar-link">
+            <span class="sidebar-icon">👨‍🏫</span>
+            <span>Faculty</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="programs.html" class="sidebar-link">
+            <span class="sidebar-icon">🏛️</span>
+            <span>Programs</span>
+          </a>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="portal-main">
+      <header class="portal-topbar">
+        <div class="portal-topbar-left">
+          <button class="mobile-sidebar-toggle" id="btn-toggle-sidebar" aria-label="Toggle sidebar">☰</button>
+          <h1 class="portal-page-title" id="page-header-title">Create New Notice</h1>
+        </div>
+        <div class="portal-topbar-right">
+          <div class="user-badge-pill">
+            <div class="user-avatar-tiny">🛡️</div>
+            <span class="user-name-text" data-user-name style="font-weight: 600; font-size: 0.8125rem;">Owner</span>
+            <span class="badge badge-role">OWNER</span>
+          </div>
+          <button class="btn btn-sm btn-danger" data-action="logout">Logout</button>
+        </div>
+      </header>
+
+      <main class="portal-content">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+          <div>
+            <h2 id="form-heading" style="margin: 0; font-size: 1.5rem; font-weight: 800;">Compose Notice</h2>
+            <p style="margin: 0.25rem 0 0 0; color: var(--text-muted); font-size: 0.9rem;">
+              Broadcast official institutional notifications to targeted college audiences.
+            </p>
+          </div>
+          <a href="notices.html" class="btn btn-outline btn-sm">← Back to Notices</a>
+        </div>
+
+        <div id="alert-box" style="display: none; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;"></div>
+
+        <form id="notice-form">
+          <!-- SECTION A — NOTICE INFORMATION -->
+          <div class="form-section">
+            <div class="form-section-title">
+              <span>📋</span> <span>SECTION A — NOTICE INFORMATION</span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="notice-title">Notice Title <span class="required">*</span></label>
+              <input type="text" id="notice-title" class="form-input" placeholder="e.g. Schedule for End-Semester Examinations 2026" required maxlength="200">
+              <div class="form-hint">A concise, descriptive headline (3 to 200 characters).</div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="notice-summary">Notice Summary</label>
+              <input type="text" id="notice-summary" class="form-input" placeholder="Brief one-line summary for rapid scanning" maxlength="500">
+              <div class="form-hint">Optional summary shown in preview lists and notifications (up to 500 characters).</div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="notice-content">Notice Content <span class="required">*</span></label>
+              <textarea id="notice-content" class="form-input" rows="7" placeholder="Detailed body of the notification..." required></textarea>
+              <div class="form-hint">Full text and guidelines of the announcement.</div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="notice-type">Notice Type <span class="required">*</span></label>
+                <select id="notice-type" class="form-select" required>
+                  <option value="GENERAL">GENERAL</option>
+                  <option value="ACADEMIC">ACADEMIC</option>
+                  <option value="EXAMINATION">EXAMINATION</option>
+                  <option value="RESULT">RESULT</option>
+                  <option value="ATTENDANCE">ATTENDANCE</option>
+                  <option value="ASSIGNMENT">ASSIGNMENT</option>
+                  <option value="PROJECT">PROJECT</option>
+                  <option value="INTERNSHIP">INTERNSHIP</option>
+                  <option value="ADMISSION">ADMISSION</option>
+                  <option value="PLACEMENT">PLACEMENT</option>
+                  <option value="EVENT">EVENT</option>
+                  <option value="HOLIDAY">HOLIDAY</option>
+                  <option value="EMERGENCY">EMERGENCY</option>
+                  <option value="OTHER">OTHER</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="notice-priority">Priority <span class="required">*</span></label>
+                <select id="notice-priority" class="form-select" required>
+                  <option value="LOW">LOW</option>
+                  <option value="NORMAL" selected>NORMAL</option>
+                  <option value="HIGH">HIGH</option>
+                  <option value="URGENT">URGENT (Prominent Alert)</option>
+                </select>
+                <div class="form-hint" id="priority-hint">Normal priority communication.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECTION B — AUDIENCE -->
+          <div class="form-section">
+            <div class="form-section-title">
+              <span>🎯</span> <span>SECTION B — TARGET AUDIENCE</span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="target-type">Target Audience <span class="required">*</span></label>
+              <select id="target-type" class="form-select" required>
+                <option value="ALL">ALL (Campus-Wide - Students & Faculty)</option>
+                <option value="STUDENTS">STUDENTS (All Enrolled Students)</option>
+                <option value="FACULTY">FACULTY (All Faculty Members)</option>
+                <option value="PROGRAM">PROGRAM (Specific Academic Program)</option>
+                <option value="BRANCH">BRANCH (Specific Branch/Department)</option>
+                <option value="SEMESTER">SEMESTER (Specific Semester Group)</option>
+                <option value="SECTION">SECTION (Specific Class Section)</option>
+                <option value="STUDENT_SPECIFIC">STUDENT_SPECIFIC (Direct Student Notification)</option>
+                <option value="FACULTY_SPECIFIC">FACULTY_SPECIFIC (Direct Faculty Notification)</option>
+              </select>
+              <div class="form-hint">Targeting ensures notices are only visible to the intended recipients.</div>
+            </div>
+
+            <!-- Dependent Audience Fields -->
+            <div id="group-program" class="form-group hidden-field">
+              <label class="form-label" for="target-program">Program <span class="required">*</span></label>
+              <select id="target-program" class="form-select">
+                <option value="">Select Academic Program...</option>
+              </select>
+            </div>
+
+            <div id="group-branch" class="form-group hidden-field">
+              <label class="form-label" for="target-branch">Branch <span class="required">*</span></label>
+              <select id="target-branch" class="form-select">
+                <option value="">Select Engineering / Tech Branch...</option>
+              </select>
+            </div>
+
+            <div id="group-semester" class="form-group hidden-field">
+              <label class="form-label" for="target-semester">Semester <span class="required">*</span></label>
+              <select id="target-semester" class="form-select">
+                <option value="">Select Semester...</option>
+              </select>
+            </div>
+
+            <div id="group-section" class="form-group hidden-field">
+              <label class="form-label" for="target-section">Section <span class="required">*</span></label>
+              <input type="text" id="target-section" class="form-input" placeholder="e.g. Section A, Section B">
+            </div>
+
+            <div id="group-student" class="form-group hidden-field">
+              <label class="form-label" for="target-student">Select Student <span class="required">*</span></label>
+              <select id="target-student" class="form-select">
+                <option value="">Choose Student...</option>
+              </select>
+            </div>
+
+            <div id="group-faculty" class="form-group hidden-field">
+              <label class="form-label" for="target-faculty">Select Faculty Member <span class="required">*</span></label>
+              <select id="target-faculty" class="form-select">
+                <option value="">Choose Faculty Member...</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- SECTION C — PUBLISHING -->
+          <div class="form-section">
+            <div class="form-section-title">
+              <span>⏱️</span> <span>SECTION C — PUBLISHING & EXPIRY SCHEDULE</span>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="publish-at">Publish Date & Time</label>
+                <input type="datetime-local" id="publish-at" class="form-input">
+                <div class="form-hint">Leave blank to publish immediately upon choosing Publish Now.</div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="expiry-at">Expiry Date & Time</label>
+                <input type="datetime-local" id="expiry-at" class="form-input">
+                <div class="form-hint">Notice will automatically transition to EXPIRED after this date.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECTION D — ATTACHMENT -->
+          <div class="form-section">
+            <div class="form-section-title">
+              <span>📎</span> <span>SECTION D — OPTIONAL ATTACHMENT</span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="attachment-file">Upload Document / Flyer / Notice Circular</label>
+              <input type="file" id="attachment-file" class="form-input" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.png,.jpg,.jpeg,.zip">
+              <div class="form-hint">Allowed: PDF, Word, Excel, PowerPoint, Text, Images, Zip (Max 25 MB). Executable scripts (.exe, .sh, .bat, etc.) are strictly prohibited.</div>
+              <div id="file-info" style="margin-top: 0.5rem; font-size: 0.85rem; font-weight: 600; color: var(--kist-primary);"></div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="action-bar">
+            <button type="button" id="btn-save-draft" class="btn btn-outline" style="min-width: 130px;">
+              💾 Save Draft
+            </button>
+            <button type="button" id="btn-schedule" class="btn btn-secondary" style="min-width: 130px;">
+              ⏱️ Schedule Notice
+            </button>
+            <button type="button" id="btn-publish-now" class="btn btn-primary" style="min-width: 140px;">
+              🚀 Publish Now
+            </button>
+          </div>
+        </form>
+      </main>
+    </div>
+  </div>
+
+  <script src="../scripts/api.js"></script>
+  <script src="../scripts/auth.js"></script>
+  <script src="../scripts/app.js"></script>
+  <script>
+    let editNoticeId = null;
+    let selectedFileData = null;
+    let selectedFileName = '';
+    let selectedFileSize = 0;
+    let selectedMimeType = '';
+    let existingAttachmentRef = '';
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (!window.auth.protectPage('OWNER')) return;
+      window.auth.populateDashboardUI();
+
+      // Check URL query parameters for edit mode
+      const params = new URLSearchParams(window.location.search);
+      editNoticeId = params.get('id');
+
+      if (editNoticeId) {
+        document.getElementById('page-header-title').textContent = 'Edit Notice';
+        document.getElementById('form-heading').textContent = 'Edit Notice';
+        document.getElementById('nav-notice-title').textContent = 'Edit Notice';
+      }
+
+      await loadDropdowns();
+
+      // Priority preview indicator
+      const priorityEl = document.getElementById('notice-priority');
+      priorityEl.addEventListener('change', () => {
+        const hint = document.getElementById('priority-hint');
+        if (priorityEl.value === 'URGENT') {
+          hint.innerHTML = `<span class="badge-urgent-preview">URGENT NOTICE</span> Visually prominent high-priority alert.`;
+        } else {
+          hint.textContent = `${priorityEl.value} priority communication.`;
+        }
+      });
+
+      // Target audience change handler
+      const targetTypeEl = document.getElementById('target-type');
+      targetTypeEl.addEventListener('change', handleTargetTypeChange);
+      handleTargetTypeChange();
+
+      // File upload handler
+      const fileInput = document.getElementById('attachment-file');
+      fileInput.addEventListener('change', handleFileSelect);
+
+      // Submission handlers
+      document.getElementById('btn-save-draft').addEventListener('click', () => submitForm('DRAFT'));
+      document.getElementById('btn-schedule').addEventListener('click', () => submitForm('SCHEDULE'));
+      document.getElementById('btn-publish-now').addEventListener('click', () => submitForm('PUBLISH_NOW'));
+
+      if (editNoticeId) {
+        await loadNoticeData(editNoticeId);
+      }
+
+      // Mobile sidebar toggle
+      const sidebar = document.getElementById('portal-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      const toggleBtn = document.getElementById('btn-toggle-sidebar');
+      if (toggleBtn && sidebar && backdrop) {
+        toggleBtn.addEventListener('click', () => {
+          sidebar.classList.toggle('show');
+          backdrop.classList.toggle('show');
+        });
+        backdrop.addEventListener('click', () => {
+          sidebar.classList.remove('show');
+          backdrop.classList.remove('show');
+        });
+      }
+    });
+
+    function handleTargetTypeChange() {
+      const type = document.getElementById('target-type').value;
+
+      document.getElementById('group-program').classList.add('hidden-field');
+      document.getElementById('group-branch').classList.add('hidden-field');
+      document.getElementById('group-semester').classList.add('hidden-field');
+      document.getElementById('group-section').classList.add('hidden-field');
+      document.getElementById('group-student').classList.add('hidden-field');
+      document.getElementById('group-faculty').classList.add('hidden-field');
+
+      if (type === 'PROGRAM') {
+        document.getElementById('group-program').classList.remove('hidden-field');
+      } else if (type === 'BRANCH') {
+        document.getElementById('group-branch').classList.remove('hidden-field');
+      } else if (type === 'SEMESTER') {
+        document.getElementById('group-semester').classList.remove('hidden-field');
+      } else if (type === 'SECTION') {
+        document.getElementById('group-section').classList.remove('hidden-field');
+      } else if (type === 'STUDENT_SPECIFIC') {
+        document.getElementById('group-student').classList.remove('hidden-field');
+      } else if (type === 'FACULTY_SPECIFIC') {
+        document.getElementById('group-faculty').classList.remove('hidden-field');
+      }
+    }
+
+    async function loadDropdowns() {
+      try {
+        const [progRes, branchRes, semRes, stuRes, facRes] = await Promise.all([
+          api.get('/api/programs').catch(() => null),
+          api.get('/api/branches').catch(() => null),
+          api.get('/api/semesters').catch(() => null),
+          api.get('/api/students?limit=100').catch(() => null),
+          api.get('/api/faculty?limit=100').catch(() => null),
+        ]);
+
+        if (progRes && progRes.data) {
+          const progEl = document.getElementById('target-program');
+          progRes.data.forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = p._id;
+            opt.textContent = `${p.programCode} - ${p.name}`;
+            progEl.appendChild(opt);
+          });
+        }
+
+        if (branchRes && branchRes.data) {
+          const brEl = document.getElementById('target-branch');
+          branchRes.data.forEach(b => {
+            const opt = document.createElement('option');
+            opt.value = b._id;
+            opt.textContent = `${b.branchCode} - ${b.name}`;
+            brEl.appendChild(opt);
+          });
+        }
+
+        if (semRes && semRes.data) {
+          const semEl = document.getElementById('target-semester');
+          semRes.data.forEach(s => {
+            const opt = document.createElement('option');
+            opt.value = s._id;
+            opt.textContent = `Semester ${s.semesterNumber} (${s.name || ''})`;
+            semEl.appendChild(opt);
+          });
+        }
+
+        if (stuRes && stuRes.data) {
+          const stuEl = document.getElementById('target-student');
+          stuRes.data.forEach(s => {
+            const opt = document.createElement('option');
+            opt.value = s._id;
+            opt.textContent = `${s.studentId} - ${s.firstName} ${s.lastName}`;
+            stuEl.appendChild(opt);
+          });
+        }
+
+        if (facRes && facRes.data) {
+          const facEl = document.getElementById('target-faculty');
+          facRes.data.forEach(f => {
+            const opt = document.createElement('option');
+            opt.value = f._id;
+            opt.textContent = `${f.facultyId} - ${f.name || f.firstName + ' ' + f.lastName}`;
+            facEl.appendChild(opt);
+          });
+        }
+      } catch (err) {
+        console.warn('Error loading dropdown choices:', err);
+      }
+    }
+
+    function handleFileSelect(e) {
+      const file = e.target.files[0];
+      const infoEl = document.getElementById('file-info');
+      if (!file) {
+        selectedFileData = null;
+        selectedFileName = '';
+        infoEl.textContent = '';
+        return;
+      }
+
+      // Prohibited extensions check
+      const forbidden = ['.exe', '.bat', '.cmd', '.sh', '.bash', '.js', '.vbs', '.php', '.py', '.apk'];
+      const ext = '.' + file.name.split('.').pop().toLowerCase();
+      if (forbidden.includes(ext)) {
+        showAlert('Executable script files are forbidden for security reasons.', 'danger');
+        e.target.value = '';
+        selectedFileData = null;
+        selectedFileName = '';
+        infoEl.textContent = '';
+        return;
+      }
+
+      if (file.size > 25 * 1024 * 1024) {
+        showAlert('File size cannot exceed 25 MB.', 'danger');
+        e.target.value = '';
+        selectedFileData = null;
+        selectedFileName = '';
+        infoEl.textContent = '';
+        return;
+      }
+
+      selectedFileName = file.name;
+      selectedFileSize = file.size;
+      selectedMimeType = file.type;
+
+      const reader = new FileReader();
+      reader.onload = (loadEvt) => {
+        selectedFileData = loadEvt.target.result;
+        infoEl.textContent = `Attached: ${file.name} (${Math.round(file.size / 1024)} KB)`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function loadNoticeData(id) {
+      try {
+        const res = await api.get(`/api/notices/${id}`);
+        if (!res.success || !res.data) {
+          showAlert('Notice not found.', 'danger');
+          return;
+        }
+        const notice = res.data;
+
+        document.getElementById('notice-title').value = notice.title || '';
+        document.getElementById('notice-summary').value = notice.summary || '';
+        document.getElementById('notice-content').value = notice.content || '';
+        document.getElementById('notice-type').value = notice.noticeType || 'GENERAL';
+        document.getElementById('notice-priority').value = notice.priority || 'NORMAL';
+        document.getElementById('target-type').value = notice.targetType || 'ALL';
+
+        handleTargetTypeChange();
+
+        if (notice.targetProgramId) {
+          document.getElementById('target-program').value = notice.targetProgramId._id || notice.targetProgramId;
+        }
+        if (notice.targetBranchId) {
+          document.getElementById('target-branch').value = notice.targetBranchId._id || notice.targetBranchId;
+        }
+        if (notice.targetSemesterId) {
+          document.getElementById('target-semester').value = notice.targetSemesterId._id || notice.targetSemesterId;
+        }
+        if (notice.targetSection) {
+          document.getElementById('target-section').value = notice.targetSection;
+        }
+        if (notice.targetStudentId) {
+          document.getElementById('target-student').value = notice.targetStudentId._id || notice.targetStudentId;
+        }
+        if (notice.targetFacultyId) {
+          document.getElementById('target-faculty').value = notice.targetFacultyId._id || notice.targetFacultyId;
+        }
+
+        if (notice.publishAt) {
+          const pDate = new Date(notice.publishAt);
+          pDate.setMinutes(pDate.getMinutes() - pDate.getTimezoneOffset());
+          document.getElementById('publish-at').value = pDate.toISOString().slice(0, 16);
+        }
+        if (notice.expiryAt) {
+          const eDate = new Date(notice.expiryAt);
+          eDate.setMinutes(eDate.getMinutes() - eDate.getTimezoneOffset());
+          document.getElementById('expiry-at').value = eDate.toISOString().slice(0, 16);
+        }
+
+        if (notice.attachmentReference) {
+          existingAttachmentRef = notice.attachmentReference;
+          document.getElementById('file-info').innerHTML = `
+            Existing attachment: <strong>${notice.fileName || 'Notice Document'}</strong>
+            <a href="/api/notices/download/${notice.attachmentReference}" target="_blank" style="margin-left: 0.5rem; text-decoration: underline;">Download</a>
+          `;
+        }
+      } catch (err) {
+        showAlert(`Error loading notice: ${err.message}`, 'danger');
+      }
+    }
+
+    async function submitForm(actionType) {
+      const title = document.getElementById('notice-title').value.trim();
+      const content = document.getElementById('notice-content').value.trim();
+      const summary = document.getElementById('notice-summary').value.trim();
+      const noticeType = document.getElementById('notice-type').value;
+      const priority = document.getElementById('notice-priority').value;
+      const targetType = document.getElementById('target-type').value;
+
+      if (!title) {
+        showAlert('Please enter notice title.', 'danger');
+        document.getElementById('notice-title').focus();
+        return;
+      }
+      if (title.length < 3) {
+        showAlert('Notice title must be at least 3 characters.', 'danger');
+        return;
+      }
+      if (!content) {
+        showAlert('Please enter notice content.', 'danger');
+        document.getElementById('notice-content').focus();
+        return;
+      }
+      if (content.length < 5) {
+        showAlert('Notice content must be at least 5 characters.', 'danger');
+        return;
+      }
+
+      const payload = {
+        title,
+        summary,
+        content,
+        noticeType,
+        priority,
+        targetType,
+        action: actionType,
+      };
+
+      if (targetType === 'PROGRAM') {
+        payload.targetProgramId = document.getElementById('target-program').value;
+        if (!payload.targetProgramId) return showAlert('Please choose target Program.', 'danger');
+      } else if (targetType === 'BRANCH') {
+        payload.targetBranchId = document.getElementById('target-branch').value;
+        if (!payload.targetBranchId) return showAlert('Please choose target Branch.', 'danger');
+      } else if (targetType === 'SEMESTER') {
+        payload.targetSemesterId = document.getElementById('target-semester').value;
+        if (!payload.targetSemesterId) return showAlert('Please choose target Semester.', 'danger');
+      } else if (targetType === 'SECTION') {
+        payload.targetSection = document.getElementById('target-section').value.trim();
+        if (!payload.targetSection) return showAlert('Please enter Section name.', 'danger');
+      } else if (targetType === 'STUDENT_SPECIFIC') {
+        payload.targetStudentId = document.getElementById('target-student').value;
+        if (!payload.targetStudentId) return showAlert('Please select target Student.', 'danger');
+      } else if (targetType === 'FACULTY_SPECIFIC') {
+        payload.targetFacultyId = document.getElementById('target-faculty').value;
+        if (!payload.targetFacultyId) return showAlert('Please select target Faculty.', 'danger');
+      }
+
+      const publishAtVal = document.getElementById('publish-at').value;
+      const expiryAtVal = document.getElementById('expiry-at').value;
+      if (publishAtVal) payload.publishAt = new Date(publishAtVal).toISOString();
+      if (expiryAtVal) payload.expiryAt = new Date(expiryAtVal).toISOString();
+
+      if (payload.publishAt && payload.expiryAt && new Date(payload.publishAt) > new Date(payload.expiryAt)) {
+        return showAlert('Publish date cannot be after expiry date.', 'danger');
+      }
+
+      // Attachment handling
+      if (selectedFileData && selectedFileName) {
+        payload.fileName = selectedFileName;
+        payload.fileData = selectedFileData;
+        payload.mimeType = selectedMimeType;
+        payload.fileSize = selectedFileSize;
+      } else if (existingAttachmentRef) {
+        payload.attachmentReference = existingAttachmentRef;
+      }
+
+      try {
+        let res;
+        if (editNoticeId) {
+          res = await api.put(`/api/notices/${editNoticeId}`, payload);
+        } else {
+          res = await api.post('/api/notices', payload);
+        }
+
+        if (res.success) {
+          showAlert(`Notice successfully ${editNoticeId ? 'updated' : 'created'}! Redirecting...`, 'success');
+          setTimeout(() => {
+            window.location.href = 'notices.html';
+          }, 1000);
+        } else {
+          showAlert(res.message || 'Operation failed.', 'danger');
+        }
+      } catch (err) {
+        showAlert(err.message || 'Error saving notice.', 'danger');
+      }
+    }
+
+    function showAlert(msg, type) {
+      const box = document.getElementById('alert-box');
+      box.style.display = 'block';
+      box.textContent = msg;
+      if (type === 'danger') {
+        box.style.background = '#fee2e2';
+        box.style.color = '#991b1b';
+        box.style.border = '1px solid #f87171';
+      } else {
+        box.style.background = '#dcfce7';
+        box.style.color = '#166534';
+        box.style.border = '1px solid #86efac';
+      }
+      box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  </script>
+</body>
+</html>

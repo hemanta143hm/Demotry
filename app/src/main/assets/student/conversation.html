@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Conversation Thread | Student Portal | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .chat-container {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 160px);
+      min-height: 520px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+    }
+    .chat-header {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid #e2e8f0;
+      background: #f8fafc;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .chat-messages {
+      flex: 1;
+      padding: 1.25rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      background: #fdfdfd;
+    }
+    .msg-bubble {
+      max-width: 75%;
+      padding: 0.75rem 1rem;
+      border-radius: 12px;
+      position: relative;
+      font-size: 0.9375rem;
+      line-height: 1.5;
+    }
+    .msg-out {
+      align-self: flex-end;
+      background: #1e40af;
+      color: #ffffff;
+      border-bottom-right-radius: 2px;
+    }
+    .msg-in {
+      align-self: flex-start;
+      background: #f1f5f9;
+      color: #0f172a;
+      border-bottom-left-radius: 2px;
+      border: 1px solid #e2e8f0;
+    }
+    .msg-sender {
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+      opacity: 0.9;
+    }
+    .msg-meta {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      margin-top: 0.4rem;
+      font-size: 0.72rem;
+      opacity: 0.8;
+    }
+    .msg-out .msg-meta { color: #dbeafe; }
+    .msg-in .msg-meta { color: #64748b; }
+    .msg-edit-btn {
+      background: none;
+      border: none;
+      color: inherit;
+      text-decoration: underline;
+      cursor: pointer;
+      font-size: 0.72rem;
+      padding: 0;
+      margin-left: 0.25rem;
+    }
+    .chat-input-bar {
+      padding: 1rem 1.25rem;
+      border-top: 1px solid #e2e8f0;
+      background: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <div class="portal-layout">
+    <aside class="portal-sidebar" id="portalSidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">KIST</div>
+        <div class="brand-info">
+          <h2>KIST Portal</h2>
+          <p>Student Academic Desk</p>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html" class="nav-item"><span>Dashboard</span></a>
+        <a href="discussions.html" class="nav-item"><span>Academic Doubts</span></a>
+        <a href="messages.html" class="nav-item active"><span>Private Messages</span></a>
+        <a href="../login.html" class="nav-item nav-logout" onclick="logout()"><span>Logout</span></a>
+      </nav>
+    </aside>
+
+    <div class="portal-main">
+      <header class="portal-header">
+        <div class="header-left">
+          <a href="messages.html" class="btn btn-secondary btn-sm" style="margin-right: 0.75rem;">← Back to Messages</a>
+          <h1 id="threadTitle" style="font-size: 1.2rem;">Academic Conversation</h1>
+        </div>
+        <div class="header-right">
+          <button id="archiveBtn" class="btn btn-secondary btn-sm" onclick="toggleArchive()">Archive</button>
+        </div>
+      </header>
+
+      <main class="portal-content" style="padding: 1rem 1.5rem;">
+        <div class="chat-container">
+          <!-- Chat Header / Participant & Subject Info -->
+          <div class="chat-header">
+            <div>
+              <strong id="facultyName" style="font-size: 1.05rem; color: #0f172a;">Faculty Mentor</strong>
+              <div id="subjectInfo" style="font-size: 0.825rem; color: #64748b; margin-top: 0.15rem;">Subject</div>
+            </div>
+            <div style="display: flex; gap: 0.5rem; align-items: center;">
+              <span id="statusBadge" class="badge">ACTIVE</span>
+            </div>
+          </div>
+
+          <!-- Message Stream -->
+          <div class="chat-messages" id="chatMessages">
+            <div style="text-align: center; color: #94a3b8; margin-top: 2rem;">Loading message stream...</div>
+          </div>
+
+          <!-- Input Bar -->
+          <div class="chat-input-bar" id="inputArea">
+            <form id="messageForm" style="display: flex; flex-direction: column; gap: 0.6rem;">
+              <div style="display: flex; gap: 0.75rem;">
+                <textarea id="replyText" class="form-control" rows="2" required maxlength="4000" placeholder="Type your reply to faculty..." style="resize: none; flex: 1; padding: 0.6rem;"></textarea>
+                <button type="submit" id="sendBtn" class="btn btn-primary" style="align-self: flex-end; padding: 0.6rem 1.25rem;">Send</button>
+              </div>
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <input type="text" id="attachmentRef" class="form-control" placeholder="Optional attachment URL / reference" style="font-size: 0.8rem; padding: 0.35rem 0.6rem; max-width: 400px;">
+                <span style="font-size: 0.75rem; color: #94a3b8;"><span id="replyCharCount">0</span>/4000</span>
+              </div>
+            </form>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const token = localStorage.getItem('token') || localStorage.getItem('kist_token');
+    if (!token) window.location.href = '../login.html';
+
+    const authHeaders = {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`
+    };
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const conversationId = urlParams.get('id');
+
+    if (!conversationId) {
+      alert('Missing conversation identifier');
+      window.location.href = 'messages.html';
+    }
+
+    let currentConversation = null;
+    let currentUserId = null;
+
+    // Resolve current user profile ID from JWT payload
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      currentUserId = payload.userId || payload.id || payload._id;
+    } catch (e) {
+      console.warn('Could not parse token payload:', e);
+    }
+
+    async function loadConversation() {
+      try {
+        const res = await fetch(`/api/messages/conversations/${encodeURIComponent(conversationId)}`, {
+          headers: authHeaders
+        });
+        const data = await res.json();
+
+        if (!data.success) {
+          document.getElementById('chatMessages').innerHTML = `
+            <div class="alert alert-danger" style="margin: 2rem;">${data.message || 'Access Denied'}</div>
+          `;
+          return;
+        }
+
+        currentConversation = data.data.conversation;
+        renderHeader(currentConversation);
+        renderMessages(data.data.messages || []);
+      } catch (err) {
+        console.error('Error loading conversation:', err);
+      }
+    }
+
+    function renderHeader(conv) {
+      const fName = conv.facultyId ? `${conv.facultyId.firstName || ''} ${conv.facultyId.lastName || ''}`.trim() || conv.facultyId.name : 'Faculty Mentor';
+      const desig = (conv.facultyId && conv.facultyId.designation) ? ` • ${conv.facultyId.designation}` : '';
+      const subLabel = conv.subjectId ? `${conv.subjectId.name} (${conv.subjectId.code || conv.subjectId.subjectCode || ''})` : 'Subject';
+
+      document.getElementById('facultyName').textContent = fName + desig;
+      document.getElementById('subjectInfo').textContent = subLabel;
+      document.getElementById('threadTitle').textContent = `Chat with ${fName}`;
+
+      const statusBadge = document.getElementById('statusBadge');
+      statusBadge.textContent = conv.status;
+      statusBadge.className = `badge badge-status-${conv.status}`;
+
+      const archiveBtn = document.getElementById('archiveBtn');
+      if (conv.status === 'ARCHIVED') {
+        archiveBtn.textContent = 'Unarchive';
+        document.getElementById('inputArea').innerHTML = `
+          <div style="text-align: center; color: #64748b; font-size: 0.875rem; padding: 0.5rem;">
+            This conversation is archived. <button class="btn btn-secondary btn-sm" onclick="toggleArchive()">Unarchive to reply</button>
+          </div>
+        `;
+      } else {
+        archiveBtn.textContent = 'Archive';
+      }
+    }
+
+    function renderMessages(messages) {
+      const container = document.getElementById('chatMessages');
+      if (!messages.length) {
+        container.innerHTML = `<div style="text-align: center; color: #94a3b8; margin-top: 2rem;">No messages in this conversation yet.</div>`;
+        return;
+      }
+
+      container.innerHTML = messages.map(m => {
+        const isOut = m.senderRole === 'STUDENT';
+        const senderLabel = isOut ? 'You' : 'Faculty Mentor';
+        const timeStr = new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const isEdited = m.isEdited ? '(edited)' : '';
+        const readStatus = isOut ? (m.isRead ? 'Read ✓✓' : 'Delivered ✓') : '';
+
+        return `
+          <div class="msg-bubble ${isOut ? 'msg-out' : 'msg-in'}">
+            <div class="msg-sender">${escapeHtml(senderLabel)}</div>
+            <div class="msg-text" id="msg-text-${m.messageId || m._id}">${escapeHtml(m.message)}</div>
+            ${m.attachmentReference ? `
+              <div style="margin-top: 0.4rem; font-size: 0.8rem; text-decoration: underline;">
+                📎 <a href="${escapeHtml(m.attachmentReference)}" target="_blank" style="color: inherit;">Attachment</a>
+              </div>
+            ` : ''}
+            <div class="msg-meta">
+              <span>${timeStr}</span>
+              ${isEdited ? `<span>${isEdited}</span>` : ''}
+              ${readStatus ? `<span>${readStatus}</span>` : ''}
+              ${isOut ? `<button class="msg-edit-btn" onclick="editMyMessage('${m.messageId || m._id}', '${escapeForJs(m.message)}')">Edit</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.scrollTop = container.scrollHeight;
+    }
+
+    async function editMyMessage(msgId, currentText) {
+      const newText = prompt('Edit your message:', currentText);
+      if (newText === null) return;
+      if (!newText.trim()) {
+        alert('Message cannot be empty');
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/messages/${encodeURIComponent(msgId)}`, {
+          method: 'PATCH',
+          headers: authHeaders,
+          body: JSON.stringify({ message: newText.trim() })
+        });
+        const data = await res.json();
+        if (data.success) {
+          loadConversation();
+        } else {
+          alert(data.message || 'Failed to edit message');
+        }
+      } catch (err) {
+        alert('Error editing message');
+      }
+    }
+
+    async function toggleArchive() {
+      if (!currentConversation) return;
+      const targetStatus = currentConversation.status === 'ARCHIVED' ? 'ACTIVE' : 'ARCHIVED';
+
+      try {
+        const res = await fetch(`/api/messages/conversations/${encodeURIComponent(conversationId)}/archive`, {
+          method: 'PATCH',
+          headers: authHeaders,
+          body: JSON.stringify({ status: targetStatus })
+        });
+        const data = await res.json();
+        if (data.success) {
+          window.location.reload();
+        } else {
+          alert(data.message || 'Failed to update status');
+        }
+      } catch (err) {
+        alert('Error updating status');
+      }
+    }
+
+    document.getElementById('replyText')?.addEventListener('input', function() {
+      document.getElementById('replyCharCount').textContent = this.value.length;
+    });
+
+    document.getElementById('messageForm')?.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const text = document.getElementById('replyText').value.trim();
+      const attach = document.getElementById('attachmentRef').value.trim();
+      if (!text) return;
+
+      const sendBtn = document.getElementById('sendBtn');
+      sendBtn.disabled = true;
+
+      try {
+        const res = await fetch(`/api/messages/conversations/${encodeURIComponent(conversationId)}/messages`, {
+          method: 'POST',
+          headers: authHeaders,
+          body: JSON.stringify({
+            message: text,
+            attachmentReference: attach || null
+          })
+        });
+
+        const data = await res.json();
+        if (data.success) {
+          document.getElementById('replyText').value = '';
+          document.getElementById('attachmentRef').value = '';
+          document.getElementById('replyCharCount').textContent = '0';
+          loadConversation();
+        } else {
+          alert(data.message || 'Failed to post message');
+        }
+      } catch (err) {
+        alert('Error sending message');
+      } finally {
+        sendBtn.disabled = false;
+      }
+    });
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function escapeForJs(str) {
+      if (!str) return '';
+      return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '\\"');
+    }
+
+    function logout() {
+      localStorage.removeItem('token');
+      localStorage.removeItem('kist_token');
+      window.location.href = '../login.html';
+    }
+
+    loadConversation();
+  </script>
+</body>
+</html>

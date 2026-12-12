@@ -1,0 +1,790 @@
+/**
+ * KIST Phase 20.2 - Advanced Visible Animation Engine & Micro-Interactions
+ * Konark Institute of Science and Technology (KIST) Digital College Portal
+ *
+ * Provides real, visible, hardware-accelerated animations across all interfaces:
+ * - 3D depth & perspective transforms
+ * - Ambient animated technology node background & particles
+ * - Slow Ken Burns campus image animation
+ * - KIST Logo entrance & gentle floating motion
+ * - Hero entrance sequence (1-7 staggered steps)
+ * - Click/Tap feedback & ripples everywhere
+ * - Page transitions (150-300ms) with double-click guard
+ * - Login card sheen, animated role switcher, input focus glow, error shake
+ * - Animated password eye show/hide transition
+ * - Real-time password strength meter smooth transitions
+ * - Dashboard KPI & module staggered reveal
+ * - 3D card tilt on desktop pointer movement
+ * - Live Chat bubble slide-in, typing wave, online pulse ring, unread badge pop
+ * - Universal prefers-reduced-motion accessibility support
+ */
+
+/* ==========================================================================
+   1. CORE KEYFRAMES (GPU-accelerated transforms & opacity)
+   ========================================================================== */
+
+@keyframes kistFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes kistFadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes kistSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes kistSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes kistSlideLeft {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes kistSlideRight {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes kistScaleIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Logo Entrance & Professional Floating */
+@keyframes kistLogoEntrance {
+  0% {
+    opacity: 0;
+    transform: scale(0.84);
+    filter: drop-shadow(0 0 0 rgba(2, 132, 199, 0));
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.04);
+    filter: drop-shadow(0 8px 24px rgba(2, 132, 199, 0.45));
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: drop-shadow(0 4px 14px rgba(11, 37, 69, 0.35));
+  }
+}
+
+@keyframes kistLogoFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+/* Campus Photography Slow Ken Burns subtle zoom */
+@keyframes kistKenBurns {
+  0% {
+    transform: scale(1) translate(0, 0);
+  }
+  50% {
+    transform: scale(1.04) translate(-0.5%, -0.5%);
+  }
+  100% {
+    transform: scale(1) translate(0, 0);
+  }
+}
+
+/* Glass Card Sheen / Reflection Sweep */
+@keyframes kistSheenSweep {
+  0% {
+    transform: translateX(-120%) rotate(25deg);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: translateX(220%) rotate(25deg);
+    opacity: 0;
+  }
+}
+
+/* Password Eye Toggle Morph */
+@keyframes kistEyeMorph {
+  0% {
+    transform: scale(0.8) rotate(-15deg);
+    opacity: 0.4;
+  }
+  60% {
+    transform: scale(1.15) rotate(5deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+/* Online Presence Pulse Ring */
+@keyframes kistPulseRing {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+  }
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 8px rgba(16, 185, 129, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
+}
+
+/* Unread Badge Pop */
+@keyframes kistBadgePop {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.28);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Interactive Ripple */
+@keyframes kistRipple {
+  0% {
+    transform: scale(0);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+
+/* Error Shake */
+@keyframes kistShake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-8px); }
+  40%, 80% { transform: translateX(8px); }
+}
+
+/* Spinners & Loaders */
+@keyframes kistSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes kistOrbit {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes kistPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.08); opacity: 0.85; }
+}
+
+@keyframes kistCheckmark {
+  0% { transform: scale(0); opacity: 0; }
+  50% { transform: scale(1.25); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes kistShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* Chat Typing Indicator Wave */
+@keyframes kistTypingWave {
+  0%, 60%, 100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  30% {
+    transform: translateY(-6px);
+    opacity: 1;
+  }
+}
+
+/* Base Animation Utility Classes */
+.kist-fade-in {
+  animation: kistFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.kist-fade-out {
+  animation: kistFadeOut 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.kist-slide-up {
+  animation: kistSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.kist-slide-down {
+  animation: kistSlideDown 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.kist-slide-left {
+  animation: kistSlideLeft 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.kist-slide-right {
+  animation: kistSlideRight 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.kist-scale-in {
+  animation: kistScaleIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.kist-pulse {
+  animation: kistPulse 2s infinite ease-in-out;
+}
+
+.kist-card-hover {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.kist-card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.12), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
+}
+
+.kist-loading {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 2px solid rgba(2, 132, 199, 0.25);
+  border-top-color: #0284c7;
+  border-radius: 50%;
+  animation: kistSpin 0.75s linear infinite;
+}
+
+.kist-success {
+  animation: kistScaleIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* ==========================================================================
+   2. AMBIENT BACKGROUND & 3D PERSPECTIVE SYSTEM
+   ========================================================================== */
+
+/* Fullscreen Ambient Canvas for Particle & Constellation Nodes (Phase 20.4 Cyber/AI Engine) */
+#kist-ambient-canvas,
+.kist-ambient-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.95;
+  transition: opacity 0.5s ease;
+}
+
+/* Ensure body and content containers permit animated background visibility */
+body {
+  position: relative;
+  background-color: #f8fafc;
+}
+
+main, .landing-hero, .auth-container, .hero-section {
+  position: relative;
+  z-index: 1;
+}
+
+/* Translucent surfaces so the animated cyber technology background shines through during scroll */
+.hero-section {
+  background: linear-gradient(135deg, rgba(11,37,69,0.03) 0%, rgba(2,132,199,0.06) 100%) !important;
+}
+
+section,
+.main-content > section,
+section[style*="background-color: var(--bg-surface)"],
+section[style*="background-color: var(--bg-app)"] {
+  background-color: rgba(255, 255, 255, 0.82) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* Semi-translucent glass cards for content readability over animated tech canvas */
+.feature-card,
+.program-card,
+.department-card,
+.notice-card,
+.contact-card,
+.stat-card,
+.kist-card {
+  background: rgba(255, 255, 255, 0.88) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(2, 132, 199, 0.15) !important;
+  box-shadow: 0 6px 24px rgba(11, 37, 69, 0.07) !important;
+}
+
+/* Official KIST Brand Logo Display Rules */
+.kist-brand-logo {
+  object-fit: contain !important;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), filter 0.3s ease;
+}
+
+.kist-hero-logo {
+  width: 120px !important;
+  height: 120px !important;
+  max-width: 140px !important;
+  max-height: 140px !important;
+}
+
+@media (max-width: 768px) {
+  .kist-hero-logo {
+    width: 88px !important;
+    height: 88px !important;
+    max-width: 100px !important;
+    max-height: 100px !important;
+  }
+}
+
+/* Perspective Wrapper for 3D Cards */
+.kist-perspective-container {
+  perspective: 1200px;
+  perspective-origin: center center;
+}
+
+/* 3D Tilt Card Base */
+.kist-card-tilt {
+  transform-style: preserve-3d;
+  transition: transform 0.18s cubic-bezier(0.2, 0, 0.2, 1), box-shadow 0.2s ease;
+  will-change: transform;
+}
+
+/* Subtle continuous campus background animation */
+.kist-campus-animated {
+  animation: kistKenBurns 22s ease-in-out infinite alternate;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+/* Logo Entrance and subtle continuous floating */
+.kist-brand-logo-animated {
+  animation: kistLogoEntrance 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards,
+             kistLogoFloat 5s ease-in-out 0.85s infinite alternate;
+  transform-origin: center center;
+  will-change: transform, filter;
+}
+
+/* ==========================================================================
+   3. HOME PAGE HERO STAGGERED ENTRANCE SEQUENCE
+   ========================================================================== */
+
+.hero-seq-bg {
+  animation: kistFadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.hero-seq-logo {
+  animation: kistLogoEntrance 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+}
+
+.hero-seq-name {
+  animation: kistSlideDown 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.22s both;
+}
+
+.hero-seq-title {
+  animation: kistSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.34s both;
+}
+
+.hero-seq-sub {
+  animation: kistSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.44s both;
+}
+
+.hero-seq-cta-1 {
+  animation: kistScaleIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.54s both;
+}
+.hero-seq-cta-2 {
+  animation: kistScaleIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.62s both;
+}
+.hero-seq-cta-3 {
+  animation: kistScaleIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.70s both;
+}
+.hero-seq-cta-4 {
+  animation: kistScaleIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.78s both;
+}
+
+.hero-seq-banner {
+  animation: kistSlideUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.85s both;
+}
+
+/* Page Transition & View Navigation */
+.kist-page-enter {
+  animation: kistFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.kist-page-exit {
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+/* ==========================================================================
+   4. INTERACTIVE CLICK & TAP FEEDBACK (EVERYWHERE)
+   ========================================================================== */
+
+/* Universal button & link interactive tactile feedback */
+.kist-interactive-tap,
+.btn,
+.portal-sidebar .sidebar-link,
+.card-clickable,
+.role-toggle label,
+.chat-room-tab,
+.chat-send-btn {
+  position: relative;
+  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+              background-color 0.15s ease;
+}
+
+.kist-interactive-tap:active,
+.btn:active,
+.portal-sidebar .sidebar-link:active,
+.card-clickable:active,
+.role-toggle label:active,
+.chat-send-btn:active {
+  transform: scale(0.965);
+}
+
+/* Ripple effect container */
+.kist-button-ripple {
+  position: relative;
+  overflow: hidden;
+}
+
+.kist-ripple-effect {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.42);
+  transform: scale(0);
+  animation: kistRipple 0.55s ease-out;
+  pointer-events: none;
+}
+
+/* Dark ripple on light surfaces */
+.btn-outline .kist-ripple-effect,
+.btn-secondary .kist-ripple-effect,
+.card .kist-ripple-effect {
+  background: rgba(2, 132, 199, 0.28);
+}
+
+/* Card hover lift & soft elevation glow */
+.kist-card-hover {
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.2s ease;
+  will-change: transform, box-shadow;
+}
+
+.kist-card-hover:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 14px 32px -6px rgba(11, 37, 69, 0.16), 0 4px 12px rgba(2, 132, 199, 0.12);
+  border-color: rgba(2, 132, 199, 0.4) !important;
+}
+
+/* ==========================================================================
+   5. LOGIN CARD, ROLES & PASSWORD VISIBILITY ANIMATIONS
+   ========================================================================== */
+
+/* Login Glass Card Entrance & Sheen Highlight */
+.kist-login-card-animated {
+  position: relative;
+  overflow: hidden;
+  animation: kistScaleIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  box-shadow: 0 20px 45px -10px rgba(11, 37, 69, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
+.kist-login-card-animated::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(
+    60deg,
+    transparent 40%,
+    rgba(255, 255, 255, 0.18) 50%,
+    transparent 60%
+  );
+  pointer-events: none;
+  animation: kistSheenSweep 5s ease-in-out 1s infinite;
+}
+
+/* Role Selector Slider Highlight */
+.role-toggle {
+  position: relative;
+  transition: background-color 0.2s ease;
+}
+
+.role-toggle label {
+  transition: background-color 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+              color 0.2s ease,
+              transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.role-toggle label:has(input:checked),
+.role-toggle label.active {
+  background: #0b2545 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(11, 37, 69, 0.25);
+  transform: translateY(-1px);
+}
+
+/* Input Focus Expansion & Glow */
+.input-wrapper {
+  position: relative;
+  transition: box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.input-wrapper:focus-within {
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.22);
+}
+
+.input-wrapper:focus-within .input-icon-left {
+  animation: kistPulse 1.2s infinite ease-in-out;
+  color: #0284c7;
+}
+
+/* Password Eye Toggle Animation */
+.kist-eye-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.35rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+  border-radius: 50%;
+}
+
+.kist-eye-btn:hover {
+  transform: scale(1.15);
+  background: rgba(2, 132, 199, 0.1);
+}
+
+.kist-eye-btn:active {
+  transform: scale(0.9);
+}
+
+.kist-eye-animating {
+  animation: kistEyeMorph 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Smooth Password Strength Meter */
+.strength-meter-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: #e2e8f0;
+  overflow: hidden;
+  position: relative;
+  margin-top: 0.5rem;
+}
+
+.strength-meter-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 3px;
+  transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+              background-color 0.35s ease;
+}
+
+.strength-meter-fill.weak {
+  width: 33%;
+  background-color: #ef4444;
+}
+
+.strength-meter-fill.medium {
+  width: 66%;
+  background-color: #f59e0b;
+}
+
+.strength-meter-fill.strong {
+  width: 100%;
+  background-color: #10b981;
+}
+
+/* ==========================================================================
+   6. DASHBOARD STAGGER & NOTIFICATIONS
+   ========================================================================== */
+
+.stat-card {
+  animation: kistSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.kist-stagger-1 { animation-delay: 0.06s; }
+.kist-stagger-2 { animation-delay: 0.12s; }
+.kist-stagger-3 { animation-delay: 0.18s; }
+.kist-stagger-4 { animation-delay: 0.24s; }
+.kist-stagger-5 { animation-delay: 0.30s; }
+.kist-stagger-6 { animation-delay: 0.36s; }
+.kist-stagger-7 { animation-delay: 0.42s; }
+.kist-stagger-8 { animation-delay: 0.48s; }
+
+/* Notification badge pop & breathing */
+.kist-badge-pop {
+  animation: kistBadgePop 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.kist-badge-pulse {
+  animation: kistPulse 2s infinite ease-in-out;
+}
+
+/* ==========================================================================
+   7. LIVE CHAT ANIMATIONS & PRESENCE
+   ========================================================================== */
+
+.chat-message-item {
+  animation: kistSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.chat-message-item.own {
+  animation: kistSlideLeft 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Typing wave dots */
+.kist-typing-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0.4rem 0.8rem;
+  background: rgba(2, 132, 199, 0.08);
+  border-radius: 1rem;
+}
+
+.kist-typing-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #0284c7;
+  display: inline-block;
+  animation: kistTypingWave 1.4s infinite ease-in-out;
+}
+
+.kist-typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.kist-typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+/* Online glowing presence indicator */
+.kist-online-beacon {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: #10b981;
+  display: inline-block;
+  position: relative;
+}
+
+.kist-online-beacon::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  animation: kistPulseRing 2s infinite cubic-bezier(0.25, 0, 0.25, 1);
+}
+
+/* Connection status banner transitions */
+.chat-status-pill {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+/* ==========================================================================
+   8. REUSABLE SUCCESS & ERROR SYSTEMS
+   ========================================================================== */
+
+.kist-error-shake {
+  animation: kistShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.kist-success-pop {
+  animation: kistCheckmark 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.kist-loading-dual-ring {
+  display: inline-block;
+  width: 1.35rem;
+  height: 1.35rem;
+  position: relative;
+}
+
+.kist-loading-dual-ring::after {
+  content: '';
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  border-color: #ffffff transparent #ffffff transparent;
+  animation: kistSpin 0.8s linear infinite;
+}
+
+/* ==========================================================================
+   9. ACCESSIBILITY (PREFERS-REDUCED-MOTION)
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .kist-ambient-canvas {
+    opacity: 0.7 !important;
+  }
+  .kist-card-tilt {
+    transform: none !important;
+  }
+  .kist-campus-animated {
+    animation: none !important;
+  }
+}

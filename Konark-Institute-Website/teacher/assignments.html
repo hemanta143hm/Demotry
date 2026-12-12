@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Assignments | Faculty Portal | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .status-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .status-DRAFT { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+    .status-PUBLISHED { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .status-CLOSED { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .status-ARCHIVED { background: #e2e8f0; color: #64748b; border: 1px solid #94a3b8; }
+    .actions-cell {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Faculty Portal</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="subjects.html" class="sidebar-link">
+            <span class="sidebar-icon">📚</span>
+            <span>My Subjects</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="assignments.html" class="sidebar-link active">
+            <span class="sidebar-icon">📝</span>
+            <span>Assignments</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="attendance.html" class="sidebar-link">
+            <span class="sidebar-icon">📋</span>
+            <span>Attendance</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="exam-schedule.html" class="sidebar-link">
+            <span class="sidebar-icon">📅</span>
+            <span>Exam Schedule</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="marks.html" class="sidebar-link">
+            <span class="sidebar-icon">✍️</span>
+            <span>Enter Marks</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="results.html" class="sidebar-link">
+            <span class="sidebar-icon">🏆</span>
+            <span>Class Results</span>
+          </a>
+        </li>
+        <li class="sidebar-item" style="margin-top: 2rem;">
+          <a href="#" class="sidebar-link" id="logout-btn" style="color: var(--kist-danger, #ef4444);">
+            <span class="sidebar-icon">🚪</span>
+            <span>Logout</span>
+          </a>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="portal-main">
+      <header class="portal-header">
+        <div style="display: flex; align-items: center; gap: 1rem;">
+          <button class="mobile-nav-toggle" id="mobile-sidebar-toggle" aria-label="Toggle Sidebar">☰</button>
+          <div>
+            <h1 class="page-title" style="margin-bottom: 0.25rem;">Assignments Management</h1>
+            <p class="text-muted" style="font-size: 0.875rem;">Create, monitor, and publish academic assignments for your classes</p>
+          </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 1rem;">
+          <a href="add-assignment.html" class="btn btn-primary" style="display: flex; align-items: center; gap: 0.5rem;">
+            <span>+</span>
+            <span>Create Assignment</span>
+          </a>
+        </div>
+      </header>
+
+      <main class="portal-content">
+        <!-- Filter Card -->
+        <div class="card mb-4" style="padding: 1.25rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+              <div>
+                <label for="filter-status" style="font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 4px;">Status</label>
+                <select id="filter-status" class="form-control" style="min-width: 140px; padding: 6px 12px;">
+                  <option value="">All Statuses</option>
+                  <option value="DRAFT">Draft</option>
+                  <option value="PUBLISHED">Published</option>
+                  <option value="CLOSED">Closed</option>
+                  <option value="ARCHIVED">Archived</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <span id="assignment-count" class="text-muted" style="font-size: 0.9rem;">0 assignments found</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Assignments Table Card -->
+        <div class="card">
+          <div class="table-responsive">
+            <table class="table" style="width: 100%; border-collapse: collapse;">
+              <thead>
+                <tr style="border-bottom: 2px solid var(--border-color, #e2e8f0); text-align: left;">
+                  <th style="padding: 12px;">Assignment ID</th>
+                  <th style="padding: 12px;">Title</th>
+                  <th style="padding: 12px;">Subject</th>
+                  <th style="padding: 12px;">Sec</th>
+                  <th style="padding: 12px;">Type</th>
+                  <th style="padding: 12px;">Start Date</th>
+                  <th style="padding: 12px;">Due Date</th>
+                  <th style="padding: 12px; text-align: center;">Max Marks</th>
+                  <th style="padding: 12px; text-align: center;">Status</th>
+                  <th style="padding: 12px; text-align: center;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="assignments-tbody">
+                <tr>
+                  <td colspan="10" style="text-align: center; padding: 2.5rem;" class="text-muted">
+                    Loading assignments...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const token = localStorage.getItem('kist_portal_token') || sessionStorage.getItem('kist_portal_token');
+      if (!token) {
+        window.location.href = '../login.html';
+        return;
+      }
+
+      document.getElementById('logout-btn')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        localStorage.removeItem('kist_portal_token');
+        sessionStorage.removeItem('kist_portal_token');
+        window.location.href = '../login.html';
+      });
+
+      const sidebarToggle = document.getElementById('mobile-sidebar-toggle');
+      const sidebar = document.getElementById('portal-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      sidebarToggle?.addEventListener('click', () => {
+        sidebar?.classList.toggle('open');
+        backdrop?.classList.toggle('active');
+      });
+      backdrop?.addEventListener('click', () => {
+        sidebar?.classList.remove('open');
+        backdrop?.classList.remove('active');
+      });
+
+      const statusFilter = document.getElementById('filter-status');
+      statusFilter?.addEventListener('change', loadAssignments);
+
+      async function loadAssignments() {
+        const status = statusFilter?.value || '';
+        const tbody = document.getElementById('assignments-tbody');
+        const countSpan = document.getElementById('assignment-count');
+
+        try {
+          let url = '/api/assignments/my';
+          if (status) url += `?status=${encodeURIComponent(status)}`;
+
+          const res = await fetch(url, {
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+          const result = await res.json();
+
+          if (result.success && result.data) {
+            countSpan.textContent = `${result.data.length} assignments found`;
+            if (result.data.length === 0) {
+              tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; padding: 2.5rem;" class="text-muted">No assignments found. Click "+ Create Assignment" to get started.</td></tr>';
+              return;
+            }
+
+            tbody.innerHTML = '';
+            result.data.forEach(asgn => {
+              const tr = document.createElement('tr');
+              tr.style.borderBottom = '1px solid var(--border-color, #e2e8f0)';
+
+              const startDateStr = asgn.startDate ? new Date(asgn.startDate).toLocaleDateString() : '—';
+              const dueDateStr = asgn.dueDate ? new Date(asgn.dueDate).toLocaleDateString() : '—';
+              const subjectName = asgn.subjectId ? `${asgn.subjectId.subjectCode || ''} ${asgn.subjectId.subjectName || ''}`.trim() : '—';
+
+              let actionBtns = '';
+              actionBtns += `<a class="btn btn-sm btn-outline-primary" href="submissions.html?id=${asgn._id}">Submissions</a>`;
+              if (asgn.status === 'DRAFT') {
+                actionBtns += `<button class="btn btn-sm btn-outline-success" onclick="updateStatus('${asgn._id}', 'PUBLISHED')">Publish</button>`;
+              } else if (asgn.status === 'PUBLISHED') {
+                actionBtns += `<button class="btn btn-sm btn-outline-danger" onclick="updateStatus('${asgn._id}', 'CLOSED')">Close</button>`;
+              }
+
+              tr.innerHTML = `
+                <td style="padding: 12px; font-family: monospace; font-size: 0.85rem;">${asgn.assignmentId || '—'}</td>
+                <td style="padding: 12px; font-weight: 600;">${asgn.title}</td>
+                <td style="padding: 12px;">${subjectName}</td>
+                <td style="padding: 12px; font-weight: 700;">${asgn.section}</td>
+                <td style="padding: 12px;"><span style="font-size: 0.8rem; background: #f8fafc; padding: 2px 6px; border-radius: 4px; border: 1px solid #e2e8f0;">${asgn.assignmentType}</span></td>
+                <td style="padding: 12px;">${startDateStr}</td>
+                <td style="padding: 12px;">${dueDateStr}</td>
+                <td style="padding: 12px; text-align: center; font-weight: 700;">${asgn.maximumMarks}</td>
+                <td style="padding: 12px; text-align: center;">
+                  <span class="status-badge status-${asgn.status}">${asgn.status}</span>
+                </td>
+                <td style="padding: 12px; text-align: center;">
+                  <div class="actions-cell">
+                    ${actionBtns}
+                  </div>
+                </td>
+              `;
+              tbody.appendChild(tr);
+            });
+          } else {
+            tbody.innerHTML = `<tr><td colspan="10" style="text-align: center; padding: 2.5rem; color: #ef4444;">${result.message || 'Failed to load assignments.'}</td></tr>`;
+          }
+        } catch (err) {
+          console.error(err);
+          tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; padding: 2.5rem; color: #ef4444;">Network error while loading assignments.</td></tr>';
+        }
+      }
+
+      window.updateStatus = async (id, newStatus) => {
+        if (!confirm(`Are you sure you want to change status to ${newStatus}?`)) return;
+        try {
+          const res = await fetch(`/api/assignments/${id}/status`, {
+            method: 'PATCH',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ status: newStatus })
+          });
+          const data = await res.json();
+          if (data.success) {
+            loadAssignments();
+          } else {
+            alert(data.message || 'Error updating status');
+          }
+        } catch (err) {
+          alert('Network error while updating status');
+        }
+      };
+
+      loadAssignments();
+    });
+  </script>
+</body>
+</html>

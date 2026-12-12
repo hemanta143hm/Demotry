@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Course Syllabus | KIST Digital College Portal</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .unit-card {
+      background: var(--bg-body);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+      position: relative;
+    }
+    .unit-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+    .book-row {
+      display: grid;
+      grid-template-columns: 2fr 1.5fr 1.5fr 1fr auto;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+      align-items: center;
+    }
+    @media (max-width: 768px) {
+      .book-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Owner / Admin</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="students.html" class="sidebar-link">
+            <span class="sidebar-icon">🎓</span>
+            <span>Student Management</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="faculty.html" class="sidebar-link">
+            <span class="sidebar-icon">👨‍🏫</span>
+            <span>Faculty Management</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="programs.html" class="sidebar-link">
+            <span class="sidebar-icon">🏛️</span>
+            <span>Programs</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="departments.html" class="sidebar-link">
+            <span class="sidebar-icon">🏢</span>
+            <span>Departments</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="branches.html" class="sidebar-link">
+            <span class="sidebar-icon">🌿</span>
+            <span>Branches</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="academic-years.html" class="sidebar-link">
+            <span class="sidebar-icon">📅</span>
+            <span>Academic Years</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="semesters.html" class="sidebar-link">
+            <span class="sidebar-icon">🗓️</span>
+            <span>Semesters</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="subjects.html" class="sidebar-link">
+            <span class="sidebar-icon">📚</span>
+            <span>Subject Repository</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="curriculum.html" class="sidebar-link">
+            <span class="sidebar-icon">📑</span>
+            <span>Curriculum</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="teaching-assignments.html" class="sidebar-link">
+            <span class="sidebar-icon">📋</span>
+            <span>Teaching Assignments</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="syllabus.html" class="sidebar-link active">
+            <span class="sidebar-icon">📖</span>
+            <span>Syllabus</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 8</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="study-materials.html" class="sidebar-link">
+            <span class="sidebar-icon">📁</span>
+            <span>Study Materials</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 8</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <button class="sidebar-user-card" id="logout-btn" title="Sign Out">
+          <div class="user-avatar" id="nav-user-avatar" style="background-color: var(--primary); color: white;">O</div>
+          <div class="user-info">
+            <span class="user-name" id="nav-user-name">Owner Account</span>
+            <span class="user-role">Super Admin</span>
+          </div>
+          <span style="margin-left: auto; opacity: 0.7;">🚪</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="portal-main">
+      <header class="portal-header">
+        <div class="header-left">
+          <button class="mobile-sidebar-toggle" id="sidebar-toggle" aria-label="Toggle Sidebar">☰</button>
+          <div>
+            <h1 class="page-title">Add Course Syllabus</h1>
+            <p class="page-subtitle">Formulate official subject syllabus with academic verification & versioning</p>
+          </div>
+        </div>
+        <div class="header-right">
+          <a href="syllabus.html" class="btn btn-outline">
+            <span>← Back to Directory</span>
+          </a>
+        </div>
+      </header>
+
+      <div class="portal-content">
+        <div class="card" style="max-width: 960px; margin: 0 auto;">
+          <div class="card-header">
+            <h2 class="card-title">Syllabus Configuration Form</h2>
+            <span class="badge badge-active">Academic Integrity Enforced</span>
+          </div>
+
+          <div class="card-body">
+            <!-- Alert message container -->
+            <div id="alert-box" style="display: none; margin-bottom: 1.5rem;" class="alert"></div>
+
+            <form id="add-syllabus-form">
+              <!-- Section 1: Academic Hierarchy (Cascading) -->
+              <h3 style="font-size: 1.1rem; margin-bottom: 1rem; color: var(--primary); border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+                1. Academic Scheme & Subject
+              </h3>
+
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.25rem;">
+                <div class="form-group">
+                  <label class="form-label" for="select-program">Program *</label>
+                  <select id="select-program" class="form-control" required>
+                    <option value="">Select Academic Program</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="select-branch">Branch *</label>
+                  <select id="select-branch" class="form-control" required disabled>
+                    <option value="">Select Program First</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="select-academic-year">Academic Year *</label>
+                  <select id="select-academic-year" class="form-control" required>
+                    <option value="">Select Academic Year</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="select-semester">Semester *</label>
+                  <select id="select-semester" class="form-control" required disabled>
+                    <option value="">Select Program First</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label class="form-label" for="select-subject">Subject *</label>
+                <select id="select-subject" class="form-control" required disabled>
+                  <option value="">Select Branch & Semester First</option>
+                </select>
+                <small class="form-text" style="color: var(--text-secondary);">
+                  Only subjects belonging to the chosen branch and semester scheme will appear.
+                </small>
+              </div>
+
+              <!-- Section 2: Syllabus Metadata -->
+              <h3 style="font-size: 1.1rem; margin-bottom: 1rem; color: var(--primary); border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+                2. Syllabus Metadata & Versioning
+              </h3>
+
+              <div class="form-group">
+                <label class="form-label" for="input-title">Syllabus Title *</label>
+                <input type="text" id="input-title" class="form-control" placeholder="e.g. Data Structures & Algorithms Comprehensive Course Syllabus" required>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="input-description">Course Description / Objectives</label>
+                <textarea id="input-description" class="form-control" rows="3" placeholder="Summary of course learning outcomes, prerequisites, and scope..."></textarea>
+              </div>
+
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+                <div class="form-group">
+                  <label class="form-label" for="input-version">Version Number *</label>
+                  <input type="number" id="input-version" class="form-control" value="1" min="1" step="1" required>
+                  <small class="form-text" style="color: var(--text-secondary);">Historical syllabus remains accessible.</small>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="select-status">Status *</label>
+                  <select id="select-status" class="form-control">
+                    <option value="ACTIVE" selected>ACTIVE</option>
+                    <option value="INACTIVE">INACTIVE</option>
+                    <option value="ARCHIVED">ARCHIVED</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Section 3: Dynamic Units Builder (Configurable) -->
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+                <h3 style="font-size: 1.1rem; color: var(--primary); margin: 0;">
+                  3. Syllabus Units (Configurable)
+                </h3>
+                <button type="button" class="btn btn-sm btn-outline" id="btn-add-unit">
+                  + Add Unit
+                </button>
+              </div>
+              <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                Subjects are not limited to 5 units. Configure as many units as appropriate for this course.
+              </p>
+
+              <div id="units-container">
+                <!-- Dynamically populated unit cards -->
+              </div>
+
+              <!-- Section 4: Reference Books Builder -->
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+                <h3 style="font-size: 1.1rem; color: var(--primary); margin: 0;">
+                  4. Prescribed Reference Books
+                </h3>
+                <button type="button" class="btn btn-sm btn-outline" id="btn-add-book">
+                  + Add Book
+                </button>
+              </div>
+
+              <div id="books-container">
+                <!-- Dynamically populated book rows -->
+              </div>
+
+              <!-- Submit Buttons -->
+              <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: flex-end;">
+                <a href="syllabus.html" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary" id="btn-submit-syllabus">
+                  Save Course Syllabus
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Scripts -->
+  <script src="../scripts/auth.js"></script>
+  <script src="../scripts/app.js"></script>
+  <script src="../scripts/api.js"></script>
+  <script>
+    let programsList = [];
+    let branchesList = [];
+    let academicYearsList = [];
+    let semestersList = [];
+    let subjectsList = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      // 1. Auth Guard
+      const user = auth.getUser();
+      if (!user || user.role !== 'OWNER') {
+        window.location.href = '../login.html';
+        return;
+      }
+      document.getElementById('nav-user-name').textContent = user.name || 'Owner';
+
+      // Sidebar toggles
+      const sidebarToggle = document.getElementById('sidebar-toggle');
+      const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+      const sidebar = document.getElementById('portal-sidebar');
+      if (sidebarToggle && sidebar) {
+        sidebarToggle.addEventListener('click', () => {
+          sidebar.classList.toggle('open');
+          sidebarBackdrop.classList.toggle('active');
+        });
+      }
+      if (sidebarBackdrop) {
+        sidebarBackdrop.addEventListener('click', () => {
+          sidebar.classList.remove('open');
+          sidebarBackdrop.classList.remove('active');
+        });
+      }
+      document.getElementById('logout-btn').addEventListener('click', () => auth.logout());
+
+      // 2. Load Academic Options
+      await loadInitialData();
+
+      // 3. Setup Cascading listeners
+      document.getElementById('select-program').addEventListener('change', onProgramChange);
+      document.getElementById('select-branch').addEventListener('change', onBranchOrSemesterChange);
+      document.getElementById('select-semester').addEventListener('change', onBranchOrSemesterChange);
+
+      // Auto-suggest syllabus title when subject is picked
+      document.getElementById('select-subject').addEventListener('change', (e) => {
+        const subId = e.target.value;
+        const sub = subjectsList.find(s => s._id === subId);
+        if (sub && !document.getElementById('input-title').value) {
+          document.getElementById('input-title').value = `${sub.subjectName} Course Syllabus`;
+        }
+      });
+
+      // 4. Setup Dynamic Units & Books
+      document.getElementById('btn-add-unit').addEventListener('click', () => addUnitCard());
+      document.getElementById('btn-add-book').addEventListener('click', () => addBookRow());
+
+      // Pre-populate with 5 standard units
+      for (let i = 1; i <= 5; i++) {
+        addUnitCard(i);
+      }
+      // Pre-populate with 1 reference book row
+      addBookRow();
+
+      // Form submission
+      document.getElementById('add-syllabus-form').addEventListener('submit', handleFormSubmit);
+    });
+
+    async function loadInitialData() {
+      try {
+        const [progRes, ayRes] = await Promise.all([
+          api.get('/api/programs').catch(() => ({ programs: [] })),
+          api.get('/api/academic-years').catch(() => ({ academicYears: [] }))
+        ]);
+
+        programsList = progRes.programs || [];
+        academicYearsList = ayRes.academicYears || [];
+
+        const progSel = document.getElementById('select-program');
+        programsList.forEach(p => {
+          const opt = document.createElement('option');
+          opt.value = p._id;
+          opt.textContent = `${p.name} (${p.shortName || p.code})`;
+          progSel.appendChild(opt);
+        });
+
+        const aySel = document.getElementById('select-academic-year');
+        academicYearsList.forEach(y => {
+          const opt = document.createElement('option');
+          opt.value = y._id;
+          opt.textContent = `${y.name} ${y.isCurrent ? '★ Current' : ''}`;
+          if (y.isCurrent) opt.selected = true;
+          aySel.appendChild(opt);
+        });
+      } catch (err) {
+        showAlert('Failed to load academic options. Please refresh.', 'danger');
+      }
+    }
+
+    async function onProgramChange() {
+      const programId = document.getElementById('select-program').value;
+      const branchSel = document.getElementById('select-branch');
+      const semSel = document.getElementById('select-semester');
+      const subSel = document.getElementById('select-subject');
+
+      branchSel.innerHTML = '<option value="">Loading branches...</option>';
+      branchSel.disabled = true;
+      semSel.innerHTML = '<option value="">Loading semesters...</option>';
+      semSel.disabled = true;
+      subSel.innerHTML = '<option value="">Select Branch & Semester First</option>';
+      subSel.disabled = true;
+
+      if (!programId) {
+        branchSel.innerHTML = '<option value="">Select Program First</option>';
+        semSel.innerHTML = '<option value="">Select Program First</option>';
+        return;
+      }
+
+      try {
+        const [brRes, semRes] = await Promise.all([
+          api.get(`/api/branches?programId=${programId}`).catch(() => ({ branches: [] })),
+          api.get(`/api/semesters?programId=${programId}`).catch(() => ({ semesters: [] }))
+        ]);
+
+        branchesList = brRes.branches || [];
+        semestersList = semRes.semesters || [];
+
+        branchSel.innerHTML = '<option value="">Select Academic Branch</option>';
+        branchesList.forEach(b => {
+          const opt = document.createElement('option');
+          opt.value = b._id;
+          opt.textContent = `${b.name} (${b.code})`;
+          branchSel.appendChild(opt);
+        });
+        branchSel.disabled = false;
+
+        semSel.innerHTML = '<option value="">Select Semester</option>';
+        semestersList.forEach(s => {
+          const opt = document.createElement('option');
+          opt.value = s._id;
+          opt.textContent = `Semester ${s.semesterNumber}`;
+          semSel.appendChild(opt);
+        });
+        semSel.disabled = false;
+      } catch (err) {
+        console.error('Cascading load error:', err);
+      }
+    }
+
+    async function onBranchOrSemesterChange() {
+      const branchId = document.getElementById('select-branch').value;
+      const semId = document.getElementById('select-semester').value;
+      const subSel = document.getElementById('select-subject');
+
+      if (!branchId || !semId) {
+        subSel.innerHTML = '<option value="">Select Branch & Semester First</option>';
+        subSel.disabled = true;
+        return;
+      }
+
+      subSel.innerHTML = '<option value="">Loading subjects...</option>';
+      subSel.disabled = true;
+
+      try {
+        // Query subjects matching branch & semester
+        const subRes = await api.get(`/api/subjects?branchId=${branchId}&semesterId=${semId}`).catch(() => ({ subjects: [] }));
+        subjectsList = subRes.subjects || [];
+
+        if (subjectsList.length === 0) {
+          // Try fetching all active subjects and filter
+          const allSubs = await api.get('/api/subjects').catch(() => ({ subjects: [] }));
+          subjectsList = (allSubs.subjects || []).filter(s => {
+            const bMatch = s.branchId && (s.branchId._id || s.branchId).toString() === branchId;
+            const sMatch = s.semesterId && (s.semesterId._id || s.semesterId).toString() === semId;
+            return bMatch || sMatch;
+          });
+        }
+
+        subSel.innerHTML = '<option value="">Select Subject</option>';
+        if (subjectsList.length === 0) {
+          subSel.innerHTML = '<option value="">No subjects found for this branch & semester</option>';
+        } else {
+          subjectsList.forEach(s => {
+            const opt = document.createElement('option');
+            opt.value = s._id;
+            opt.textContent = `${s.subjectName} (${s.subjectCode}) — ${s.credits || 0} Credits [${s.type || 'THEORY'}]`;
+            subSel.appendChild(opt);
+          });
+          subSel.disabled = false;
+        }
+      } catch (err) {
+        console.error('Subjects fetch error:', err);
+      }
+    }
+
+    let unitCounter = 0;
+    function addUnitCard(unitNum = null) {
+      unitCounter++;
+      const currentNumber = unitNum || document.querySelectorAll('.unit-card').length + 1;
+      const container = document.getElementById('units-container');
+
+      const card = document.createElement('div');
+      card.className = 'unit-card';
+      card.id = `unit-card-${unitCounter}`;
+      card.innerHTML = `
+        <div class="unit-header">
+          <strong style="color: var(--primary);">Unit ${currentNumber}</strong>
+          <button type="button" class="btn btn-sm btn-outline" style="color: var(--danger); border-color: var(--danger);" onclick="removeUnitCard('${card.id}')">
+            🗑 Remove Unit
+          </button>
+        </div>
+        <div style="display: grid; grid-template-columns: 120px 1fr; gap: 1rem; margin-bottom: 0.75rem;">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label">Unit Number</label>
+            <input type="number" class="form-control unit-number" value="${currentNumber}" min="1" required>
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label">Unit Title *</label>
+            <input type="text" class="form-control unit-title" placeholder="e.g. Linear Data Structures & Arrays" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Unit Description</label>
+          <input type="text" class="form-control unit-desc" placeholder="Brief outline of unit objectives...">
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label">Topics (comma separated)</label>
+          <input type="text" class="form-control unit-topics" placeholder="Arrays, Stacks, Queues, Asymptotic Notation">
+        </div>
+      `;
+      container.appendChild(card);
+    }
+
+    function removeUnitCard(cardId) {
+      const card = document.getElementById(cardId);
+      if (card) card.remove();
+    }
+
+    let bookCounter = 0;
+    function addBookRow() {
+      bookCounter++;
+      const container = document.getElementById('books-container');
+      const row = document.createElement('div');
+      row.className = 'book-row';
+      row.id = `book-row-${bookCounter}`;
+      row.innerHTML = `
+        <div>
+          <input type="text" class="form-control book-title" placeholder="Book Title *" required>
+        </div>
+        <div>
+          <input type="text" class="form-control book-author" placeholder="Author(s)">
+        </div>
+        <div>
+          <input type="text" class="form-control book-publisher" placeholder="Publisher">
+        </div>
+        <div>
+          <input type="text" class="form-control book-edition" placeholder="Edition">
+        </div>
+        <div>
+          <button type="button" class="btn btn-sm btn-outline" style="color: var(--danger); border-color: var(--danger);" onclick="removeBookRow('${row.id}')">
+            ✕
+          </button>
+        </div>
+      `;
+      container.appendChild(row);
+    }
+
+    function removeBookRow(rowId) {
+      const row = document.getElementById(rowId);
+      if (row) row.remove();
+    }
+
+    async function handleFormSubmit(e) {
+      e.preventDefault();
+      const submitBtn = document.getElementById('btn-submit-syllabus');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Verifying & Saving...';
+      hideAlert();
+
+      try {
+        const programId = document.getElementById('select-program').value;
+        const branchId = document.getElementById('select-branch').value;
+        const academicYearId = document.getElementById('select-academic-year').value;
+        const semesterId = document.getElementById('select-semester').value;
+        const subjectId = document.getElementById('select-subject').value;
+        const title = document.getElementById('input-title').value.trim();
+        const description = document.getElementById('input-description').value.trim();
+        const version = Number(document.getElementById('input-version').value) || 1;
+        const status = document.getElementById('select-status').value;
+
+        // Gather units
+        const unitCards = document.querySelectorAll('.unit-card');
+        const units = [];
+        unitCards.forEach(card => {
+          const uNum = Number(card.querySelector('.unit-number').value);
+          const uTitle = card.querySelector('.unit-title').value.trim();
+          const uDesc = card.querySelector('.unit-desc').value.trim();
+          const topicsRaw = card.querySelector('.unit-topics').value.trim();
+          const topics = topicsRaw ? topicsRaw.split(',').map(t => t.trim()).filter(Boolean) : [];
+
+          if (uTitle) {
+            units.push({
+              unitNumber: uNum || (units.length + 1),
+              title: uTitle,
+              description: uDesc,
+              topics: topics
+            });
+          }
+        });
+
+        // Gather books
+        const bookRows = document.querySelectorAll('.book-row');
+        const referenceBooks = [];
+        bookRows.forEach(row => {
+          const bTitle = row.querySelector('.book-title').value.trim();
+          const bAuthor = row.querySelector('.book-author').value.trim();
+          const bPub = row.querySelector('.book-publisher').value.trim();
+          const bEd = row.querySelector('.book-edition').value.trim();
+          if (bTitle) {
+            referenceBooks.push({
+              title: bTitle,
+              author: bAuthor,
+              publisher: bPub,
+              edition: bEd
+            });
+          }
+        });
+
+        const payload = {
+          programId,
+          branchId,
+          academicYearId,
+          semesterId,
+          subjectId,
+          title,
+          description,
+          version,
+          status,
+          units,
+          referenceBooks
+        };
+
+        const res = await api.post('/api/syllabus', payload);
+        showAlert(res.message || 'Syllabus created successfully!', 'success');
+        setTimeout(() => {
+          window.location.href = 'syllabus.html';
+        }, 1200);
+      } catch (err) {
+        console.error('Create syllabus error:', err);
+        showAlert(err.message || 'Failed to create syllabus.', 'danger');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Save Course Syllabus';
+      }
+    }
+
+    function showAlert(msg, type = 'info') {
+      const box = document.getElementById('alert-box');
+      box.textContent = msg;
+      box.className = `alert alert-${type}`;
+      box.style.display = 'block';
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function hideAlert() {
+      const box = document.getElementById('alert-box');
+      box.style.display = 'none';
+    }
+  </script>
+</body>
+</html>

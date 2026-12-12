@@ -1,0 +1,17 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const worker=fs.readFileSync('src/index.js','utf8');
+const schema=fs.readFileSync('migrations/0007_normalized_model_schema.sql','utf8');
+const step5=fs.readFileSync('migrations/0011_student_admission_indexes.sql','utf8');
+for(const route of ['`${admissionBase}/apply`','/api/students/me','/api/students/me/backlogs','/api/backlogs','trackAdmission']) assert(worker.includes(route),`Missing Step 5 route ${route}`);
+for(const table of ['d1_student','d1_admission_application','d1_backlog','d1_user']) assert(schema.includes(`CREATE TABLE IF NOT EXISTS ${table} (`),`Missing D1 table ${table}`);
+for(const status of ['SUBMITTED','UNDER_REVIEW','APPROVED','REJECTED']) assert(worker.includes(status),`Missing admission status ${status}`);
+assert(worker.includes("if(!u||!isPortalAdmin(u))"),'Admin authorization guard missing');
+assert(worker.includes("u.role==='STUDENT'"),'Student ownership guard missing');
+assert(worker.includes(`backlogStatus=String(b.status||'ACTIVE').toUpperCase()`),'Backlog status validation missing');
+assert(worker.includes('lower(email)=? LIMIT 1'),'Admission tracking email verification missing');
+assert(worker.includes('bcrypt.hash(String(b.password),12)'),'Student account password hashing missing');
+assert(worker.includes('must_change_password,created_at,updated_at'),'Forced initial password change flag missing');
+assert(step5.includes('ix_d1_admission_application_status_created'),'Admission list index missing');
+assert(step5.includes('ix_d1_student_batch_status'),'Student batch/status index missing');
+console.log('Student, admission and backlog contract checks passed.');

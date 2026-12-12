@@ -1,0 +1,10 @@
+const fs = require('fs');
+const assert = require('assert');
+const source = fs.readFileSync('src/step12.js','utf8');
+const index = fs.readFileSync('src/index.js','utf8');
+for (const route of ['/api/notices','/api/notifications','/api/discussions','/api/messages','/api/chat']) assert(source.includes(route), `missing route ${route}`);
+for (const term of ['noticeVisible','pushNoticeNotifications','eligible-faculty','unread-count','device-token','MODERATED_BY_OWNER','GOOGLE_DRIVE','teaching_assignment','is_read']) assert(source.includes(term), `missing capability ${term}`);
+assert(index.includes('import { handleStep12 } from "./step12.js";'));
+assert(index.includes('await handleStep12('));
+assert(source.includes("request.method==='POST'"));
+console.log('Step 12 communication contract checks passed.');

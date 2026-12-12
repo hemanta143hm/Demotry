@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Konark Institute of Science and Technology (KIST) | Digital College Portal</title>
+  <meta name="description" content="Official Digital Portal for Konark Institute of Science and Technology (KIST), Jatni, Bhubaneswar, Odisha. Engineering, Technology, Management and Innovation.">
+  <link rel="stylesheet" href="styles/style.css">
+  <link rel="stylesheet" href="styles/components.css">
+  <link rel="stylesheet" href="styles/responsive.css">
+  <link rel="stylesheet" href="styles/animations.css">
+</head>
+<body>
+
+  <!-- Top Announcement Bar -->
+  <div style="background-color: var(--kist-primary); color: #e2e8f0; font-size: 0.8125rem; padding: 0.375rem 0; border-bottom: 1px solid rgba(255,255,255,0.1);">
+    <div class="container" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+      <div>
+        <span>📍 Jatni, Bhubaneswar, Odisha — Approved by AICTE, Affiliated to BPUT</span>
+      </div>
+      <div style="display: flex; gap: 1rem; align-items: center;">
+        <button id="theme-toggle" class="btn btn-sm" style="background: rgba(255,255,255,0.1); color: #fff; border: none; padding: 0.2rem 0.5rem; font-size: 0.75rem;">🌙 Dark Mode</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header & Navigation -->
+  <header class="kist-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-group">
+        <img data-kist-brand="logo" src="assets/images/branding/kist-logo.png" alt="KIST Logo" class="brand-logo-img kist-brand-logo" width="44" height="44">
+        <div class="brand-text-block">
+          <span class="brand-title">Konark Institute of Science and Technology</span>
+          <span class="brand-location">KIST • Jatni, Bhubaneswar</span>
+        </div>
+      </a>
+
+      <!-- Mobile Nav Hamburger -->
+      <button class="mobile-nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
+        ☰
+      </button>
+
+      <!-- Main Navigation Menu -->
+      <nav>
+        <ul class="nav-menu">
+          <li><a href="index.html" class="nav-link active">Home</a></li>
+          <li><a href="#about" class="nav-link">About</a></li>
+          <li><a href="#programs" class="nav-link">Programs</a></li>
+          <li><a href="admission.html" class="nav-link">Admission</a></li>
+          <li><a href="#departments" class="nav-link">Departments</a></li>
+          <li><a href="#notices" class="nav-link">Notices</a></li>
+          <li><a href="#contact" class="nav-link">Contact</a></li>
+          <li>
+            <a href="login.html" class="btn btn-sm btn-primary" style="margin-left: 0.5rem;">Login</a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <main class="main-content">
+    <section class="hero-section" style="background: linear-gradient(135deg, rgba(11,37,69,0.04) 0%, rgba(2,132,199,0.08) 100%); padding: 4.5rem 0 3.5rem; border-bottom: 1px solid var(--border-color);">
+      <div class="container" style="text-align: center; max-width: 860px;">
+        <!-- Central KIST Brand Logo -->
+        <div class="kist-scale-in" style="margin-bottom: 1.5rem;">
+          <img data-kist-brand="logo" src="assets/images/branding/kist-logo.png" alt="Konark Institute of Science and Technology Official Logo" class="kist-brand-logo kist-hero-logo" width="120" height="120" style="display: inline-block; object-fit: contain; filter: drop-shadow(0 8px 24px rgba(2,132,199,0.30));">
+        </div>
+
+        <div class="kist-scale-in" style="display: inline-flex; align-items: center; gap: 0.5rem; background-color: var(--bg-surface); padding: 0.375rem 0.875rem; border-radius: var(--radius-full); border: 1px solid var(--border-color); font-size: 0.8125rem; font-weight: 700; color: var(--kist-secondary); margin-bottom: 1.5rem; box-shadow: var(--shadow-sm);">
+          🏛️ KIST Digital College Portal • Official Academic Gateway
+        </div>
+
+        <h1 class="kist-fade-in" style="margin-bottom: 1rem; color: var(--text-main);">
+          Konark Institute of Science and Technology
+        </h1>
+
+        <p class="kist-slide-down" style="font-size: 1.25rem; font-weight: 600; color: var(--kist-secondary); letter-spacing: 0.04em; margin-bottom: 0.5rem;">
+          Engineering • Technology • Management • Innovation
+        </p>
+
+        <p class="kist-slide-up kist-stagger-1" style="font-size: 1.1rem; font-weight: 700; color: #f59e0b; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 1.25rem;">
+          Learn • Innovate • Grow
+        </p>
+
+        <p class="kist-slide-up kist-stagger-2" style="font-size: 1.0625rem; color: var(--text-muted); max-width: 680px; margin: 0 auto 2.25rem;">
+          Welcome to the unified KIST Digital Portal. A high-performance academic ecosystem connecting students, faculty members, and administrative leadership under one secure, real-time system.
+        </p>
+
+        <!-- Hero Buttons -->
+        <div class="hero-actions kist-slide-up kist-stagger-3" style="display: flex; justify-content: center; gap: 0.875rem; flex-wrap: wrap;">
+          <a href="#programs" class="btn btn-lg btn-outline-primary kist-btn-interactive">
+            Explore Programs
+          </a>
+          <a href="admission.html" class="btn btn-lg btn-accent kist-btn-interactive" style="background: #0284c7; color: #ffffff; border-color: #0284c7; font-weight: 700;">
+            📝 Apply for Admission
+          </a>
+          <button id="btn-login-student" class="btn btn-lg btn-primary kist-btn-interactive">
+            🎓 Student Login
+          </button>
+          <button id="btn-login-faculty" class="btn btn-lg btn-secondary kist-btn-interactive">
+            👨‍🏫 Faculty Login
+          </button>
+          <button id="btn-login-admin" class="btn btn-lg btn-outline kist-btn-interactive">
+            🛡️ Admin Login
+          </button>
+        </div>
+
+        <!-- Campus Architectural Illustration Banner (Phase 20 Visual Identity) -->
+        <div class="kist-slide-up kist-stagger-3" style="margin-top: 2.75rem; position: relative; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-lg); border: 1px solid var(--border-color);">
+          <img data-kist-brand="campus-hero" src="assets/images/branding/kist-campus.jpg" alt="Konark Institute of Science and Technology Campus" style="width: 100%; height: auto; display: block; max-height: 420px; object-fit: cover;" class="kist-card-hover kist-brand-campus-hero">
+          <div style="position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(180deg, transparent 0%, rgba(11,37,69,0.92) 100%); padding: 1.5rem; color: #ffffff; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem; text-align: left;">
+            <div>
+              <span style="font-size: 0.8125rem; font-weight: 700; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.08em;">Official Campus Environment</span>
+              <h3 style="color: #ffffff; margin: 0.25rem 0 0; font-size: 1.25rem;">State-of-the-Art Academic Infrastructure & Laboratories</h3>
+            </div>
+            <a href="login.html" class="btn btn-sm btn-primary kist-btn-interactive" style="box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
+              Enter Portal Gateway →
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Portal Info Section -->
+    <section id="about" style="padding: 3.5rem 0; background-color: var(--bg-surface);">
+      <div class="container">
+        <div style="text-align: center; max-width: 650px; margin: 0 auto 2.5rem;">
+          <h2 style="margin-bottom: 0.5rem;">About Konark Institute (KIST)</h2>
+          <p>Established in 2001 at Jatni, Bhubaneswar, KIST is dedicated to nurturing world-class engineers, managers, and innovators.</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
+          <div class="card card-hover">
+            <div class="card-body">
+              <div style="font-size: 2rem; margin-bottom: 1rem;">🎯</div>
+              <h3 style="font-size: 1.125rem; margin-bottom: 0.5rem;">Academic Excellence</h3>
+              <p style="font-size: 0.9375rem;">Quality technical education with AICTE approved B.Tech, M.Tech, and Diploma curricula affiliated with BPUT, Odisha.</p>
+            </div>
+          </div>
+
+          <div class="card card-hover">
+            <div class="card-body">
+              <div style="font-size: 2rem; margin-bottom: 1rem;">🔬</div>
+              <h3 style="font-size: 1.125rem; margin-bottom: 0.5rem;">State-of-the-Art Labs</h3>
+              <p style="font-size: 0.9375rem;">Modern research laboratories, high-speed campus networking, and hands-on workshops fostering engineering creativity.</p>
+            </div>
+          </div>
+
+          <div class="card card-hover">
+            <div class="card-body">
+              <div style="font-size: 2rem; margin-bottom: 1rem;">🔐</div>
+              <h3 style="font-size: 1.125rem; margin-bottom: 0.5rem;">Digital Governance</h3>
+              <p style="font-size: 0.9375rem;">Streamlined digital governance, encrypted authentication, and dedicated role portals for students, faculty, and administration.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Programs Overview -->
+    <section id="programs" style="padding: 3.5rem 0; background-color: var(--bg-app);">
+      <div class="container">
+        <div style="text-align: center; max-width: 650px; margin: 0 auto 2.5rem;">
+          <h2 style="margin-bottom: 0.5rem;">Academic Programs</h2>
+          <p>Comprehensive engineering and technology disciplines designed for industry readiness.</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.25rem;">
+          <div class="card kist-card-hover kist-slide-up kist-stagger-1">
+            <div class="card-body">
+              <span class="badge badge-role" style="margin-bottom: 0.75rem;">Undergraduate</span>
+              <h4 style="margin-bottom: 0.25rem;">B.Tech in Computer Science & Engineering</h4>
+              <p style="font-size: 0.875rem;">AI, ML, Cloud Computing, and Software Systems.</p>
+            </div>
+          </div>
+
+          <div class="card kist-card-hover kist-slide-up kist-stagger-2">
+            <div class="card-body">
+              <span class="badge badge-role" style="margin-bottom: 0.75rem;">Undergraduate</span>
+              <h4 style="margin-bottom: 0.25rem;">B.Tech in Artificial Intelligence & ML</h4>
+              <p style="font-size: 0.875rem;">Deep Learning, Computer Vision, and Neural Networks.</p>
+            </div>
+          </div>
+
+          <div class="card kist-card-hover kist-slide-up kist-stagger-3">
+            <div class="card-body">
+              <span class="badge badge-role" style="margin-bottom: 0.75rem;">Undergraduate</span>
+              <h4 style="margin-bottom: 0.25rem;">B.Tech in Electronics & Telecom (ETC)</h4>
+              <p style="font-size: 0.875rem;">VLSI Design, Signal Processing, and IoT Systems.</p>
+            </div>
+          </div>
+
+          <div class="card kist-card-hover kist-slide-up kist-stagger-4">
+            <div class="card-body">
+              <span class="badge badge-role" style="margin-bottom: 0.75rem;">Undergraduate</span>
+              <h4 style="margin-bottom: 0.25rem;">B.Tech in Mechanical Engineering</h4>
+              <p style="font-size: 0.875rem;">Robotics, Thermal, CAD/CAM, and Automation.</p>
+            </div>
+          </div>
+
+          <div class="card kist-card-hover kist-slide-up kist-stagger-5">
+            <div class="card-body">
+              <span class="badge badge-role" style="margin-bottom: 0.75rem;">Undergraduate</span>
+              <h4 style="margin-bottom: 0.25rem;">B.Tech in Civil Engineering</h4>
+              <p style="font-size: 0.875rem;">Structural Analysis, Environmental, and Infrastructure.</p>
+            </div>
+          </div>
+
+          <div class="card kist-card-hover kist-slide-up">
+            <div class="card-body">
+              <span class="badge badge-role" style="margin-bottom: 0.75rem;">Undergraduate</span>
+              <h4 style="margin-bottom: 0.25rem;">B.Tech in Electrical Engineering</h4>
+              <p style="font-size: 0.875rem;">Power Electronics, Smart Grids, and Renewable Systems.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Departments -->
+    <section id="departments" style="padding: 3.5rem 0; background-color: var(--bg-surface);">
+      <div class="container">
+        <div style="text-align: center; max-width: 650px; margin: 0 auto 2.5rem;">
+          <h2 style="margin-bottom: 0.5rem;">Departments</h2>
+          <p>Guided by distinguished professors and industry practitioners.</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; text-align: center;">
+          <div class="card" style="padding: 1.5rem 1rem;">
+            <div style="font-weight: 700; color: var(--text-main);">Computer Science (CSE)</div>
+            <div style="font-size: 0.8125rem; color: var(--text-muted); margin-top: 0.25rem;">Dept Code: KIST-CSE</div>
+          </div>
+          <div class="card" style="padding: 1.5rem 1rem;">
+            <div style="font-weight: 700; color: var(--text-main);">Mechanical Engg (ME)</div>
+            <div style="font-size: 0.8125rem; color: var(--text-muted); margin-top: 0.25rem;">Dept Code: KIST-ME</div>
+          </div>
+          <div class="card" style="padding: 1.5rem 1rem;">
+            <div style="font-weight: 700; color: var(--text-main);">Civil Engineering (CE)</div>
+            <div style="font-size: 0.8125rem; color: var(--text-muted); margin-top: 0.25rem;">Dept Code: KIST-CE</div>
+          </div>
+          <div class="card" style="padding: 1.5rem 1rem;">
+            <div style="font-weight: 700; color: var(--text-main);">Basic Sciences & Humanities</div>
+            <div style="font-size: 0.8125rem; color: var(--text-muted); margin-top: 0.25rem;">Dept Code: KIST-BSH</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Notices Section -->
+    <section id="notices" style="padding: 3.5rem 0; background-color: var(--bg-app);">
+      <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+          <div>
+            <h2 style="margin-bottom: 0.25rem;">Official Notices</h2>
+            <p>Official announcements from the KIST administrative office.</p>
+          </div>
+          <div>
+            <span class="badge badge-active">Live Notice Board</span>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+          <div class="card" style="padding: 1.25rem 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.5rem;">
+              <span class="badge badge-warning">Important</span>
+              <span style="font-size: 0.8125rem; color: var(--text-muted);">Academic Session 2026-27</span>
+            </div>
+            <h4 style="margin-bottom: 0.25rem;">KIST Digital College Portal Launch</h4>
+            <p style="font-size: 0.875rem; margin-bottom: 0;">Phase 1 foundation is now operational. Students, Faculty, and Administrators may access their respective portal accounts via the Login gateway.</p>
+          </div>
+
+          <div class="card" style="padding: 1.25rem 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.5rem;">
+              <span class="badge badge-role">Academic</span>
+              <span style="font-size: 0.8125rem; color: var(--text-muted);">Office of Registrar</span>
+            </div>
+            <h4 style="margin-bottom: 0.25rem;">Semester Registration Verification</h4>
+            <p style="font-size: 0.875rem; margin-bottom: 0;">Students are advised to verify their User IDs and portal credentials through their departmental coordinators.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Campus & Contact Section -->
+    <section id="contact" style="padding: 3.5rem 0; background-color: var(--bg-surface);">
+      <div class="container">
+        <div style="text-align: center; max-width: 650px; margin: 0 auto 2.5rem;">
+          <h2 style="margin-bottom: 0.5rem;">Campus & Location</h2>
+          <p>Located in the educational hub of Jatni, Bhubaneswar, Odisha.</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
+          <div class="card">
+            <div class="card-body">
+              <h4 style="margin-bottom: 0.75rem;">Campus Address</h4>
+              <p style="font-size: 0.9375rem;">
+                <strong>Konark Institute of Science and Technology</strong><br>
+                Post: Jatni, Bhubaneswar<br>
+                District: Khordha, Odisha - 752050<br>
+                India
+              </p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-body">
+              <h4 style="margin-bottom: 0.75rem;">Contact Information</h4>
+              <p style="font-size: 0.9375rem;">
+                <strong>Email:</strong> info@kist.ac.in<br>
+                <strong>Portal Support:</strong> support@kist.ac.in<br>
+                <strong>Helpline:</strong> +91 674 2490964 / 2490965
+              </p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-body">
+              <h4 style="margin-bottom: 0.75rem;">Portal Gateways</h4>
+              <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem;">
+                <a href="login.html?role=STUDENT" class="btn btn-sm btn-outline">Student Portal Gateway →</a>
+                <a href="login.html?role=TEACHER" class="btn btn-sm btn-outline">Faculty Portal Gateway →</a>
+                <a href="login.html?role=OWNER" class="btn btn-sm btn-outline">Administration Gateway →</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="kist-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>KIST Bhubaneswar</h4>
+          <p>Konark Institute of Science and Technology is a premier technical institution committed to high quality engineering education and research since 2001.</p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Portal Navigation</h4>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="admission.html">Online Admission</a></li>
+            <li><a href="login.html">Login Portal</a></li>
+            <li><a href="#about">About KIST</a></li>
+            <li><a href="#programs">Academic Programs</a></li>
+            <li><a href="#notices">Notice Board</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Role Portals</h4>
+          <ul class="footer-links">
+            <li><a href="login.html?role=STUDENT">Student Portal</a></li>
+            <li><a href="login.html?role=TEACHER">Faculty Portal</a></li>
+            <li><a href="login.html?role=OWNER">Owner / Admin Portal</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Location</h4>
+          <p>Jatni, Bhubaneswar, Odisha - 752050<br>Approved by AICTE, New Delhi<br>Affiliated to BPUT, Rourkela</p>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>
+          © 2026 Konark Institute of Science and Technology (KIST). All rights reserved.
+        </div>
+        <div>
+          KIST Digital College Portal — Phase 1 Foundation
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="scripts/api.js"></script>
+  <script src="scripts/auth.js"></script>
+  <script src="config/brand.js"></script>
+  <script src="scripts/brand.js"></script>
+  <script src="scripts/animations.js"></script>
+  <script src="scripts/app.js"></script>
+</body>
+</html>

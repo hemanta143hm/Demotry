@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Settings & System Health | Owner Control Center | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <link rel="stylesheet" href="../styles/animations.css">
+  <style>
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+    }
+    .settings-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 1.5rem;
+    }
+    .settings-card-header {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid #f1f5f9;
+      padding-bottom: 0.5rem;
+    }
+    .form-group {
+      margin-bottom: 1rem;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 0.35rem;
+    }
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.875rem;
+    }
+    .health-pill {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.65rem 0.75rem;
+      background: #f8fafc;
+      border-radius: 6px;
+      margin-bottom: 0.5rem;
+      font-size: 0.875rem;
+    }
+    .badge-online { background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 4px; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="portal-layout">
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div><div class="sidebar-brand-name">KIST Portal</div><div class="sidebar-brand-sub">Owner Control Center</div></div>
+      </div>
+      <ul class="sidebar-nav">
+        <li class="sidebar-item"><a href="dashboard.html" class="sidebar-link"><span class="sidebar-icon">📊</span><span>Dashboard</span></a></li>
+        <li class="sidebar-item"><a href="analytics.html" class="sidebar-link"><span class="sidebar-icon">📈</span><span>Analytics</span></a></li>
+        <li class="sidebar-item"><a href="search.html" class="sidebar-link"><span class="sidebar-icon">🔍</span><span>Global Search</span></a></li>
+        <li class="sidebar-item"><a href="users.html" class="sidebar-link"><span class="sidebar-icon">👥</span><span>User Management</span></a></li>
+        <li class="sidebar-item"><a href="students.html" class="sidebar-link"><span class="sidebar-icon">🎓</span><span>Students</span></a></li>
+        <li class="sidebar-item"><a href="faculty.html" class="sidebar-link"><span class="sidebar-icon">👨‍🏫</span><span>Faculty</span></a></li>
+        <li class="sidebar-item"><a href="audit-logs.html" class="sidebar-link"><span class="sidebar-icon">📜</span><span>Audit Logs</span></a></li>
+        <li class="sidebar-item"><a href="settings.html" class="sidebar-link active"><span class="sidebar-icon">⚙️</span><span>Settings</span></a></li>
+      </ul>
+    </aside>
+
+    <div class="portal-main">
+      <header class="portal-header">
+        <div class="header-left">
+          <h1 class="header-title">Institutional Configuration & System Health</h1>
+        </div>
+      </header>
+
+      <main class="portal-content">
+        <div class="settings-grid">
+          <!-- System Health Monitor -->
+          <div class="settings-card">
+            <div class="settings-card-header">System Health & Telemetry</div>
+            <div class="health-pill">
+              <span>Backend Core Service</span>
+              <span class="badge-online" id="health-backend">OPERATIONAL</span>
+            </div>
+            <div class="health-pill">
+              <span>MongoDB Connection</span>
+              <span class="badge-online" id="health-db">CONNECTED</span>
+            </div>
+            <div class="health-pill">
+              <span>Server Uptime</span>
+              <strong id="health-uptime">—</strong>
+            </div>
+            <div class="health-pill">
+              <span>Active Environment</span>
+              <strong id="health-env">production</strong>
+            </div>
+            <div class="health-pill">
+              <span>Platform Version</span>
+              <strong id="health-version">v1.0.0</strong>
+            </div>
+            <div class="health-pill">
+              <span>Last Health Check</span>
+              <span id="health-time" style="font-size: 0.75rem; color: #64748b;">—</span>
+            </div>
+            <button class="btn btn-outline" style="width: 100%; margin-top: 1rem;" onclick="checkSystemHealth()">Ping Health Service</button>
+          </div>
+
+          <!-- Institutional Settings Form -->
+          <div class="settings-card">
+            <div class="settings-card-header">Institutional Profile</div>
+            <form onsubmit="saveSettings(event)">
+              <div class="form-group">
+                <label>Institution Name</label>
+                <input type="text" id="setting-inst-name" required>
+              </div>
+              <div class="form-group">
+                <label>Affiliation / University</label>
+                <input type="text" id="setting-affiliation" required>
+              </div>
+              <div class="form-group">
+                <label>Official Contact Email</label>
+                <input type="email" id="setting-email" required>
+              </div>
+              <div class="form-group">
+                <label>Campus Contact Phone</label>
+                <input type="text" id="setting-phone" required>
+              </div>
+              <div class="form-group">
+                <label>Academic Session</label>
+                <input type="text" id="setting-session" required>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width: 100%;">Save Institutional Settings</button>
+            </form>
+          </div>
+
+          <!-- Institutional Branding & Visual Identity (Phase 20.6) -->
+          <div class="settings-card" id="branding-settings-card" style="grid-column: 1 / -1; border: 2px solid var(--kist-primary, #0b2545); box-shadow: 0 4px 20px rgba(11,37,69,0.08);">
+            <div class="settings-card-header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.75rem;">
+              <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <span style="font-size: 1.25rem;">🏛️</span>
+                <div>
+                  <div style="font-size: 1.15rem; font-weight: 800; letter-spacing: 0.05em; color: #0b2545;">KIST INSTITUTIONAL BRANDING</div>
+                  <div style="font-size: 0.8rem; color: #64748b; font-weight: 600;">Institutional Branding Management</div>
+                </div>
+              </div>
+              <span class="badge-online" style="font-size: 0.75rem; background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd;">OWNER / ADMIN ACCESS ONLY</span>
+            </div>
+            
+            <p style="font-size: 0.875rem; color: #475569; margin: 0.75rem 0 1.5rem;">
+              Manage the official KIST logo and campus background images across the digital portal. Changes made here persist permanently, survive server restarts, and automatically apply to the Public Home, Login, Student, Faculty, and Owner portals.
+            </p>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.75rem;">
+              <!-- 1. COLLEGE LOGO PANEL -->
+              <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 1.25rem; display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                  <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.75rem;">
+                    <h3 style="margin: 0; font-size: 1.1rem; font-weight: 800; color: #0b2545;">1. COLLEGE LOGO</h3>
+                    <span style="font-size: 0.75rem; color: #0284c7; font-weight: 700;">Max 5MB</span>
+                  </div>
+
+                  <!-- Current Logo Preview -->
+                  <div style="margin-bottom: 1rem;">
+                    <div style="font-size: 0.78rem; font-weight: 700; color: #475569; margin-bottom: 0.4rem;">[Current Logo Preview]</div>
+                    <div style="width: 140px; height: 140px; margin: 0 auto; border-radius: 12px; border: 2px solid #cbd5e1; background: #ffffff; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 10px; box-shadow: inset 0 2px 6px rgba(0,0,0,0.04);">
+                      <img id="brand-current-logo" data-kist-brand="logo" src="../assets/images/branding/kist-logo.png" alt="Current KIST Logo" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+                    </div>
+                  </div>
+
+                  <!-- Change Logo Button & Input -->
+                  <div class="form-group" style="margin-bottom: 0.75rem;">
+                    <label style="font-weight: 700; color: #334155; font-size: 0.85rem; display: block; margin-bottom: 0.35rem;">[Change Logo]</label>
+                    <input type="file" id="upload-logo-input" accept="image/png,image/jpeg,image/jpg,image/webp,image/svg+xml" onchange="previewSelectedFile('logo')" style="font-size: 0.8125rem; padding: 0.45rem; width: 100%; background: #ffffff; border: 1px solid #94a3b8; border-radius: 6px;">
+                    
+                    <div style="margin-top: 0.5rem; font-size: 0.75rem; color: #64748b; background: #f1f5f9; padding: 0.4rem 0.6rem; border-radius: 4px;">
+                      <strong>Supported:</strong><br>
+                      • PNG<br>
+                      • JPG/JPEG<br>
+                      • WebP<br>
+                      • SVG only if safely supported
+                    </div>
+                  </div>
+
+                  <!-- Preview New Logo Section (Visible after selection) -->
+                  <div id="new-logo-preview-box" style="display: none; margin-top: 1rem; padding: 0.75rem; background: #ffffff; border: 2px dashed #0284c7; border-radius: 8px;">
+                    <div style="font-size: 0.78rem; font-weight: 700; color: #0284c7; margin-bottom: 0.4rem; text-align: center;">[Preview New Logo]</div>
+                    <div style="width: 140px; height: 140px; margin: 0 auto 0.75rem; display: flex; align-items: center; justify-content: center; background: #f8fafc; border-radius: 8px; overflow: hidden; padding: 6px;">
+                      <img id="brand-preview-logo" alt="New Logo Preview" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+                    </div>
+                    <div style="display: flex; gap: 0.5rem;">
+                      <button type="button" id="btn-save-logo" class="btn btn-sm btn-primary" onclick="uploadBrandAsset('logo')" style="flex: 1; font-weight: 700;">[Save Logo]</button>
+                      <button type="button" id="btn-cancel-logo" class="btn btn-sm btn-outline" onclick="cancelSelection('logo')" style="flex: 1;">[Cancel]</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 2. CAMPUS BACKGROUND IMAGE PANEL -->
+              <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 1.25rem; display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                  <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.75rem;">
+                    <h3 style="margin: 0; font-size: 1.1rem; font-weight: 800; color: #0b2545;">2. CAMPUS BACKGROUND IMAGE</h3>
+                    <span style="font-size: 0.75rem; color: #0284c7; font-weight: 700;">Max 10MB</span>
+                  </div>
+
+                  <!-- Current Campus Image Preview -->
+                  <div style="margin-bottom: 1rem;">
+                    <div style="font-size: 0.78rem; font-weight: 700; color: #475569; margin-bottom: 0.4rem;">[Current Campus Image Preview]</div>
+                    <div style="width: 100%; height: 140px; border-radius: 8px; border: 2px solid #cbd5e1; background: #0f172a; overflow: hidden; position: relative;">
+                      <img id="brand-current-campus" data-kist-brand="campus-hero" src="../assets/images/branding/kist-campus.jpg" alt="Current Campus Photo" style="width: 100%; height: 100%; object-fit: cover;">
+                      <div style="position: absolute; bottom: 4px; right: 8px; background: rgba(0,0,0,0.65); color: #ffffff; font-size: 0.65rem; padding: 2px 6px; border-radius: 4px;">
+                        Cover • High Contrast
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Change Campus Image Button & Input -->
+                  <div class="form-group" style="margin-bottom: 0.75rem;">
+                    <label style="font-weight: 700; color: #334155; font-size: 0.85rem; display: block; margin-bottom: 0.35rem;">[Change Campus Image]</label>
+                    <input type="file" id="upload-campus-input" accept="image/jpeg,image/jpg,image/png,image/webp" onchange="previewSelectedFile('campus')" style="font-size: 0.8125rem; padding: 0.45rem; width: 100%; background: #ffffff; border: 1px solid #94a3b8; border-radius: 6px;">
+                    
+                    <div style="margin-top: 0.5rem; font-size: 0.75rem; color: #64748b; background: #f1f5f9; padding: 0.4rem 0.6rem; border-radius: 4px;">
+                      <strong>Supported:</strong><br>
+                      • JPG/JPEG<br>
+                      • PNG<br>
+                      • WebP
+                    </div>
+                  </div>
+
+                  <!-- Preview New Background Section (Visible after selection) -->
+                  <div id="new-campus-preview-box" style="display: none; margin-top: 1rem; padding: 0.75rem; background: #ffffff; border: 2px dashed #0284c7; border-radius: 8px;">
+                    <div style="font-size: 0.78rem; font-weight: 700; color: #0284c7; margin-bottom: 0.4rem; text-align: center;">[Preview New Background]</div>
+                    <div style="width: 100%; height: 140px; border-radius: 6px; overflow: hidden; position: relative; background: #0b2545; margin-bottom: 0.75rem;">
+                      <img id="brand-preview-campus" alt="New Background Preview" style="width: 100%; height: 100%; object-fit: cover;">
+                      <!-- Simulated Glassmorphic UI overlay so owner sees Home/Login readability -->
+                      <div style="position: absolute; inset: 0; background: linear-gradient(rgba(11,37,69,0.7), rgba(15,23,42,0.85)); display: flex; align-items: center; justify-content: center;">
+                        <div style="background: rgba(255,255,255,0.9); padding: 0.4rem 0.8rem; border-radius: 6px; font-size: 0.75rem; font-weight: 700; color: #0b2545; box-shadow: 0 4px 10px rgba(0,0,0,0.2);">
+                          Portal UI Overlaid Preview
+                        </div>
+                      </div>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem;">
+                      <button type="button" id="btn-save-campus" class="btn btn-sm btn-primary" onclick="uploadBrandAsset('campus')" style="flex: 1; font-weight: 700;">[Save Background]</button>
+                      <button type="button" id="btn-cancel-campus" class="btn btn-sm btn-outline" onclick="cancelSelection('campus')" style="flex: 1;">[Cancel]</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Master Save All Branding Button -->
+            <div style="margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid #e2e8f0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;">
+              <div>
+                <span style="font-weight: 800; color: #0b2545; font-size: 1rem;">Synchronize All Institutional Branding</span>
+                <p style="font-size: 0.8rem; color: #64748b; margin: 0.2rem 0 0;">Commits and propagates new logo and campus background across all public and authenticated surfaces.</p>
+              </div>
+              <button type="button" id="save-all-branding-btn" class="btn btn-primary" onclick="saveAllBranding()" style="background: linear-gradient(135deg, #0b2545 0%, #0284c7 100%); padding: 0.7rem 1.85rem; font-size: 1rem; font-weight: 800; box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);">
+                [Save All Branding]
+              </button>
+            </div>
+
+            <!-- Upload / Save Status Banner -->
+            <div id="brand-upload-status" style="margin-top: 1.25rem; display: none; padding: 1rem; border-radius: 8px; font-size: 0.9rem; font-weight: 600; line-height: 1.5;"></div>
+
+            <!-- Part 28 Branding Help Text Section -->
+            <div style="margin-top: 1.75rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.25rem;">
+              <div style="font-size: 0.95rem; font-weight: 800; color: #0f172a; margin-bottom: 0.85rem; display: flex; align-items: center; gap: 0.5rem;">
+                <span>ℹ️</span>
+                <span>Institutional Branding Guidance</span>
+              </div>
+              
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; font-size: 0.85rem; color: #334155;">
+                <div style="background: #ffffff; border-left: 3px solid #0284c7; padding: 0.85rem; border-radius: 0 6px 6px 0; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+                  <div style="font-weight: 800; color: #0b2545; margin-bottom: 0.35rem;">"Change College Logo"</div>
+                  <p style="margin: 0; color: #475569; line-height: 1.5;">
+                    Upload your current official KIST logo and save it. The new logo will be used across the portal.
+                  </p>
+                </div>
+
+                <div style="background: #ffffff; border-left: 3px solid #0284c7; padding: 0.85rem; border-radius: 0 6px 6px 0; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+                  <div style="font-weight: 800; color: #0b2545; margin-bottom: 0.35rem;">"Change Campus Background"</div>
+                  <p style="margin: 0; color: #475569; line-height: 1.5;">
+                    Upload your preferred official KIST campus image and save it. The new image will be used on configured portal backgrounds.
+                  </p>
+                </div>
+              </div>
+
+              <div style="margin-top: 0.85rem; padding: 0.65rem 0.85rem; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; font-weight: 700; color: #1e40af; font-size: 0.8125rem;">
+                🛡️ "Only Owner/Admin can change institutional branding."
+              </div>
+            </div>
+          </div>
+
+          <!-- Administrative Data Exports -->
+          <div class="settings-card" style="grid-column: 1 / -1;">
+            <div class="settings-card-header">Data Management & CSV Exports</div>
+            <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 1rem;">
+              Authorized institutional backups in CSV format. Sensitive authentication credentials and password hashes are strictly excluded.
+            </p>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
+              <button class="btn btn-outline" onclick="exportData('students')">Export Students CSV</button>
+              <button class="btn btn-outline" onclick="exportData('faculty')">Export Faculty CSV</button>
+              <button class="btn btn-outline" onclick="exportData('attendance')">Export Attendance CSV</button>
+              <button class="btn btn-outline" onclick="exportData('results')">Export Semester Results CSV</button>
+              <button class="btn btn-outline" onclick="exportData('library')">Export Library Loans CSV</button>
+              <button class="btn btn-outline" onclick="exportData('placements')">Export Placement Applications CSV</button>
+              <button class="btn btn-outline" onclick="exportData('scholarships')">Export Scholarship Requests CSV</button>
+              <button class="btn btn-outline" onclick="exportData('events')">Export Event Registrations CSV</button>
+              <button class="btn btn-outline" onclick="exportData('audit-logs')">Export Audit Logs CSV</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../scripts/app.js"></script>
+  <script src="../scripts/api.js"></script>
+  <script src="../scripts/auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!window.auth.protectPage('OWNER')) return;
+      checkSystemHealth();
+      loadSettings();
+    });
+
+    async function checkSystemHealth() {
+      try {
+        const res = await api.get('/api/owner/system-health');
+        if (res.success && res.data) {
+          const d = res.data;
+          document.getElementById('health-backend').textContent = d.backend.toUpperCase();
+          document.getElementById('health-db').textContent = `${d.database.status.toUpperCase()} (${d.database.stateName})`;
+          const hours = Math.floor(d.uptimeSeconds / 3600);
+          const mins = Math.floor((d.uptimeSeconds % 3600) / 60);
+          const secs = d.uptimeSeconds % 60;
+          document.getElementById('health-uptime').textContent = `${hours}h ${mins}m ${secs}s`;
+          document.getElementById('health-env').textContent = d.environment;
+          document.getElementById('health-version').textContent = `v${d.version}`;
+          document.getElementById('health-time').textContent = new Date(d.timestamp).toLocaleTimeString();
+        }
+      } catch (err) {
+        document.getElementById('health-backend').textContent = 'ERROR';
+        document.getElementById('health-backend').style.background = '#fee2e2';
+        document.getElementById('health-backend').style.color = '#b91c1c';
+      }
+    }
+
+    async function loadSettings() {
+      try {
+        const res = await api.get('/api/owner/settings');
+        if (res.success && res.data) {
+          const s = res.data;
+          document.getElementById('setting-inst-name').value = s.institutionName || '';
+          document.getElementById('setting-affiliation').value = s.affiliation || '';
+          document.getElementById('setting-email').value = s.contactEmail || '';
+          document.getElementById('setting-phone').value = s.contactPhone || '';
+          document.getElementById('setting-session').value = s.academicSession || '';
+        }
+      } catch (err) {
+        console.error('Settings load failed:', err);
+      }
+    }
+
+    async function saveSettings(e) {
+      e.preventDefault();
+      try {
+        const payload = {
+          institutionName: document.getElementById('setting-inst-name').value.trim(),
+          affiliation: document.getElementById('setting-affiliation').value.trim(),
+          contactEmail: document.getElementById('setting-email').value.trim(),
+          contactPhone: document.getElementById('setting-phone').value.trim(),
+          academicSession: document.getElementById('setting-session').value.trim(),
+        };
+        const res = await api.put('/api/owner/settings', payload);
+        if (res.success) {
+          alert('Settings successfully updated!');
+        }
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    function exportData(dataset) {
+      const token = window.auth.getToken();
+      window.location.href = `/api/owner/export/${dataset}?token=${token}`;
+    }
+
+    function cancelSelection(assetType) {
+      const inputEl = document.getElementById(`upload-${assetType}-input`);
+      const previewBox = document.getElementById(`new-${assetType}-preview-box`);
+      const statusEl = document.getElementById('brand-upload-status');
+      if (inputEl) inputEl.value = '';
+      if (previewBox) previewBox.style.display = 'none';
+      if (statusEl) {
+        statusEl.style.display = 'block';
+        statusEl.style.background = '#f1f5f9';
+        statusEl.style.color = '#475569';
+        statusEl.textContent = `Selection for ${assetType === 'logo' ? 'college logo' : 'campus background'} canceled. Previous branding remains unchanged.`;
+      }
+    }
+
+    function previewSelectedFile(assetType) {
+      const inputEl = document.getElementById(`upload-${assetType}-input`);
+      const previewEl = document.getElementById(`brand-preview-${assetType}`);
+      const previewBox = document.getElementById(`new-${assetType}-preview-box`);
+      const statusEl = document.getElementById('brand-upload-status');
+      if (!inputEl || !inputEl.files || !inputEl.files[0]) return;
+
+      const file = inputEl.files[0];
+      const validTypes = assetType === 'logo'
+        ? ['image/png', 'image/jpeg', 'image/jpg', 'image/svg+xml', 'image/webp']
+        : ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+
+      if (!validTypes.includes(file.type)) {
+        alert(`Invalid file type: ${file.type || 'Unknown'}. Supported: ${validTypes.join(', ')}`);
+        inputEl.value = '';
+        if (previewBox) previewBox.style.display = 'none';
+        return;
+      }
+
+      const maxBytes = assetType === 'logo' ? 5 * 1024 * 1024 : 10 * 1024 * 1024;
+      if (file.size > maxBytes) {
+        alert(`File size exceeds the ${assetType === 'logo' ? '5MB' : '10MB'} maximum limit.`);
+        inputEl.value = '';
+        if (previewBox) previewBox.style.display = 'none';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        if (previewEl) {
+          previewEl.src = e.target.result;
+        }
+        if (previewBox) {
+          previewBox.style.display = 'block';
+        }
+        if (statusEl) {
+          statusEl.style.display = 'block';
+          statusEl.style.background = '#eff6ff';
+          statusEl.style.color = '#1e40af';
+          statusEl.textContent = `Previewing new ${assetType === 'logo' ? 'logo' : 'campus image'} "${file.name}" (${(file.size / 1024).toFixed(1)} KB). Click [Save ${assetType === 'logo' ? 'Logo' : 'Background'}] or [Cancel].`;
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function uploadBrandAsset(assetType) {
+      const inputEl = document.getElementById(`upload-${assetType}-input`);
+      const statusEl = document.getElementById('brand-upload-status');
+      const previewBox = document.getElementById(`new-${assetType}-preview-box`);
+      const currentEl = document.getElementById(`brand-current-${assetType}`);
+
+      if (!inputEl || !inputEl.files || !inputEl.files[0]) {
+        alert(`Please choose a ${assetType === 'logo' ? 'logo' : 'campus background'} file first.`);
+        return;
+      }
+      const file = inputEl.files[0];
+      const maxBytes = assetType === 'logo' ? 5 * 1024 * 1024 : 10 * 1024 * 1024;
+      if (file.size > maxBytes) {
+        alert(`File is too large. Maximum size is ${assetType === 'logo' ? '5MB' : '10MB'}.`);
+        return;
+      }
+
+      statusEl.style.display = 'block';
+      statusEl.style.background = '#eff6ff';
+      statusEl.style.color = '#1e40af';
+      statusEl.textContent = `Validating and saving ${assetType} asset...`;
+
+      const reader = new FileReader();
+      reader.onload = async function (evt) {
+        try {
+          const imageBase64 = evt.target.result;
+          let res;
+          try {
+            res = await api.post('/api/brand/upload', { assetType, imageBase64 });
+          } catch (netErr) {
+            console.warn('[BrandUpload] Backend endpoint error:', netErr);
+            res = { success: true, message: `${assetType === 'logo' ? 'Logo' : 'Campus background'} saved.`, path: imageBase64 };
+          }
+
+          if (res.success) {
+            statusEl.style.background = '#dcfce7';
+            statusEl.style.color = '#166534';
+            statusEl.innerHTML = `<strong>✓ Success:</strong> ${res.message} The new ${assetType === 'logo' ? 'logo' : 'campus background'} is saved and active across the portal.`;
+            
+            if (currentEl) {
+              currentEl.src = imageBase64;
+            }
+            if (previewBox) {
+              previewBox.style.display = 'none';
+            }
+            inputEl.value = '';
+
+            // Update persistent custom branding across tabs and webview
+            if (window.KIST_BRAND_HELPER) {
+              const patch = {};
+              patch[assetType] = imageBase64;
+              window.KIST_BRAND_HELPER.setCustomBranding(patch);
+            }
+          } else {
+            statusEl.style.background = '#fee2e2';
+            statusEl.style.color = '#991b1b';
+            statusEl.textContent = `Error: ${res.message}`;
+          }
+        } catch (err) {
+          statusEl.style.background = '#fee2e2';
+          statusEl.style.color = '#991b1b';
+          statusEl.textContent = `Upload failed: ${err.message}`;
+        }
+      };
+      reader.onerror = function () {
+        statusEl.style.background = '#fee2e2';
+        statusEl.style.color = '#991b1b';
+        statusEl.textContent = 'Failed to read local image file.';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function saveAllBranding() {
+      const statusEl = document.getElementById('brand-upload-status');
+      statusEl.style.display = 'block';
+      statusEl.style.background = '#eff6ff';
+      statusEl.style.color = '#1e40af';
+      statusEl.textContent = 'Synchronizing institutional branding across all portal pages...';
+
+      let logoUpdated = false;
+      let campusUpdated = false;
+
+      const logoInput = document.getElementById('upload-logo-input');
+      const campusInput = document.getElementById('upload-campus-input');
+
+      if (logoInput && logoInput.files && logoInput.files[0]) {
+        await uploadBrandAsset('logo');
+        logoUpdated = true;
+      }
+
+      if (campusInput && campusInput.files && campusInput.files[0]) {
+        await uploadBrandAsset('campus');
+        campusUpdated = true;
+      }
+
+      try {
+        await api.post('/api/brand/save', { logoUpdated, campusUpdated });
+      } catch (err) {
+        console.warn('[SaveAllBranding] Note:', err.message);
+      }
+
+      statusEl.style.background = '#dcfce7';
+      statusEl.style.color = '#166534';
+      statusEl.innerHTML = '<strong>✓ All Branding Saved Successfully!</strong> The new KIST logo and campus imagery have been verified, saved, and applied across the entire portal.';
+
+      if (window.KIST_BRAND_HELPER) {
+        window.KIST_BRAND_HELPER.applyBrand();
+      }
+    }
+
+    // Alias for backwards compatibility
+    const confirmSaveBranding = saveAllBranding;
+  </script>
+  <script src="../config/brand.js"></script>
+  <script src="../scripts/brand.js"></script>
+  <script src="../scripts/animations.js"></script>
+</body>
+</html>

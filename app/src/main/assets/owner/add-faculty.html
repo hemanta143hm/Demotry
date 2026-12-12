@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Faculty Admission | KIST Digital College Portal</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+</head>
+<body>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Owner / Admin</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="students.html" class="sidebar-link">
+            <span class="sidebar-icon">🎓</span>
+            <span>Student Management</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="faculty.html" class="sidebar-link">
+            <span class="sidebar-icon">👨‍🏫</span>
+            <span>Faculty Management</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 3</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="add-faculty.html" class="sidebar-link active">
+            <span class="sidebar-icon">➕</span>
+            <span id="sidebar-action-label">Add Faculty</span>
+          </a>
+        </li>
+
+        <!-- Phase 4: Academic Hierarchy -->
+        <li class="sidebar-item">
+          <a href="programs.html" class="sidebar-link">
+            <span class="sidebar-icon">🏛️</span>
+            <span>Programs</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="departments.html" class="sidebar-link">
+            <span class="sidebar-icon">🏢</span>
+            <span>Departments</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="branches.html" class="sidebar-link">
+            <span class="sidebar-icon">🌿</span>
+            <span>Branches</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="#" class="sidebar-link" data-next-phase="Notices Publishing">
+            <span class="sidebar-icon">📢</span>
+            <span>Notices</span>
+            <span class="sidebar-tag">Phase 5</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <a href="#" class="sidebar-link" data-action="logout" style="color: #fca5a5;">
+          <span class="sidebar-icon">🚪</span>
+          <span>Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="portal-main">
+      <!-- Topbar -->
+      <header class="portal-topbar">
+        <div class="portal-topbar-left">
+          <button class="mobile-sidebar-toggle" id="btn-toggle-sidebar" aria-label="Toggle sidebar">
+            ☰
+          </button>
+          <h1 class="portal-page-title" id="topbar-title">Faculty Admission</h1>
+        </div>
+
+        <div class="portal-topbar-right">
+          <button id="theme-toggle" class="btn btn-sm btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">
+            🌙 Dark
+          </button>
+          <div class="user-badge-pill">
+            <div class="user-avatar-tiny">🛡️</div>
+            <span class="user-name-text" data-user-name style="font-weight: 600; font-size: 0.8125rem;">Owner</span>
+            <span class="badge badge-role">OWNER</span>
+          </div>
+          <button class="btn btn-sm btn-danger" data-action="logout">Logout</button>
+        </div>
+      </header>
+
+      <!-- Content Body -->
+      <main class="portal-content" style="max-width: 1040px; margin: 0 auto; width: 100%;">
+        <!-- Breadcrumb & Title -->
+        <div style="margin-bottom: 1.5rem;">
+          <div style="font-size: 0.8125rem; color: var(--text-muted); margin-bottom: 0.25rem;">
+            <a href="dashboard.html" style="color: var(--kist-primary);">Dashboard</a> / 
+            <a href="faculty.html" style="color: var(--kist-primary);">Faculty</a> / 
+            <span id="breadcrumb-current">New Faculty Admission</span>
+          </div>
+          <h2 style="font-size: 1.5rem; font-weight: 800;" id="form-title">Faculty Admission & Account Creation</h2>
+          <p style="color: var(--text-muted); font-size: 0.875rem;">
+            <strong>Core Rule:</strong> ADD ONCE &rarr; SAVE ONCE &rarr; USE EVERYWHERE.
+            Admitted faculty records are permanently saved in MongoDB and granted instant portal login credentials with role TEACHER.
+          </p>
+        </div>
+
+        <!-- Success Result Card (Shown after successful admission) -->
+        <div id="admission-success-card" class="card" style="display: none; border-left: 4px solid var(--status-success); margin-bottom: 2rem; background-color: rgba(16,185,129,0.04);">
+          <div class="card-body">
+            <div style="display: flex; align-items: flex-start; gap: 1rem;">
+              <div style="font-size: 2rem; color: #059669;">✓</div>
+              <div style="flex: 1;">
+                <h3 style="color: #059669; font-size: 1.25rem; margin-bottom: 0.25rem;">Faculty Admitted Successfully!</h3>
+                <p style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 1rem;">
+                  A permanent faculty profile and active TEACHER login account have been created. Provide these credentials to the faculty member:
+                </p>
+
+                <div style="background-color: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 1rem; max-width: 500px; margin-bottom: 1rem;">
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.875rem;">
+                    <span style="color: var(--text-muted);">Faculty ID / User ID:</span>
+                    <strong id="created-faculty-id" style="font-family: monospace; color: var(--kist-primary);">—</strong>
+                  </div>
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.875rem;">
+                    <span style="color: var(--text-muted);">Registered Email:</span>
+                    <strong id="created-faculty-email">—</strong>
+                  </div>
+                  <div style="display: flex; justify-content: space-between; font-size: 0.875rem;">
+                    <span style="color: var(--text-muted);">Temporary Password:</span>
+                    <strong id="created-faculty-pass" style="font-family: monospace; color: #d97706;">—</strong>
+                  </div>
+                </div>
+
+                <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                  <button type="button" class="btn btn-outline" id="btn-copy-admitted-creds">📋 Copy Credentials</button>
+                  <a href="faculty.html" class="btn btn-secondary">Go to Directory</a>
+                  <button type="button" class="btn btn-primary" id="btn-admit-another">Admit Another Faculty</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alert Container -->
+        <div id="form-alert" style="display: none; padding: 1rem; border-radius: var(--radius-sm); margin-bottom: 1.5rem; font-size: 0.875rem; font-weight: 600;"></div>
+
+        <!-- Faculty Form -->
+        <form id="faculty-admission-form" novalidate>
+
+          <!-- SECTION A: Personal Information -->
+          <div class="form-section-card">
+            <div class="form-section-header">
+              <div class="form-section-title">
+                <span class="form-section-badge">A</span>
+                <span>Personal Information</span>
+              </div>
+              <span style="font-size: 0.75rem; color: var(--text-muted);">Institutional Record</span>
+            </div>
+            <div class="form-section-body">
+              <div class="form-grid-3">
+                <div class="form-group">
+                  <label class="form-label">Full Name <span style="color: var(--status-danger);">*</span></label>
+                  <input type="text" id="name" name="name" class="form-control" placeholder="e.g. Dr. Soumya Ranjan Mishra" required>
+                  <div class="form-hint">Official name as per qualification certificates</div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Date of Birth</label>
+                  <input type="date" id="dateOfBirth" name="dateOfBirth" class="form-control">
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Gender <span style="color: var(--status-danger);">*</span></label>
+                  <select id="gender" name="gender" class="form-control" required>
+                    <option value="MALE">Male</option>
+                    <option value="FEMALE">Female</option>
+                    <option value="OTHER">Other</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Blood Group</label>
+                  <select id="bloodGroup" name="bloodGroup" class="form-control">
+                    <option value="">Select Group</option>
+                    <option value="A+">A+</option>
+                    <option value="A-">A-</option>
+                    <option value="B+">B+</option>
+                    <option value="B-">B-</option>
+                    <option value="O+">O+</option>
+                    <option value="O-">O-</option>
+                    <option value="AB+">AB+</option>
+                    <option value="AB-">AB-</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Nationality</label>
+                  <input type="text" id="nationality" name="nationality" class="form-control" value="Indian">
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Profile Photo URL</label>
+                  <input type="text" id="profilePhoto" name="profilePhoto" class="form-control" placeholder="https://... or leave empty">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECTION B: Contact Information -->
+          <div class="form-section-card">
+            <div class="form-section-header">
+              <div class="form-section-title">
+                <span class="form-section-badge">B</span>
+                <span>Contact Information</span>
+              </div>
+              <span style="font-size: 0.75rem; color: var(--text-muted);">Communication Details</span>
+            </div>
+            <div class="form-section-body">
+              <div class="form-grid-3">
+                <div class="form-group">
+                  <label class="form-label">Official / Personal Email <span style="color: var(--status-danger);">*</span></label>
+                  <input type="email" id="email" name="email" class="form-control" placeholder="faculty@kist.edu.in" required>
+                  <div class="form-hint">Used for portal authentication login</div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Mobile Number <span style="color: var(--status-danger);">*</span></label>
+                  <input type="tel" id="phone" name="phone" class="form-control" placeholder="9876543210" required>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Alternate Mobile</label>
+                  <input type="tel" id="alternatePhone" name="alternatePhone" class="form-control" placeholder="Optional phone">
+                </div>
+
+                <div class="form-group" style="grid-column: span 3;">
+                  <label class="form-label">Present Residential Address</label>
+                  <input type="text" id="address" name="address" class="form-control" placeholder="Plot / Flat / Street Name, Area">
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">City</label>
+                  <input type="text" id="city" name="city" class="form-control" placeholder="e.g. Bhubaneswar">
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">District</label>
+                  <input type="text" id="district" name="district" class="form-control" placeholder="e.g. Khordha">
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">State</label>
+                  <input type="text" id="state" name="state" class="form-control" value="Odisha">
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">PIN Code</label>
+                  <input type="text" id="pincode" name="pincode" class="form-control" placeholder="752050" maxlength="6">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECTION C: Professional Information -->
+          <div class="form-section-card">
+            <div class="form-section-header">
+              <div class="form-section-title">
+                <span class="form-section-badge">C</span>
+                <span>Professional & Department Information</span>
+              </div>
+              <span style="font-size: 0.75rem; color: var(--text-muted);">Academic Profile</span>
+            </div>
+            <div class="form-section-body">
+              <div class="form-grid-3">
+                <div class="form-group">
+                  <label class="form-label">Employee ID (Optional)</label>
+                  <input type="text" id="employeeId" name="employeeId" class="form-control" placeholder="e.g. EMP-2026-042">
+                  <div class="form-hint">Internal college payroll/staff ID</div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Designation <span style="color: var(--status-danger);">*</span></label>
+                  <select id="designation" name="designation" class="form-control" required>
+                    <option value="">Select Designation</option>
+                    <option value="Professor">Professor</option>
+                    <option value="Associate Professor">Associate Professor</option>
+                    <option value="Assistant Professor" selected>Assistant Professor</option>
+                    <option value="HOD">HOD (Head of Department)</option>
+                    <option value="Lecturer">Lecturer</option>
+                    <option value="Lab Instructor">Lab Instructor</option>
+                    <option value="Guest Faculty">Guest Faculty</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Department <span style="color: var(--status-danger);">*</span></label>
+                  <select id="department" name="department" class="form-control" required>
+                    <option value="">Select Department</option>
+                    <option value="Computer Science and Engineering" selected>Computer Science & Engineering (CSE)</option>
+                    <option value="Electronics & Telecommunication Engineering">Electronics & Telecommunication (ETC)</option>
+                    <option value="Electrical Engineering">Electrical Engineering (EE)</option>
+                    <option value="Mechanical Engineering">Mechanical Engineering (ME)</option>
+                    <option value="Civil Engineering">Civil Engineering (CE)</option>
+                    <option value="Basic Science & Humanities">Basic Science & Humanities (BSH)</option>
+                    <option value="Management Studies">Management Studies (MBA)</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Primary Branch / Discipline</label>
+                  <input type="text" id="branch" name="branch" class="form-control" placeholder="e.g. Computer Science / AI / VLSI">
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Highest Qualification <span style="color: var(--status-danger);">*</span></label>
+                  <select id="qualification" name="qualification" class="form-control" required>
+                    <option value="">Select Qualification</option>
+                    <option value="Ph.D.">Ph.D.</option>
+                    <option value="M.Tech" selected>M.Tech</option>
+                    <option value="B.Tech">B.Tech</option>
+                    <option value="M.Sc">M.Sc</option>
+                    <option value="MCA">MCA</option>
+                    <option value="MBA">MBA</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Specialization / Core Domain</label>
+                  <input type="text" id="specialization" name="specialization" class="form-control" placeholder="e.g. Machine Learning, Cyber Security, VLSI">
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Total Teaching/Industry Experience</label>
+                  <input type="text" id="experience" name="experience" class="form-control" placeholder="e.g. 5 Years, 8+ Years">
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Previous Institution</label>
+                  <input type="text" id="previousInstitution" name="previousInstitution" class="form-control" placeholder="e.g. NIT Rourkela, CET Bhubaneswar">
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Date of Joining</label>
+                  <input type="date" id="joiningDate" name="joiningDate" class="form-control">
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Employment Type</label>
+                  <select id="employmentType" name="employmentType" class="form-control">
+                    <option value="Full Time" selected>Full Time</option>
+                    <option value="Part Time">Part Time</option>
+                    <option value="Contract">Contract</option>
+                    <option value="Visiting">Visiting</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Faculty Type</label>
+                  <select id="facultyType" name="facultyType" class="form-control">
+                    <option value="Teaching Faculty" selected>Teaching Faculty</option>
+                    <option value="HOD">HOD</option>
+                    <option value="Assistant Professor">Assistant Professor</option>
+                    <option value="Associate Professor">Associate Professor</option>
+                    <option value="Professor">Professor</option>
+                    <option value="Lab Faculty">Lab Faculty</option>
+                    <option value="Guest Faculty">Guest Faculty</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECTION D: Academic Association -->
+          <div class="form-section-card">
+            <div class="form-section-header">
+              <div class="form-section-title">
+                <span class="form-section-badge">D</span>
+                <span>Academic Association</span>
+              </div>
+              <span style="font-size: 0.75rem; color: var(--text-muted);">Curriculum Mapping</span>
+            </div>
+            <div class="form-section-body">
+              <div class="form-grid-3">
+                <div class="form-group">
+                  <label class="form-label">Associated Programs</label>
+                  <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 0.5rem;">
+                    <label style="display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.875rem;">
+                      <input type="checkbox" name="teachingPrograms" value="B.Tech" checked> B.Tech
+                    </label>
+                    <label style="display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.875rem;">
+                      <input type="checkbox" name="teachingPrograms" value="M.Tech"> M.Tech
+                    </label>
+                    <label style="display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.875rem;">
+                      <input type="checkbox" name="teachingPrograms" value="MCA"> MCA
+                    </label>
+                    <label style="display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.875rem;">
+                      <input type="checkbox" name="teachingPrograms" value="MBA"> MBA
+                    </label>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Academic Year</label>
+                  <input type="text" id="academicYear" name="academicYear" class="form-control" value="2026-2027">
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Teaching Branches (comma separated)</label>
+                  <input type="text" id="teachingBranches" name="teachingBranches" class="form-control" placeholder="e.g. CSE, ETC, EE">
+                  <div class="form-hint">Branches where this faculty conducts lectures/labs</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECTION E: Account Preview & Credentials -->
+          <div class="form-section-card">
+            <div class="form-section-header">
+              <div class="form-section-title">
+                <span class="form-section-badge">E</span>
+                <span>Account Credentials & Security</span>
+              </div>
+              <span style="font-size: 0.75rem; color: var(--text-muted);">Authentication Credentials</span>
+            </div>
+            <div class="form-section-body">
+              <div class="form-grid-3">
+                <div class="form-group">
+                  <label class="form-label">Faculty ID / Login ID</label>
+                  <input type="text" id="facultyId" name="facultyId" class="form-control" placeholder="[AUTO GENERATED e.g. KISTFAC00001]">
+                  <div class="form-hint" id="facultyId-hint">Leave blank to auto-generate sequentially.</div>
+                </div>
+
+                <div class="form-group" id="account-password-group">
+                  <label class="form-label">Temporary Password</label>
+                  <div style="display: flex; gap: 0.5rem;">
+                    <input type="text" id="password" name="password" class="form-control" placeholder="[AUTO GENERATED e.g. Kist@749201]">
+                    <button type="button" class="btn btn-outline" id="btn-generate-pass" style="white-space: nowrap; font-size: 0.8125rem;">
+                      Generate
+                    </button>
+                  </div>
+                  <div class="form-hint">Auto-generated compliant password</div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Account Status</label>
+                  <select id="status" name="status" class="form-control">
+                    <option value="ACTIVE" selected>ACTIVE (Can Log In)</option>
+                    <option value="INACTIVE">INACTIVE (Temporarily Disabled)</option>
+                    <option value="SUSPENDED">SUSPENDED</option>
+                    <option value="RETIRED">RETIRED</option>
+                    <option value="RESIGNED">RESIGNED</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Form Actions Footer -->
+          <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 1.5rem; margin-bottom: 3rem;">
+            <a href="faculty.html" class="btn btn-outline" style="padding: 0.75rem 1.5rem;">Cancel / Back to List</a>
+            <button type="submit" class="btn btn-primary" id="btn-submit-form" style="padding: 0.75rem 2rem; font-weight: 700;">
+              Register Faculty
+            </button>
+          </div>
+        </form>
+      </main>
+    </div>
+  </div>
+
+  <script src="../scripts/api.js"></script>
+  <script src="../scripts/auth.js"></script>
+  <script src="../scripts/app.js"></script>
+  <script>
+    let isEditMode = false;
+    let editFacultyId = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      // 1. Enforce OWNER role
+      if (!window.auth.protectPage('OWNER')) return;
+      window.auth.populateDashboardUI();
+
+      // Set default joining date to today
+      const todayStr = new Date().toISOString().split('T')[0];
+      const joiningDateInput = document.getElementById('joiningDate');
+      if (joiningDateInput && !joiningDateInput.value) {
+        joiningDateInput.value = todayStr;
+      }
+
+      // Load dynamic departments (Phase 4)
+      loadDynamicDepartments();
+
+      // Check if editing existing faculty
+      const urlParams = new URLSearchParams(window.location.search);
+      editFacultyId = urlParams.get('id');
+
+      if (editFacultyId) {
+        isEditMode = true;
+        initEditMode(editFacultyId);
+      }
+
+      // Generate Password button
+      document.getElementById('btn-generate-pass').addEventListener('click', () => {
+        const pass = generateRandomTempPass();
+        document.getElementById('password').value = pass;
+      });
+
+      // Form submission
+      document.getElementById('faculty-admission-form').addEventListener('submit', handleFormSubmit);
+
+      // Copy credentials button in success card
+      document.getElementById('btn-copy-admitted-creds').addEventListener('click', () => {
+        const fid = document.getElementById('created-faculty-id').textContent;
+        const femail = document.getElementById('created-faculty-email').textContent;
+        const fpass = document.getElementById('created-faculty-pass').textContent;
+
+        const text = `KIST Faculty Portal Login Credentials:\nFaculty / User ID: ${fid}\nEmail: ${femail}\nTemporary Password: ${fpass}\nPortal: ${window.location.origin}/login.html`;
+        navigator.clipboard.writeText(text).then(() => {
+          const btn = document.getElementById('btn-copy-admitted-creds');
+          btn.textContent = '✓ Copied!';
+          setTimeout(() => { btn.textContent = '📋 Copy Credentials'; }, 2500);
+        });
+      });
+
+      // Admit another faculty button
+      document.getElementById('btn-admit-another').addEventListener('click', () => {
+        document.getElementById('admission-success-card').style.display = 'none';
+        document.getElementById('faculty-admission-form').reset();
+        document.getElementById('faculty-admission-form').style.display = 'block';
+        if (joiningDateInput) joiningDateInput.value = todayStr;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      // Mobile Sidebar
+      setupSidebarToggle();
+    });
+
+    async function loadDynamicDepartments() {
+      try {
+        const res = await api.get('/api/departments?status=ACTIVE');
+        if (res.departments && res.departments.length > 0) {
+          const deptSelect = document.getElementById('department');
+          const currentVal = deptSelect.value;
+          deptSelect.innerHTML = '<option value="">Select Department</option>';
+          res.departments.forEach(d => {
+            const opt = document.createElement('option');
+            opt.value = d.name;
+            opt.dataset.deptId = d._id || d.departmentId;
+            opt.textContent = `${d.name} (${d.shortName})`;
+            if (currentVal && (currentVal === d.name || currentVal === d.shortName)) {
+              opt.selected = true;
+            }
+            deptSelect.appendChild(opt);
+          });
+        }
+      } catch (err) {
+        console.warn('Could not load dynamic departments, using default options:', err);
+      }
+    }
+
+    function generateRandomTempPass() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+      const nums = '23456789';
+      let rChar = chars.charAt(Math.floor(Math.random() * chars.length));
+      let rNum = '';
+      for (let i = 0; i < 6; i++) {
+        rNum += nums.charAt(Math.floor(Math.random() * nums.length));
+      }
+      return `Kist@${rChar}${rNum}`;
+    }
+
+    async function initEditMode(id) {
+      document.getElementById('form-title').textContent = 'Edit Faculty Profile';
+      document.getElementById('topbar-title').textContent = 'Edit Faculty';
+      document.getElementById('breadcrumb-current').textContent = 'Edit Faculty';
+      document.getElementById('btn-submit-form').textContent = 'Update Faculty Details';
+      document.getElementById('sidebar-action-label').textContent = 'Edit Faculty';
+
+      // Lock Faculty ID field
+      const fidInput = document.getElementById('facultyId');
+      fidInput.disabled = true;
+      fidInput.style.backgroundColor = 'var(--bg-surface-alt)';
+      document.getElementById('facultyId-hint').textContent = 'Faculty ID is immutable.';
+
+      // Hide password creation field in edit mode (use Reset Password modal in directory instead)
+      document.getElementById('account-password-group').style.display = 'none';
+
+      try {
+        const res = await api.get(`/api/faculty/${id}`);
+        if (!res.success || !res.faculty) {
+          showAlert('Failed to load faculty record for editing.', 'danger');
+          return;
+        }
+
+        const f = res.faculty;
+        // Populate fields
+        document.getElementById('name').value = f.name || '';
+        if (f.dateOfBirth) {
+          document.getElementById('dateOfBirth').value = new Date(f.dateOfBirth).toISOString().split('T')[0];
+        }
+        document.getElementById('gender').value = f.gender || 'MALE';
+        document.getElementById('bloodGroup').value = f.bloodGroup || '';
+        document.getElementById('nationality').value = f.nationality || 'Indian';
+        document.getElementById('profilePhoto').value = f.profilePhoto || '';
+
+        document.getElementById('email').value = f.email || '';
+        document.getElementById('phone').value = f.phone || '';
+        document.getElementById('alternatePhone').value = f.alternatePhone || '';
+        document.getElementById('address').value = f.address || '';
+        document.getElementById('city').value = f.city || '';
+        document.getElementById('district').value = f.district || '';
+        document.getElementById('state').value = f.state || 'Odisha';
+        document.getElementById('pincode').value = f.pincode || '';
+
+        document.getElementById('employeeId').value = f.employeeId || '';
+        document.getElementById('designation').value = f.designation || '';
+        document.getElementById('department').value = f.department || '';
+        document.getElementById('branch').value = f.branch || '';
+        document.getElementById('qualification').value = f.qualification || '';
+        document.getElementById('specialization').value = f.specialization || '';
+        document.getElementById('experience').value = f.experience || '';
+        document.getElementById('previousInstitution').value = f.previousInstitution || '';
+        if (f.joiningDate) {
+          document.getElementById('joiningDate').value = new Date(f.joiningDate).toISOString().split('T')[0];
+        }
+        document.getElementById('employmentType').value = f.employmentType || 'Full Time';
+        document.getElementById('facultyType').value = f.facultyType || 'Teaching Faculty';
+
+        // Checkboxes for programs
+        const progs = Array.isArray(f.teachingPrograms) ? f.teachingPrograms : [];
+        document.querySelectorAll('input[name="teachingPrograms"]').forEach((cb) => {
+          cb.checked = progs.includes(cb.value);
+        });
+
+        document.getElementById('academicYear').value = f.academicYear || '2026-2027';
+        document.getElementById('teachingBranches').value = Array.isArray(f.teachingBranches) ? f.teachingBranches.join(', ') : '';
+
+        document.getElementById('facultyId').value = f.facultyId || '';
+        document.getElementById('status').value = f.status || 'ACTIVE';
+      } catch (err) {
+        showAlert(`Error loading faculty: ${err.message}`, 'danger');
+      }
+    }
+
+    async function handleFormSubmit(e) {
+      e.preventDefault();
+      hideAlert();
+
+      const form = document.getElementById('faculty-admission-form');
+      const submitBtn = document.getElementById('btn-submit-form');
+
+      // Basic client check
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const designation = document.getElementById('designation').value;
+      const department = document.getElementById('department').value;
+      const qualification = document.getElementById('qualification').value;
+
+      if (!name || !email || !phone || !designation || !department || !qualification) {
+        showAlert('Please fill in all required fields marked with *.', 'danger');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      // Collect teaching programs
+      const teachingPrograms = [];
+      document.querySelectorAll('input[name="teachingPrograms"]:checked').forEach((cb) => {
+        teachingPrograms.push(cb.value);
+      });
+
+      // Collect teaching branches
+      const branchesRaw = document.getElementById('teachingBranches').value.trim();
+      const teachingBranches = branchesRaw ? branchesRaw.split(',').map(b => b.trim()).filter(Boolean) : [];
+
+      const payload = {
+        name,
+        dateOfBirth: document.getElementById('dateOfBirth').value || null,
+        gender: document.getElementById('gender').value,
+        bloodGroup: document.getElementById('bloodGroup').value.trim(),
+        nationality: document.getElementById('nationality').value.trim(),
+        profilePhoto: document.getElementById('profilePhoto').value.trim(),
+
+        email,
+        phone,
+        alternatePhone: document.getElementById('alternatePhone').value.trim(),
+        address: document.getElementById('address').value.trim(),
+        city: document.getElementById('city').value.trim(),
+        district: document.getElementById('district').value.trim(),
+        state: document.getElementById('state').value.trim(),
+        pincode: document.getElementById('pincode').value.trim(),
+
+        employeeId: document.getElementById('employeeId').value.trim(),
+        designation,
+        department,
+        branch: document.getElementById('branch').value.trim(),
+        qualification,
+        specialization: document.getElementById('specialization').value.trim(),
+        experience: document.getElementById('experience').value.trim(),
+        previousInstitution: document.getElementById('previousInstitution').value.trim(),
+        joiningDate: document.getElementById('joiningDate').value || null,
+        employmentType: document.getElementById('employmentType').value,
+        facultyType: document.getElementById('facultyType').value,
+
+        teachingPrograms,
+        teachingBranches,
+        academicYear: document.getElementById('academicYear').value.trim(),
+
+        status: document.getElementById('status').value,
+      };
+
+      if (!isEditMode) {
+        const customFid = document.getElementById('facultyId').value.trim();
+        if (customFid) payload.facultyId = customFid;
+
+        const customPass = document.getElementById('password').value.trim();
+        if (customPass) payload.password = customPass;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = isEditMode ? 'Updating...' : 'Registering...';
+
+      try {
+        let res;
+        if (isEditMode) {
+          res = await api.put(`/api/faculty/${editFacultyId}`, payload);
+        } else {
+          res = await api.post('/api/faculty', payload);
+        }
+
+        if (!res.success) {
+          throw new Error(res.message || 'Operation failed.');
+        }
+
+        if (isEditMode) {
+          // Redirect to profile with success flag
+          window.location.href = `faculty-profile.html?id=${res.faculty.facultyId || editFacultyId}&updated=true`;
+        } else {
+          // Display admission success card
+          form.style.display = 'none';
+          document.getElementById('admission-success-card').style.display = 'block';
+
+          document.getElementById('created-faculty-id').textContent = res.account.facultyId;
+          document.getElementById('created-faculty-email').textContent = res.account.email;
+          document.getElementById('created-faculty-pass').textContent = res.account.temporaryPassword;
+
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      } catch (err) {
+        showAlert(err.message || 'An error occurred while saving the faculty member.', 'danger');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = isEditMode ? 'Update Faculty Details' : 'Register Faculty';
+      }
+    }
+
+    function showAlert(msg, type = 'danger') {
+      const alert = document.getElementById('form-alert');
+      alert.textContent = msg;
+      alert.className = `alert alert-${type}`;
+      alert.style.display = 'block';
+      if (type === 'danger') {
+        alert.style.backgroundColor = 'rgba(239, 68, 68, 0.1)';
+        alert.style.color = '#dc2626';
+        alert.style.border = '1px solid #ef4444';
+      } else {
+        alert.style.backgroundColor = 'rgba(16, 185, 129, 0.1)';
+        alert.style.color = '#059669';
+        alert.style.border = '1px solid #10b981';
+      }
+    }
+
+    function hideAlert() {
+      document.getElementById('form-alert').style.display = 'none';
+    }
+
+    function setupSidebarToggle() {
+      const sidebar = document.getElementById('portal-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      const toggleBtn = document.getElementById('btn-toggle-sidebar');
+
+      if (toggleBtn && sidebar && backdrop) {
+        toggleBtn.addEventListener('click', () => {
+          sidebar.classList.toggle('show');
+          backdrop.classList.toggle('show');
+        });
+
+        backdrop.addEventListener('click', () => {
+          sidebar.classList.remove('show');
+          backdrop.classList.remove('show');
+        });
+      }
+    }
+  </script>
+</body>
+</html>

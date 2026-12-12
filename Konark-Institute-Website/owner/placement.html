@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Placement Cell Management | Owner Portal | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .stats-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .stat-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 1.25rem;
+      text-align: center;
+    }
+    .stat-val { font-size: 1.75rem; font-weight: 800; color: #0f172a; }
+    .stat-lbl { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: #64748b; margin-top: 0.25rem; }
+    .tab-bar { display: flex; gap: 0.5rem; border-bottom: 2px solid #e2e8f0; margin-bottom: 1.5rem; }
+    .tab-btn { padding: 0.6rem 1.25rem; background: none; border: none; font-weight: 600; font-size: 0.9rem; color: #64748b; cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; }
+    .tab-btn.active { color: #0284c7; border-bottom-color: #0284c7; }
+    .data-table { width: 100%; border-collapse: collapse; background: #ffffff; border-radius: 8px; overflow: hidden; border: 1px solid #e2e8f0; font-size: 0.875rem; }
+    .data-table th { background: #f8fafc; padding: 0.75rem 1rem; text-align: left; font-weight: 700; color: #334155; border-bottom: 1px solid #e2e8f0; }
+    .data-table td { padding: 0.75rem 1rem; border-bottom: 1px solid #f1f5f9; color: #0f172a; }
+    .badge-status { padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
+    .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.6); z-index: 1000; justify-content: center; align-items: center; padding: 1rem; }
+    .modal-overlay.active { display: flex; }
+    .modal-box { background: #ffffff; border-radius: 8px; max-width: 600px; width: 100%; padding: 1.5rem; max-height: 90vh; overflow-y: auto; }
+  </style>
+</head>
+<body>
+  <div class="portal-layout">
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div><div class="sidebar-brand-name">KIST Portal</div><div class="sidebar-brand-sub">Owner / Admin</div></div>
+      </div>
+      <ul class="sidebar-nav">
+        <li class="sidebar-item"><a href="dashboard.html" class="sidebar-link"><span class="sidebar-icon">📊</span><span>Dashboard</span></a></li>
+        <li class="sidebar-item"><a href="library.html" class="sidebar-link"><span class="sidebar-icon">📚</span><span>Library</span></a></li>
+        <li class="sidebar-item"><a href="placement.html" class="sidebar-link active"><span class="sidebar-icon">💼</span><span>Placements</span></a></li>
+        <li class="sidebar-item"><a href="scholarship.html" class="sidebar-link"><span class="sidebar-icon">🎓</span><span>Scholarships</span></a></li>
+        <li class="sidebar-item"><a href="events.html" class="sidebar-link"><span class="sidebar-icon">🎪</span><span>Events</span></a></li>
+      </ul>
+    </aside>
+
+    <div class="portal-main">
+      <header class="portal-header">
+        <div class="header-left">
+          <h1 class="header-title">Placement Drives & Recruitment Oversight</h1>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-primary" onclick="openCreateModal()">+ Announce New Drive</button>
+        </div>
+      </header>
+
+      <main class="portal-content">
+        <div class="stats-grid-4">
+          <div class="stat-card"><div class="stat-val" id="stat-drives">0</div><div class="stat-lbl">Total Drives</div></div>
+          <div class="stat-card"><div class="stat-val" id="stat-active-drives" style="color: #0284c7;">0</div><div class="stat-lbl">Active Drives</div></div>
+          <div class="stat-card"><div class="stat-val" id="stat-applications">0</div><div class="stat-lbl">Applications Received</div></div>
+          <div class="stat-card"><div class="stat-val" id="stat-selected" style="color: #16a34a;">0</div><div class="stat-lbl">Selected Students</div></div>
+        </div>
+
+        <div class="tab-bar">
+          <button class="tab-btn active" onclick="switchTab('drives')">Drives Catalog</button>
+          <button class="tab-btn" onclick="switchTab('applicants')">Candidate Applications</button>
+        </div>
+
+        <div id="tab-drives">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Drive ID</th>
+                <th>Company & Role</th>
+                <th>Package & Location</th>
+                <th>Eligibility</th>
+                <th>Deadline</th>
+                <th>Drive Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="drives-tbody">
+              <tr><td colspan="8" style="text-align: center; padding: 2rem;">Loading drives...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="tab-applicants" style="display: none;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>App ID</th>
+                <th>Student</th>
+                <th>Company & Role</th>
+                <th>Branch & CGPA</th>
+                <th>Applied Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="applicants-tbody">
+              <tr><td colspan="7" style="text-align: center; padding: 2rem;">Loading applications...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Create Drive Modal -->
+  <div class="modal-overlay" id="drive-modal">
+    <div class="modal-box">
+      <h3 style="margin-top: 0; margin-bottom: 1rem;">Announce Recruitment Drive</h3>
+      <form id="create-drive-form" onsubmit="handleCreateDrive(event)">
+        <div style="margin-bottom: 0.75rem;">
+          <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.25rem;">Company Name *</label>
+          <input type="text" id="drive-company" required placeholder="e.g. Tata Consultancy Services" style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+        </div>
+        <div style="margin-bottom: 0.75rem;">
+          <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.25rem;">Job Title / Role *</label>
+          <input type="text" id="drive-role" required placeholder="e.g. Associate Software Engineer" style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem;">
+          <div>
+            <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.25rem;">Salary / CTC</label>
+            <input type="text" id="drive-ctc" placeholder="e.g. 7.5 LPA" style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+          </div>
+          <div>
+            <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.25rem;">Location</label>
+            <input type="text" id="drive-location" value="Bhubaneswar / Hybrid" style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem;">
+          <div>
+            <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.25rem;">Minimum CGPA</label>
+            <input type="number" step="0.1" id="drive-cgpa" value="6.5" min="0" max="10" style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+          </div>
+          <div>
+            <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.25rem;">Eligible Branch</label>
+            <input type="text" id="drive-branch" value="CSE, IT, ECE, EE" style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem;">
+          <div>
+            <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.25rem;">Application Deadline *</label>
+            <input type="date" id="drive-deadline" required style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+          </div>
+          <div>
+            <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.25rem;">Recruitment Date *</label>
+            <input type="date" id="drive-date" required style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+          </div>
+        </div>
+        <div style="margin-bottom: 1.25rem;">
+          <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.25rem;">Job Description</label>
+          <textarea id="drive-desc" rows="3" placeholder="Overview of position requirements..." style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;"></textarea>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+          <button type="button" class="btn btn-outline" onclick="closeCreateModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Announce Drive</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="../scripts/app.js"></script>
+  <script src="../scripts/api.js"></script>
+  <script src="../scripts/auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!window.auth.protectPage('OWNER')) return;
+      loadStats();
+      loadDrives();
+      loadApplicants();
+    });
+
+    function openCreateModal() { document.getElementById('drive-modal').classList.add('active'); }
+    function closeCreateModal() { document.getElementById('drive-modal').classList.remove('active'); }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      if (tab === 'drives') {
+        document.getElementById('tab-drives').style.display = 'block';
+        document.getElementById('tab-applicants').style.display = 'none';
+        event.target.classList.add('active');
+      } else {
+        document.getElementById('tab-drives').style.display = 'none';
+        document.getElementById('tab-applicants').style.display = 'block';
+        event.target.classList.add('active');
+      }
+    }
+
+    async function loadStats() {
+      try {
+        const res = await api.get('/api/placements/stats');
+        if (res.success && res.data) {
+          document.getElementById('stat-drives').textContent = res.data.totalDrives || 0;
+          document.getElementById('stat-active-drives').textContent = res.data.activeDrives || 0;
+          document.getElementById('stat-applications').textContent = res.data.totalApplications || 0;
+          document.getElementById('stat-selected').textContent = res.data.selectedCount || 0;
+        }
+      } catch (err) { console.error(err); }
+    }
+
+    async function loadDrives() {
+      const tbody = document.getElementById('drives-tbody');
+      try {
+        const res = await api.get('/api/placements/drives');
+        if (res.success && res.data.length > 0) {
+          tbody.innerHTML = res.data.map(d => `
+            <tr>
+              <td><strong>${d.driveId}</strong></td>
+              <td><strong>${d.company}</strong><br><span style="font-size:0.8rem; color:#64748b;">${d.jobTitle}</span></td>
+              <td>${d.salaryPackage}<br><span style="font-size:0.8rem; color:#64748b;">${d.location}</span></td>
+              <td>Min CGPA: ${d.minimumCGPA}<br><span style="font-size:0.75rem; color:#64748b;">${d.branch}</span></td>
+              <td>${new Date(d.applicationDeadline).toLocaleDateString()}</td>
+              <td>${new Date(d.driveDate).toLocaleDateString()}</td>
+              <td><span class="badge-status" style="background:#e0f2fe; color:#0369a1;">${d.status}</span></td>
+              <td>
+                <button class="btn btn-sm btn-outline" onclick="filterAppsForDrive('${d.driveId}')">Applicants</button>
+              </td>
+            </tr>
+          `).join('');
+        } else {
+          tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:2rem;">No placement drives found.</td></tr>';
+        }
+      } catch (err) { tbody.innerHTML = `<tr><td colspan="8">${err.message}</td></tr>`; }
+    }
+
+    async function handleCreateDrive(e) {
+      e.preventDefault();
+      const payload = {
+        company: document.getElementById('drive-company').value.trim(),
+        jobTitle: document.getElementById('drive-role').value.trim(),
+        salaryPackage: document.getElementById('drive-ctc').value.trim(),
+        location: document.getElementById('drive-location').value.trim(),
+        minimumCGPA: parseFloat(document.getElementById('drive-cgpa').value) || 0,
+        branch: document.getElementById('drive-branch').value.trim(),
+        applicationDeadline: document.getElementById('drive-deadline').value,
+        driveDate: document.getElementById('drive-date').value,
+        description: document.getElementById('drive-desc').value.trim(),
+      };
+
+      try {
+        const res = await api.post('/api/placements/drives', payload);
+        if (res.success) {
+          alert('Placement drive announced successfully!');
+          closeCreateModal();
+          loadStats();
+          loadDrives();
+        }
+      } catch (err) { alert(err.message); }
+    }
+
+    async function loadApplicants(driveId = null) {
+      const tbody = document.getElementById('applicants-tbody');
+      try {
+        const q = driveId ? `?driveId=${driveId}` : '';
+        const res = await api.get(`/api/placements/applications${q}`);
+        if (res.success && res.data.length > 0) {
+          tbody.innerHTML = res.data.map(a => `
+            <tr>
+              <td><strong>${a.applicationId}</strong></td>
+              <td><strong>${a.studentName}</strong><br><span style="font-size:0.75rem; color:#64748b;">Roll: ${a.studentRoll || a.studentId}</span></td>
+              <td><strong>${a.company}</strong><br><span style="font-size:0.8rem; color:#64748b;">${a.jobTitle}</span></td>
+              <td>${a.studentBranch} (CGPA: ${a.studentCGPA || 'N/A'})</td>
+              <td>${new Date(a.appliedAt).toLocaleDateString()}</td>
+              <td><strong>${a.status}</strong></td>
+              <td>
+                <button class="btn btn-sm btn-outline" onclick="updateAppStatus('${a.applicationId}', 'SHORTLISTED')">Shortlist</button>
+                <button class="btn btn-sm btn-primary" onclick="updateAppStatus('${a.applicationId}', 'SELECTED')">Select</button>
+                <button class="btn btn-sm btn-outline" style="color: #ef4444;" onclick="updateAppStatus('${a.applicationId}', 'REJECTED')">Reject</button>
+              </td>
+            </tr>
+          `).join('');
+        } else {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:2rem;">No candidates applied yet.</td></tr>';
+        }
+      } catch (err) { tbody.innerHTML = `<tr><td colspan="7">${err.message}</td></tr>`; }
+    }
+
+    function filterAppsForDrive(driveId) {
+      switchTab('applicants');
+      loadApplicants(driveId);
+    }
+
+    async function updateAppStatus(appId, status) {
+      const remarks = prompt(`Enter remarks for marking ${status}:`, status);
+      if (remarks === null) return;
+      try {
+        const res = await api.patch(`/api/placements/applications/${appId}/status`, { status, remarks });
+        if (res.success) {
+          alert(`Application status updated to ${status}.`);
+          loadStats();
+          loadApplicants();
+        }
+      } catch (err) { alert(err.message); }
+    }
+  </script>
+</body>
+</html>

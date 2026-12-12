@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Faculty Profile | KIST Digital College Portal</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .profile-hero {
+      background: linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-surface-alt) 100%);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      padding: 2rem;
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+    }
+    .profile-avatar-large {
+      width: 96px;
+      height: 96px;
+      border-radius: var(--radius-full);
+      overflow: hidden;
+      background: linear-gradient(135deg, var(--kist-primary) 0%, var(--kist-accent) 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.75rem;
+      flex-shrink: 0;
+      border: 3px solid rgba(255, 255, 255, 0.4);
+      box-shadow: var(--shadow-md);
+    }
+    .profile-avatar-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .profile-detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.25rem;
+    }
+    .profile-field-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      padding: 0.875rem;
+      background-color: var(--bg-surface-alt);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+    }
+    .profile-field-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .profile-field-value {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(4px);
+      z-index: 999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal-backdrop.show {
+      display: flex;
+    }
+    .modal-container {
+      background-color: var(--bg-surface);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Faculty Portal</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="profile.html" class="sidebar-link active">
+            <span class="sidebar-icon">👤</span>
+            <span>My Profile</span>
+          </a>
+        </li>
+
+        <!-- Phase 7: Teaching Assignments & Academic Allocation -->
+        <li class="sidebar-item">
+          <a href="subjects.html" class="sidebar-link">
+            <span class="sidebar-icon">📚</span>
+            <span>My Subjects</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 7</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="classes.html" class="sidebar-link">
+            <span class="sidebar-icon">🏫</span>
+            <span>My Classes</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 7</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="settings.html" class="sidebar-link">
+            <span class="sidebar-icon">⚙️</span>
+            <span>Settings</span>
+          </a>
+        </li>
+
+        <!-- Future Modules Cleanly Badged -->
+        <li class="sidebar-item">
+          <a href="#" class="sidebar-link" data-next-phase="Attendance Recording" style="opacity: 0.6; cursor: not-allowed;">
+            <span class="sidebar-icon">📅</span>
+            <span>Attendance</span>
+            <span class="sidebar-tag">Phase 8</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="#" class="sidebar-link" data-next-phase="Course Materials Upload" style="opacity: 0.6; cursor: not-allowed;">
+            <span class="sidebar-icon">📖</span>
+            <span>Materials</span>
+            <span class="sidebar-tag">Phase 8</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="#" class="sidebar-link" data-next-phase="Assignment Evaluations" style="opacity: 0.6; cursor: not-allowed;">
+            <span class="sidebar-icon">📝</span>
+            <span>Assignments</span>
+            <span class="sidebar-tag">Phase 8</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="#" class="sidebar-link" data-next-phase="Student Marks Entry" style="opacity: 0.6; cursor: not-allowed;">
+            <span class="sidebar-icon">💯</span>
+            <span>Marks Entry</span>
+            <span class="sidebar-tag">Phase 8</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="#" class="sidebar-link" data-next-phase="Department Notices" style="opacity: 0.6; cursor: not-allowed;">
+            <span class="sidebar-icon">📢</span>
+            <span>Notices</span>
+            <span class="sidebar-tag">Phase 9</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <a href="#" class="sidebar-link" data-action="logout" style="color: #fca5a5;">
+          <span class="sidebar-icon">🚪</span>
+          <span>Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="portal-main">
+      <!-- Topbar -->
+      <header class="portal-topbar">
+        <div class="portal-topbar-left">
+          <button class="mobile-sidebar-toggle" id="btn-toggle-sidebar" aria-label="Toggle sidebar">
+            ☰
+          </button>
+          <div class="portal-breadcrumb">
+            <a href="dashboard.html" style="color: inherit; text-decoration: none;">Faculty Portal</a>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-active">Faculty Profile</span>
+          </div>
+        </div>
+
+        <div class="portal-topbar-right">
+          <button id="theme-toggle" class="btn btn-sm btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">
+            🌙 Dark
+          </button>
+          <div class="user-chip">
+            <div class="user-chip-avatar" id="topbar-avatar">👨‍🏫</div>
+            <div class="user-chip-info">
+              <span class="user-chip-name" id="user-display-name">Faculty</span>
+              <span class="user-chip-role">TEACHER</span>
+            </div>
+          </div>
+          <button class="btn btn-sm btn-danger" data-action="logout">Logout</button>
+        </div>
+      </header>
+
+      <!-- Content Body -->
+      <main class="portal-content">
+        <!-- Profile Hero Banner -->
+        <div class="profile-hero">
+          <div style="display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap;">
+            <div class="profile-avatar-large" id="hero-avatar">
+              <span>👨‍🏫</span>
+            </div>
+            <div>
+              <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+                <h2 id="hero-name" style="margin: 0; font-size: 1.625rem; font-weight: 800;">Loading...</h2>
+                <span id="hero-status" class="badge badge-active">ACTIVE</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 0.75rem; margin-top: 0.35rem; color: var(--text-muted); font-size: 0.875rem; flex-wrap: wrap;">
+                <span>ID: <strong id="hero-faculty-id" style="color: var(--kist-primary); font-family: monospace;">—</strong></span>
+                <span>•</span>
+                <span id="hero-designation">—</span>
+                <span>•</span>
+                <span id="hero-department">—</span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <button id="btn-open-edit" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.5rem;">
+              <span>✏️</span>
+              <span>Edit Contact Details</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Section 1: Academic & Institutional Information (Locked) -->
+        <div class="card" style="margin-bottom: 2rem;">
+          <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+            <h3 class="card-title">🏛️ Academic & Institutional Details</h3>
+            <span class="badge" style="background-color: var(--bg-surface-alt); border: 1px solid var(--border-color); color: var(--text-muted);">
+              🔒 Official Institutional Data (Managed by Admin)
+            </span>
+          </div>
+          <div class="card-body" style="padding: 1.5rem;">
+            <div class="profile-detail-grid">
+              <div class="profile-field-item">
+                <span class="profile-field-label">Official Email</span>
+                <span class="profile-field-value" id="field-email">—</span>
+              </div>
+
+              <div class="profile-field-item">
+                <span class="profile-field-label">Employee ID</span>
+                <span class="profile-field-value" id="field-employee-id">—</span>
+              </div>
+
+              <div class="profile-field-item">
+                <span class="profile-field-label">Designation</span>
+                <span class="profile-field-value" id="field-designation">—</span>
+              </div>
+
+              <div class="profile-field-item">
+                <span class="profile-field-label">Department</span>
+                <span class="profile-field-value" id="field-department">—</span>
+              </div>
+
+              <div class="profile-field-item">
+                <span class="profile-field-label">Branch / Specialization</span>
+                <span class="profile-field-value" id="field-branch">—</span>
+              </div>
+
+              <div class="profile-field-item">
+                <span class="profile-field-label">Highest Qualification</span>
+                <span class="profile-field-value" id="field-qualification">—</span>
+              </div>
+
+              <div class="profile-field-item">
+                <span class="profile-field-label">Academic Specialization</span>
+                <span class="profile-field-value" id="field-specialization">—</span>
+              </div>
+
+              <div class="profile-field-item">
+                <span class="profile-field-label">Employment Type</span>
+                <span class="profile-field-value" id="field-employment-type">—</span>
+              </div>
+
+              <div class="profile-field-item">
+                <span class="profile-field-label">Date of Joining</span>
+                <span class="profile-field-value" id="field-joining-date">—</span>
+              </div>
+
+              <div class="profile-field-item">
+                <span class="profile-field-label">Teaching Programs</span>
+                <span class="profile-field-value" id="field-teaching-programs">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Personal & Contact Information (Self-Editable) -->
+        <div class="card" style="margin-bottom: 2rem;">
+          <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+            <h3 class="card-title">📞 Personal & Contact Details</h3>
+            <button id="btn-edit-contact-inline" class="btn btn-sm btn-outline">✏️ Update Details</button>
+          </div>
+          <div class="card-body" style="padding: 1.5rem;">
+            <div class="profile-detail-grid">
+              <div class="profile-field-item">
+                <span class="profile-field-label">Mobile Phone</span>
+                <span class="profile-field-value" id="field-phone">—</span>
+              </div>
+
+              <div class="profile-field-item">
+                <span class="profile-field-label">Alternate Phone</span>
+                <span class="profile-field-value" id="field-alt-phone">—</span>
+              </div>
+
+              <div class="profile-field-item">
+                <span class="profile-field-label">Blood Group</span>
+                <span class="profile-field-value" id="field-blood-group">—</span>
+              </div>
+
+              <div class="profile-field-item">
+                <span class="profile-field-label">Nationality</span>
+                <span class="profile-field-value" id="field-nationality">Indian</span>
+              </div>
+
+              <div class="profile-field-item" style="grid-column: 1 / -1;">
+                <span class="profile-field-label">Residential Address</span>
+                <span class="profile-field-value" id="field-address">—</span>
+              </div>
+
+              <div class="profile-field-item">
+                <span class="profile-field-label">City</span>
+                <span class="profile-field-value" id="field-city">—</span>
+              </div>
+
+              <div class="profile-field-item">
+                <span class="profile-field-label">District</span>
+                <span class="profile-field-value" id="field-district">—</span>
+              </div>
+
+              <div class="profile-field-item">
+                <span class="profile-field-label">State</span>
+                <span class="profile-field-value" id="field-state">—</span>
+              </div>
+
+              <div class="profile-field-item">
+                <span class="profile-field-label">PIN Code</span>
+                <span class="profile-field-value" id="field-pincode">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Edit Profile Modal -->
+  <div class="modal-backdrop" id="edit-modal">
+    <div class="modal-container">
+      <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <h3 class="card-title">✏️ Update Contact Information</h3>
+        <button id="btn-close-modal" class="btn btn-sm btn-outline" style="border: none; font-size: 1.25rem;">✕</button>
+      </div>
+      <div class="card-body" style="padding: 1.5rem;">
+        <div id="modal-alert" style="display: none; padding: 0.75rem; border-radius: var(--radius-sm); margin-bottom: 1.25rem;"></div>
+
+        <form id="profile-edit-form">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <!-- Mobile Phone -->
+            <div class="form-group">
+              <label class="form-label" for="input-phone">Mobile Phone (10-15 digits)</label>
+              <input type="tel" id="input-phone" class="form-input" placeholder="e.g. +91 9876543210">
+            </div>
+
+            <!-- Alternate Phone -->
+            <div class="form-group">
+              <label class="form-label" for="input-alt-phone">Alternate Phone</label>
+              <input type="tel" id="input-alt-phone" class="form-input" placeholder="Optional phone number">
+            </div>
+
+            <!-- Blood Group -->
+            <div class="form-group">
+              <label class="form-label" for="input-blood-group">Blood Group</label>
+              <select id="input-blood-group" class="form-input">
+                <option value="">Select...</option>
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+              </select>
+            </div>
+
+            <!-- Nationality -->
+            <div class="form-group">
+              <label class="form-label" for="input-nationality">Nationality</label>
+              <input type="text" id="input-nationality" class="form-input" value="Indian">
+            </div>
+
+            <!-- Profile Photo URL -->
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label class="form-label" for="input-photo">Profile Photo URL</label>
+              <input type="url" id="input-photo" class="form-input" placeholder="https://example.com/photo.jpg or data:image/...">
+              <small style="color: var(--text-muted); font-size: 0.75rem;">Enter a valid image URL to personalize your portal avatar.</small>
+            </div>
+
+            <!-- Address -->
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label class="form-label" for="input-address">Residential Address</label>
+              <textarea id="input-address" class="form-input" rows="2" placeholder="Street, landmark, locality..."></textarea>
+            </div>
+
+            <!-- City -->
+            <div class="form-group">
+              <label class="form-label" for="input-city">City</label>
+              <input type="text" id="input-city" class="form-input" placeholder="e.g. Bhubaneswar">
+            </div>
+
+            <!-- District -->
+            <div class="form-group">
+              <label class="form-label" for="input-district">District</label>
+              <input type="text" id="input-district" class="form-input" placeholder="e.g. Khordha">
+            </div>
+
+            <!-- State -->
+            <div class="form-group">
+              <label class="form-label" for="input-state">State</label>
+              <input type="text" id="input-state" class="form-input" placeholder="e.g. Odisha">
+            </div>
+
+            <!-- PIN Code -->
+            <div class="form-group">
+              <label class="form-label" for="input-pincode">PIN Code (6 digits)</label>
+              <input type="text" id="input-pincode" class="form-input" maxlength="6" placeholder="e.g. 752050">
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem;">
+            <button type="button" id="btn-cancel-modal" class="btn btn-outline">Cancel</button>
+            <button type="submit" id="btn-save-profile" class="btn btn-primary">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="../scripts/api.js"></script>
+  <script src="../scripts/auth.js"></script>
+  <script src="../scripts/app.js"></script>
+  <script>
+    let currentFaculty = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (!window.auth.protectPage('TEACHER')) return;
+      window.auth.populateDashboardUI();
+
+      // Mobile sidebar
+      const sidebar = document.getElementById('portal-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      const toggleBtn = document.getElementById('btn-toggle-sidebar');
+      if (toggleBtn && sidebar && backdrop) {
+        toggleBtn.addEventListener('click', () => {
+          sidebar.classList.toggle('show');
+          backdrop.classList.toggle('show');
+        });
+        backdrop.addEventListener('click', () => {
+          sidebar.classList.remove('show');
+          backdrop.classList.remove('show');
+        });
+      }
+
+      // Modal triggers
+      const modal = document.getElementById('edit-modal');
+      const openModal = () => {
+        populateModalForm();
+        modal.classList.add('show');
+      };
+      const closeModal = () => modal.classList.remove('show');
+
+      document.getElementById('btn-open-edit').addEventListener('click', openModal);
+      document.getElementById('btn-edit-contact-inline').addEventListener('click', openModal);
+      document.getElementById('btn-close-modal').addEventListener('click', closeModal);
+      document.getElementById('btn-cancel-modal').addEventListener('click', closeModal);
+
+      // Submit Form
+      document.getElementById('profile-edit-form').addEventListener('submit', handleProfileUpdate);
+
+      // Load Profile
+      loadProfile();
+    });
+
+    async function loadProfile() {
+      try {
+        const res = await api.get('/api/faculty/me');
+        if (res.success && res.faculty) {
+          currentFaculty = res.faculty;
+          renderProfile(res.faculty);
+        }
+      } catch (err) {
+        console.warn('Could not load profile:', err.message);
+      }
+    }
+
+    function renderProfile(f) {
+      document.getElementById('hero-name').textContent = f.name || 'Faculty';
+      document.getElementById('user-display-name').textContent = f.name || 'Faculty';
+      document.getElementById('hero-faculty-id').textContent = f.facultyId || '—';
+      document.getElementById('hero-designation').textContent = f.designation || 'Faculty';
+      document.getElementById('hero-department').textContent = f.department || f.branch || 'KIST';
+      document.getElementById('hero-status').textContent = f.status || 'ACTIVE';
+
+      // Avatar
+      if (f.profilePhoto) {
+        const avatarBox = document.getElementById('hero-avatar');
+        avatarBox.innerHTML = `<img src="${f.profilePhoto}" class="profile-avatar-img" alt="${f.name}">`;
+        const topbar = document.getElementById('topbar-avatar');
+        topbar.innerHTML = `<img src="${f.profilePhoto}" style="width:100%;height:100%;object-fit:cover;border-radius:var(--radius-full);">`;
+      }
+
+      // Academic Fields (Locked)
+      document.getElementById('field-email').textContent = f.email || '—';
+      document.getElementById('field-employee-id').textContent = f.employeeId || f.facultyId || '—';
+      document.getElementById('field-designation').textContent = f.designation || '—';
+      document.getElementById('field-department').textContent = f.department || '—';
+      document.getElementById('field-branch').textContent = f.branch || '—';
+      document.getElementById('field-qualification').textContent = f.qualification || '—';
+      document.getElementById('field-specialization').textContent = f.specialization || 'General';
+      document.getElementById('field-employment-type').textContent = f.employmentType || 'Full Time';
+      document.getElementById('field-joining-date').textContent = f.joiningDate ? new Date(f.joiningDate).toLocaleDateString('en-IN') : '—';
+      document.getElementById('field-teaching-programs').textContent = Array.isArray(f.teachingPrograms) && f.teachingPrograms.length > 0 ? f.teachingPrograms.join(', ') : 'B.Tech';
+
+      // Contact Details (Editable)
+      document.getElementById('field-phone').textContent = f.phone || 'Not Provided';
+      document.getElementById('field-alt-phone').textContent = f.alternatePhone || 'Not Provided';
+      document.getElementById('field-blood-group').textContent = f.bloodGroup || 'Not Provided';
+      document.getElementById('field-nationality').textContent = f.nationality || 'Indian';
+      document.getElementById('field-address').textContent = f.address || 'Not Provided';
+      document.getElementById('field-city').textContent = f.city || '—';
+      document.getElementById('field-district').textContent = f.district || '—';
+      document.getElementById('field-state').textContent = f.state || '—';
+      document.getElementById('field-pincode').textContent = f.pincode || '—';
+    }
+
+    function populateModalForm() {
+      if (!currentFaculty) return;
+      const f = currentFaculty;
+      document.getElementById('input-phone').value = f.phone || '';
+      document.getElementById('input-alt-phone').value = f.alternatePhone || '';
+      document.getElementById('input-blood-group').value = f.bloodGroup || '';
+      document.getElementById('input-nationality').value = f.nationality || 'Indian';
+      document.getElementById('input-photo').value = f.profilePhoto || '';
+      document.getElementById('input-address').value = f.address || '';
+      document.getElementById('input-city').value = f.city || '';
+      document.getElementById('input-district').value = f.district || '';
+      document.getElementById('input-state').value = f.state || '';
+      document.getElementById('input-pincode').value = f.pincode || '';
+      document.getElementById('modal-alert').style.display = 'none';
+    }
+
+    async function handleProfileUpdate(e) {
+      e.preventDefault();
+      const saveBtn = document.getElementById('btn-save-profile');
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Saving...';
+
+      const alertBox = document.getElementById('modal-alert');
+      alertBox.style.display = 'none';
+
+      const payload = {
+        phone: document.getElementById('input-phone').value.trim(),
+        alternatePhone: document.getElementById('input-alt-phone').value.trim(),
+        bloodGroup: document.getElementById('input-blood-group').value.trim(),
+        nationality: document.getElementById('input-nationality').value.trim(),
+        profilePhoto: document.getElementById('input-photo').value.trim(),
+        address: document.getElementById('input-address').value.trim(),
+        city: document.getElementById('input-city').value.trim(),
+        district: document.getElementById('input-district').value.trim(),
+        state: document.getElementById('input-state').value.trim(),
+        pincode: document.getElementById('input-pincode').value.trim(),
+      };
+
+      try {
+        const res = await api.put('/api/faculty/me', payload);
+
+        if (res.success && res.faculty) {
+          alertBox.style.display = 'block';
+          alertBox.style.backgroundColor = '#ecfdf5';
+          alertBox.style.color = '#065f46';
+          alertBox.textContent = 'Profile updated successfully!';
+
+          currentFaculty = res.faculty;
+          renderProfile(res.faculty);
+
+          setTimeout(() => {
+            document.getElementById('edit-modal').classList.remove('show');
+            saveBtn.disabled = false;
+            saveBtn.textContent = 'Save Changes';
+          }, 1000);
+        } else {
+          alertBox.style.display = 'block';
+          alertBox.style.backgroundColor = '#fef2f2';
+          alertBox.style.color = '#991b1b';
+          alertBox.textContent = res.message || 'Could not update profile.';
+          saveBtn.disabled = false;
+          saveBtn.textContent = 'Save Changes';
+        }
+      } catch (err) {
+        alertBox.style.display = 'block';
+        alertBox.style.backgroundColor = '#fef2f2';
+        alertBox.style.color = '#991b1b';
+        alertBox.textContent = err.message || 'Error updating profile.';
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Save Changes';
+      }
+    }
+  </script>
+</body>
+</html>

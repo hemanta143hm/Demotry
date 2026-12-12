@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Owner Password Recovery | KIST Digital College Portal</title>
+  <meta name="description" content="Secure administrative password recovery for KIST Digital College Portal Owner account.">
+  <link rel="stylesheet" href="styles/style.css">
+  <link rel="stylesheet" href="styles/components.css">
+  <link rel="stylesheet" href="styles/responsive.css">
+  <link rel="stylesheet" href="styles/auth.css">
+  <link rel="stylesheet" href="styles/animations.css">
+</head>
+<body class="auth-page-wrapper">
+
+  <!-- Header -->
+  <header class="auth-header">
+    <a href="index.html" class="brand-group">
+      <img src="assets/logos/kist_logo.svg" alt="KIST Logo" class="brand-logo-img" width="40" height="40">
+      <div class="brand-text-block">
+        <span class="brand-title">Konark Institute of Science & Technology</span>
+        <span class="brand-location">KIST Portal</span>
+      </div>
+    </a>
+    <div>
+      <a href="login.html" class="btn btn-sm btn-outline">← Back to Login</a>
+    </div>
+  </header>
+
+  <!-- Recovery Card Container -->
+  <main class="auth-container">
+    <div class="auth-card">
+      <div class="auth-brand-header">
+        <div class="auth-logo-badge">
+          🛡️
+        </div>
+        <h1 class="auth-title">Owner Password Recovery</h1>
+        <p class="auth-subtitle">Secure administrative password reset for Institutional Owner</p>
+      </div>
+
+      <!-- Information Notice -->
+      <div style="background-color: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; padding: 0.75rem 1rem; border-radius: 8px; font-size: 0.8125rem; margin-bottom: 1.25rem; line-height: 1.4;">
+        ℹ️ <strong>Administrative Security Notice:</strong> This endpoint requires the secret <code>OWNER_RECOVERY_TOKEN</code> configured in your server environment variables (Render Dashboard).
+      </div>
+
+      <!-- Alert Box -->
+      <div id="recovery-alert" class="auth-alert" role="alert">
+        <span id="recovery-alert-icon">⚠️</span>
+        <span id="recovery-alert-msg"></span>
+      </div>
+
+      <!-- Recovery Form -->
+      <form id="recovery-form" novalidate>
+        <!-- Owner Email -->
+        <div class="form-group">
+          <label for="recovery-email" class="form-label">Owner Email Address</label>
+          <div class="input-with-icon">
+            <span class="input-icon">✉️</span>
+            <input
+              type="email"
+              id="recovery-email"
+              name="email"
+              class="form-control"
+              value="malikhemanta297@gmail.com"
+              required
+              autocomplete="email"
+            >
+          </div>
+        </div>
+
+        <!-- Recovery Token -->
+        <div class="form-group">
+          <label for="recovery-token" class="form-label">Server Recovery Token (OWNER_RECOVERY_TOKEN)</label>
+          <div class="input-with-icon">
+            <span class="input-icon">🔑</span>
+            <input
+              type="password"
+              id="recovery-token"
+              name="recoveryToken"
+              class="form-control"
+              placeholder="Enter server-configured recovery token"
+              required
+              autocomplete="off"
+            >
+          </div>
+          <small style="color: var(--text-muted, #64748b); font-size: 0.75rem; display: block; margin-top: 0.25rem;">
+            Matches the OWNER_RECOVERY_TOKEN environment variable set in Render.
+          </small>
+        </div>
+
+        <!-- New Password -->
+        <div class="form-group">
+          <label for="new-password" class="form-label">New Owner Password</label>
+          <div class="input-with-icon">
+            <span class="input-icon">🔒</span>
+            <input
+              type="password"
+              id="new-password"
+              name="newPassword"
+              class="form-control"
+              placeholder="Enter new password (min. 8 characters)"
+              required
+              minlength="8"
+              autocomplete="new-password"
+            >
+          </div>
+        </div>
+
+        <!-- Confirm New Password -->
+        <div class="form-group">
+          <label for="confirm-password" class="form-label">Confirm New Password</label>
+          <div class="input-with-icon">
+            <span class="input-icon">🔒</span>
+            <input
+              type="password"
+              id="confirm-password"
+              name="confirmPassword"
+              class="form-control"
+              placeholder="Re-enter new password"
+              required
+              minlength="8"
+              autocomplete="new-password"
+            >
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" id="btn-submit-recovery" class="btn btn-primary btn-block btn-lg" style="margin-top: 1.5rem;">
+          <span id="btn-recovery-text">Set New Owner Password</span>
+          <span id="btn-recovery-spinner" style="display: none;">Updating Credentials...</span>
+        </button>
+      </form>
+
+      <div style="text-align: center; margin-top: 1.25rem;">
+        <a href="login.html" style="font-size: 0.875rem; color: #1e3a8a; text-decoration: none; font-weight: 500;">
+          ← Return to Login Screen
+        </a>
+      </div>
+
+      <div class="auth-footer-text" style="margin-top: 1.5rem;">
+        🔒 Protected by 12-round bcrypt hashing, rate limiting & timing-safe token verification • KIST IT Cell
+      </div>
+    </div>
+  </main>
+
+  <script src="scripts/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const form = document.getElementById('recovery-form');
+      const alertBox = document.getElementById('recovery-alert');
+      const alertMsg = document.getElementById('recovery-alert-msg');
+      const alertIcon = document.getElementById('recovery-alert-icon');
+      const submitBtn = document.getElementById('btn-submit-recovery');
+      const btnText = document.getElementById('btn-recovery-text');
+      const btnSpinner = document.getElementById('btn-recovery-spinner');
+
+      function showAlert(message, type = 'error') {
+        alertMsg.textContent = message;
+        alertIcon.textContent = type === 'success' ? '✅' : '⚠️';
+        alertBox.className = `auth-alert auth-alert-${type} visible`;
+        alertBox.style.display = 'flex';
+      }
+
+      function hideAlert() {
+        alertBox.className = 'auth-alert';
+        alertBox.style.display = 'none';
+      }
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        hideAlert();
+
+        const email = document.getElementById('recovery-email').value.trim();
+        const recoveryToken = document.getElementById('recovery-token').value.trim();
+        const newPassword = document.getElementById('new-password').value;
+        const confirmPassword = document.getElementById('confirm-password').value;
+
+        if (!email) {
+          showAlert('Please enter the Owner email address.', 'error');
+          document.getElementById('recovery-email').focus();
+          return;
+        }
+
+        if (!recoveryToken) {
+          showAlert('Please enter the server recovery token.', 'error');
+          document.getElementById('recovery-token').focus();
+          return;
+        }
+
+        if (!newPassword || newPassword.length < 8) {
+          showAlert('New password must be at least 8 characters long.', 'error');
+          document.getElementById('new-password').focus();
+          return;
+        }
+
+        if (newPassword !== confirmPassword) {
+          showAlert('New password and confirmation password do not match.', 'error');
+          document.getElementById('confirm-password').focus();
+          return;
+        }
+
+        submitBtn.disabled = true;
+        btnText.style.display = 'none';
+        btnSpinner.style.display = 'inline';
+
+        try {
+          const endpoint = '/api/auth/recover-owner-password';
+          const targetUrl = (typeof API_CONFIG !== 'undefined' && API_CONFIG.baseUrl)
+            ? `${API_CONFIG.baseUrl.replace(/\/$/, '')}${endpoint}`
+            : endpoint;
+
+          const response = await fetch(targetUrl, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+            },
+            body: JSON.stringify({
+              email,
+              recoveryToken,
+              newPassword,
+              confirmPassword,
+            }),
+          });
+
+          const data = await response.json().catch(() => ({}));
+
+          if (!response.ok || !data.success) {
+            showAlert(data.message || `Password reset failed (status ${response.status}).`, 'error');
+            submitBtn.disabled = false;
+            btnText.style.display = 'inline';
+            btnSpinner.style.display = 'none';
+            return;
+          }
+
+          showAlert(data.message || 'Owner password updated successfully! Redirecting to login in 2 seconds...', 'success');
+          if (window.KistAnimations && window.KistAnimations.triggerSuccess) {
+            window.KistAnimations.triggerSuccess(document.querySelector('.auth-card'));
+          }
+          form.reset();
+
+          setTimeout(() => {
+            window.location.href = 'login.html?role=OWNER';
+          }, 2000);
+        } catch (netErr) {
+          showAlert('Network error: Unable to communicate with authentication server.', 'error');
+          if (window.KistAnimations && window.KistAnimations.triggerErrorShake) {
+            window.KistAnimations.triggerErrorShake(document.querySelector('.auth-card'));
+          }
+          submitBtn.disabled = false;
+          btnText.style.display = 'inline';
+          btnSpinner.style.display = 'none';
+        }
+      });
+    });
+  </script>
+  <script src="scripts/animations.js"></script>
+  <script src="config/brand.js"></script>
+  <script src="scripts/brand.js"></script>
+</body>
+</html>

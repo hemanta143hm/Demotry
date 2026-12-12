@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notice Details | Owner Portal | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .details-card {
+      background: #ffffff;
+      border: 1px solid var(--border-color, #e2e8f0);
+      border-radius: var(--radius-md, 8px);
+      padding: 1.75rem;
+      margin-bottom: 1.5rem;
+    }
+    .notice-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 1rem;
+      border-bottom: 2px solid var(--border-color, #e2e8f0);
+      padding-bottom: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    .badge-status {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .status-DRAFT { background: #f1f5f9; color: #475569; }
+    .status-SCHEDULED { background: #e0e7ff; color: #3730a3; }
+    .status-PUBLISHED { background: #dcfce7; color: #166534; }
+    .status-EXPIRED { background: #fee2e2; color: #991b1b; }
+    .status-ARCHIVED { background: #e2e8f0; color: #334155; }
+
+    .badge-priority {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .priority-LOW { background: #f1f5f9; color: #64748b; }
+    .priority-NORMAL { background: #e0f2fe; color: #0369a1; }
+    .priority-HIGH { background: #ffedd5; color: #c2410c; }
+    .priority-URGENT {
+      background: #ef4444;
+      color: #ffffff;
+      font-weight: 800;
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      background: var(--bg-surface-alt, #f8fafc);
+      padding: 1.25rem;
+      border-radius: 6px;
+      margin-bottom: 1.5rem;
+    }
+    .meta-item-label {
+      font-size: 0.75rem;
+      color: var(--text-muted, #64748b);
+      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.2rem;
+    }
+    .meta-item-value {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-main, #1e293b);
+    }
+    .notice-body-content {
+      font-size: 1.05rem;
+      line-height: 1.7;
+      color: var(--text-main, #1e293b);
+      white-space: pre-wrap;
+      padding: 1.5rem;
+      background: #fdfdfd;
+      border: 1px solid var(--border-color, #e2e8f0);
+      border-radius: 6px;
+      margin-bottom: 1.5rem;
+    }
+    .attachment-card {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 6px;
+      padding: 1rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Owner / Admin</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="notices.html" class="sidebar-link active">
+            <span class="sidebar-icon">📢</span>
+            <span>Notice Management</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 13</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="add-notice.html" class="sidebar-link">
+            <span class="sidebar-icon">➕</span>
+            <span>Create Notice</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="students.html" class="sidebar-link">
+            <span class="sidebar-icon">🎓</span>
+            <span>Students</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="faculty.html" class="sidebar-link">
+            <span class="sidebar-icon">👨‍🏫</span>
+            <span>Faculty</span>
+          </a>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="portal-main">
+      <header class="portal-topbar">
+        <div class="portal-topbar-left">
+          <button class="mobile-sidebar-toggle" id="btn-toggle-sidebar" aria-label="Toggle sidebar">☰</button>
+          <h1 class="portal-page-title">Notice Details</h1>
+        </div>
+        <div class="portal-topbar-right">
+          <div class="user-badge-pill">
+            <div class="user-avatar-tiny">🛡️</div>
+            <span class="user-name-text" data-user-name style="font-weight: 600; font-size: 0.8125rem;">Owner</span>
+            <span class="badge badge-role">OWNER</span>
+          </div>
+          <button class="btn btn-sm btn-danger" data-action="logout">Logout</button>
+        </div>
+      </header>
+
+      <main class="portal-content">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+          <a href="notices.html" class="btn btn-outline btn-sm">← Back to Notice List</a>
+          <div style="display: flex; gap: 0.5rem;" id="header-action-buttons">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <div id="notice-details-container">
+          <div class="details-card" style="text-align: center; padding: 3rem; color: var(--text-muted);">
+            Loading notice details...
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../scripts/api.js"></script>
+  <script src="../scripts/auth.js"></script>
+  <script src="../scripts/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (!window.auth.protectPage('OWNER')) return;
+      window.auth.populateDashboardUI();
+
+      const params = new URLSearchParams(window.location.search);
+      const noticeId = params.get('id');
+
+      if (!noticeId) {
+        document.getElementById('notice-details-container').innerHTML = `
+          <div class="details-card" style="text-align: center; color: #dc2626;">
+            No notice ID specified in request.
+          </div>
+        `;
+        return;
+      }
+
+      try {
+        const res = await api.get(`/api/notices/${noticeId}`);
+        if (!res.success || !res.data) {
+          document.getElementById('notice-details-container').innerHTML = `
+            <div class="details-card" style="text-align: center; color: #dc2626;">
+              Notice not found.
+            </div>
+          `;
+          return;
+        }
+
+        renderNoticeDetails(res.data);
+      } catch (err) {
+        document.getElementById('notice-details-container').innerHTML = `
+          <div class="details-card" style="text-align: center; color: #dc2626;">
+            Error loading notice details: ${escapeHtml(err.message)}
+          </div>
+        `;
+      }
+
+      // Mobile sidebar toggle
+      const sidebar = document.getElementById('portal-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      const toggleBtn = document.getElementById('btn-toggle-sidebar');
+      if (toggleBtn && sidebar && backdrop) {
+        toggleBtn.addEventListener('click', () => {
+          sidebar.classList.toggle('show');
+          backdrop.classList.toggle('show');
+        });
+        backdrop.addEventListener('click', () => {
+          sidebar.classList.remove('show');
+          backdrop.classList.remove('show');
+        });
+      }
+    });
+
+    function renderNoticeDetails(item) {
+      const container = document.getElementById('notice-details-container');
+      const headerBtns = document.getElementById('header-action-buttons');
+
+      headerBtns.innerHTML = `
+        <a href="add-notice.html?id=${item._id}" class="btn btn-primary btn-sm">✏️ Edit Notice</a>
+        ${item.status !== 'PUBLISHED' && item.status !== 'ARCHIVED' ? `
+          <button onclick="changeStatus('${item._id}', 'PUBLISHED')" class="btn btn-outline btn-sm" style="color: #166534;">🚀 Publish Now</button>
+        ` : ''}
+        ${item.status !== 'ARCHIVED' ? `
+          <button onclick="changeStatus('${item._id}', 'ARCHIVED')" class="btn btn-outline btn-sm" style="color: #64748b;">📁 Archive</button>
+        ` : ''}
+      `;
+
+      let targetDetails = item.targetType;
+      if (item.targetType === 'PROGRAM' && item.targetProgramId) {
+        targetDetails = `Program: ${item.targetProgramId.programCode} - ${item.targetProgramId.name}`;
+      } else if (item.targetType === 'BRANCH' && item.targetBranchId) {
+        targetDetails = `Branch: ${item.targetBranchId.branchCode} - ${item.targetBranchId.name}`;
+      } else if (item.targetType === 'SEMESTER' && item.targetSemesterId) {
+        targetDetails = `Semester: ${item.targetSemesterId.semesterNumber} (${item.targetSemesterId.name || ''})`;
+      } else if (item.targetType === 'SECTION') {
+        targetDetails = `Class Section: ${item.targetSection}`;
+      } else if (item.targetType === 'STUDENT_SPECIFIC' && item.targetStudentId) {
+        targetDetails = `Student: ${item.targetStudentId.firstName} ${item.targetStudentId.lastName} (${item.targetStudentId.studentId})`;
+      } else if (item.targetType === 'FACULTY_SPECIFIC' && item.targetFacultyId) {
+        targetDetails = `Faculty: ${item.targetFacultyId.firstName || item.targetFacultyId.name} (${item.targetFacultyId.facultyId})`;
+      }
+
+      const pubDate = item.publishAt ? new Date(item.publishAt).toLocaleString() : 'Not published yet';
+      const expDate = item.expiryAt ? new Date(item.expiryAt).toLocaleString() : 'No expiry configured';
+      const createdDate = item.createdAt ? new Date(item.createdAt).toLocaleString() : '—';
+      const updatedDate = item.updatedAt ? new Date(item.updatedAt).toLocaleString() : '—';
+
+      const creator = item.createdBy ? `${item.createdBy.name || item.createdBy.userId} (${item.createdBy.email || item.createdBy.role})` : 'Owner Admin';
+
+      container.innerHTML = `
+        <div class="details-card">
+          <div class="notice-header-bar">
+            <div>
+              <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap;">
+                <span style="font-family: monospace; font-weight: 800; font-size: 0.9rem; color: var(--kist-primary); background: #e2e8f0; padding: 2px 8px; border-radius: 4px;">
+                  ${item.noticeId || '—'}
+                </span>
+                <span class="badge-status status-${item.status}">${item.status}</span>
+                <span class="badge-priority priority-${item.priority}">${item.priority} PRIORITY</span>
+                <span style="background: #f1f5f9; padding: 3px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 700;">
+                  TYPE: ${item.noticeType}
+                </span>
+              </div>
+              <h2 style="margin: 0; font-size: 1.5rem; font-weight: 800; color: var(--text-main);">${escapeHtml(item.title)}</h2>
+              ${item.summary ? `<p style="margin: 0.5rem 0 0 0; color: var(--text-muted); font-size: 1rem; font-style: italic;">${escapeHtml(item.summary)}</p>` : ''}
+            </div>
+          </div>
+
+          <!-- Metadata Grid -->
+          <div class="meta-grid">
+            <div>
+              <div class="meta-item-label">Target Audience</div>
+              <div class="meta-item-value">${escapeHtml(targetDetails)}</div>
+            </div>
+            <div>
+              <div class="meta-item-label">Publish Date</div>
+              <div class="meta-item-value">${pubDate}</div>
+            </div>
+            <div>
+              <div class="meta-item-label">Expiry Date</div>
+              <div class="meta-item-value">${expDate}</div>
+            </div>
+            <div>
+              <div class="meta-item-label">Created By</div>
+              <div class="meta-item-value">${escapeHtml(creator)}</div>
+            </div>
+            <div>
+              <div class="meta-item-label">Created At</div>
+              <div class="meta-item-value" style="font-size: 0.85rem;">${createdDate}</div>
+            </div>
+            <div>
+              <div class="meta-item-label">Last Updated</div>
+              <div class="meta-item-value" style="font-size: 0.85rem;">${updatedDate}</div>
+            </div>
+          </div>
+
+          <!-- Content Body -->
+          <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.75rem;">Notice Notice Body</h3>
+          <div class="notice-body-content">${escapeHtml(item.content)}</div>
+
+          <!-- Attachment Section -->
+          ${item.attachmentReference ? `
+            <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.75rem;">Official Attachment</h3>
+            <div class="attachment-card">
+              <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <span style="font-size: 1.75rem;">📎</span>
+                <div>
+                  <div style="font-weight: 700; color: var(--text-main);">${escapeHtml(item.fileName || 'Attached Circular')}</div>
+                  <div style="font-size: 0.8rem; color: var(--text-muted);">
+                    ${item.fileSize ? Math.round(item.fileSize / 1024) + ' KB' : ''} • Storage Ref: ${escapeHtml(item.attachmentReference)}
+                  </div>
+                </div>
+              </div>
+              <a href="/api/notices/download/${item.attachmentReference}" class="btn btn-primary btn-sm" target="_blank" download>
+                ⬇️ Download Attachment
+              </a>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    async function changeStatus(id, newStatus) {
+      if (!confirm(`Are you sure you want to change status to ${newStatus}?`)) return;
+      try {
+        const res = await api.patch(`/api/notices/${id}/status`, { status: newStatus });
+        if (res.success) {
+          alert(`Status changed to ${newStatus}`);
+          window.location.reload();
+        } else {
+          alert(`Failed: ${res.message}`);
+        }
+      } catch (err) {
+        alert(`Error: ${err.message}`);
+      }
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>

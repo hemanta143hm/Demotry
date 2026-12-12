@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CGPA Tracking & Progression | Student Portal | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+</head>
+<body>
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+  <div class="portal-layout">
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Student Portal</div>
+        </div>
+      </div>
+      <ul class="sidebar-nav">
+        <li class="sidebar-item"><a href="dashboard.html" class="sidebar-link"><span class="sidebar-icon">📊</span><span>Dashboard</span></a></li>
+        <li class="sidebar-item"><a href="attendance.html" class="sidebar-link"><span class="sidebar-icon">📋</span><span>Attendance</span></a></li>
+        <li class="sidebar-item"><a href="marks.html" class="sidebar-link"><span class="sidebar-icon">📝</span><span>My Marks</span></a></li>
+        <li class="sidebar-item"><a href="results.html" class="sidebar-link"><span class="sidebar-icon">🏆</span><span>Semester Results</span></a></li>
+        <li class="sidebar-item"><a href="cgpa.html" class="sidebar-link active"><span class="sidebar-icon">📈</span><span>CGPA Tracking</span></a></li>
+        <li class="sidebar-item"><a href="backlog.html" class="sidebar-link"><span class="sidebar-icon">⚠️</span><span>Backlogs</span></a></li>
+      </ul>
+    </aside>
+
+    <div class="portal-main">
+      <header class="portal-header">
+        <div>
+          <h1 class="page-title">Cumulative Grade Point Average (CGPA)</h1>
+          <p class="text-muted" style="font-size: 0.875rem;">Official weighted academic performance tracking across completed semesters</p>
+        </div>
+      </header>
+
+      <main class="portal-content">
+        <!-- Cumulative Score Summary -->
+        <div class="card" style="margin-bottom: 1.5rem; border-left: 5px solid var(--kist-primary);">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <div>
+              <span class="text-muted" style="font-size: 0.8125rem; font-weight: 600; text-transform: uppercase;">Official Institutional CGPA</span>
+              <div id="stat-cgpa" style="font-size: 3rem; font-weight: 800; color: var(--kist-primary); line-height: 1.1;">0.00</div>
+              <p class="text-muted" style="margin: 0.25rem 0 0 0; font-size: 0.875rem;">Weighted average based solely on verified, published semesters</p>
+            </div>
+            <div style="display: flex; gap: 1.5rem; text-align: right;">
+              <div>
+                <span class="text-muted" style="font-size: 0.8125rem; font-weight: 600;">EARNED CREDITS</span>
+                <div id="stat-credits" style="font-size: 1.5rem; font-weight: 700;">0</div>
+              </div>
+              <div>
+                <span class="text-muted" style="font-size: 0.8125rem; font-weight: 600;">ACTIVE BACKLOGS</span>
+                <div id="stat-backlogs" style="font-size: 1.5rem; font-weight: 700; color: var(--kist-danger, #ef4444);">0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Semester-by-Semester Progression -->
+        <div class="card">
+          <h2 style="font-size: 1.125rem; font-weight: 700; margin-bottom: 1rem;">Semester Progression (Only Completed & Published Semesters)</h2>
+          <div style="overflow-x: auto;">
+            <table class="table" style="width: 100%;">
+              <thead>
+                <tr style="border-bottom: 2px solid var(--border-color); text-align: left;">
+                  <th style="padding: 10px;">Semester</th>
+                  <th style="padding: 10px; text-align: center;">Credits Completed</th>
+                  <th style="padding: 10px; text-align: center;">SGPA</th>
+                  <th style="padding: 10px; text-align: center;">Result Status</th>
+                  <th style="padding: 10px;">Publication Date</th>
+                </tr>
+              </thead>
+              <tbody id="cgpa-table-body">
+                <tr><td colspan="5" style="text-align: center; padding: 2rem;">Loading academic progression...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../scripts/app.js"></script>
+  <script src="../scripts/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const token = localStorage.getItem('kist_portal_token') || sessionStorage.getItem('kist_portal_token');
+      if (!token) { window.location.href = '../login.html'; return; }
+
+      try {
+        const res = await fetch('/api/students/me/cgpa', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        const tbody = document.getElementById('cgpa-table-body');
+        tbody.innerHTML = '';
+
+        if (data.success && data.data) {
+          const { cgpa, earnedCredits, totalCredits, activeBacklogs, completedSemesters } = data.data;
+
+          document.getElementById('stat-cgpa').textContent = cgpa ? cgpa.toFixed(2) : '0.00';
+          document.getElementById('stat-credits').textContent = `${earnedCredits} / ${totalCredits}`;
+          document.getElementById('stat-backlogs').textContent = activeBacklogs || '0';
+
+          if (completedSemesters && completedSemesters.length > 0) {
+            completedSemesters.forEach(s => {
+              const tr = document.createElement('tr');
+              tr.innerHTML = `
+                <td style="padding: 10px; font-weight: 700;">Semester ${s.semesterNumber}</td>
+                <td style="padding: 10px; text-align: center; font-weight: 600;">${s.earnedCredits} / ${s.totalCredits}</td>
+                <td style="padding: 10px; text-align: center; font-weight: 800; color: var(--kist-primary); font-size: 1.05rem;">${s.sgpa.toFixed(2)}</td>
+                <td style="padding: 10px; text-align: center;">
+                  <span class="badge" style="background: ${s.resultStatus === 'PASS' ? '#dcfce7; color: #166534' : '#fee2e2; color: #991b1b'};">${s.resultStatus}</span>
+                </td>
+                <td style="padding: 10px; font-size: 0.8125rem;">${s.publishedAt ? new Date(s.publishedAt).toLocaleDateString() : 'Published'}</td>
+              `;
+              tbody.appendChild(tr);
+            });
+          } else {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 2rem;" class="text-muted">No published semester grade sheets available yet. SGPA will show as semesters are completed and published.</td></tr>';
+          }
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Project | Student Portal | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .form-section {
+      background: var(--bg-card, #ffffff);
+      border: 1px solid var(--border-color, #e2e8f0);
+      border-radius: var(--radius-md, 8px);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .form-section h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--kist-navy, #1e3a8a);
+      margin-bottom: 1rem;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 0.5rem;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+    .readonly-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      padding: 0.6rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      color: #475569;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Student Portal</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="projects.html" class="sidebar-link active">
+            <span class="sidebar-icon">💡</span>
+            <span>My Projects</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="assignments.html" class="sidebar-link">
+            <span class="sidebar-icon">📝</span>
+            <span>My Assignments</span>
+          </a>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="portal-main">
+      <header class="portal-header">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; width: 100%;">
+          <div style="display: flex; align-items: center; gap: 1rem;">
+            <button class="mobile-nav-toggle" id="mobile-sidebar-toggle" aria-label="Toggle Sidebar">☰</button>
+            <div>
+              <h1 class="page-title" style="margin-bottom: 0.25rem;">Register New Project</h1>
+              <p class="text-muted" style="font-size: 0.875rem;">Submit your academic capstone, major, or mini project details</p>
+            </div>
+          </div>
+          <div>
+            <a href="projects.html" class="btn btn-outline btn-sm">&larr; Back to My Projects</a>
+          </div>
+        </div>
+      </header>
+
+      <main class="portal-content" style="max-width: 900px; margin: 0 auto;">
+        <div id="alert-box" style="display: none; padding: 1rem; border-radius: 6px; margin-bottom: 1rem;"></div>
+
+        <form id="project-form">
+          <!-- Academic Context (Auto-Derived) -->
+          <div class="form-section">
+            <h3>1. Academic Profile (Auto-Loaded)</h3>
+            <p style="font-size: 0.825rem; color: #64748b; margin-top: -0.5rem; margin-bottom: 1rem;">
+              Your academic information is automatically retrieved from your student record.
+            </p>
+            <div class="grid-2">
+              <div>
+                <label style="font-size: 0.8rem; font-weight: 600; color: #475569;">Student Name & ID</label>
+                <div id="student-identity-display" class="readonly-box">Loading...</div>
+              </div>
+              <div>
+                <label style="font-size: 0.8rem; font-weight: 600; color: #475569;">Program & Branch</label>
+                <div id="student-branch-display" class="readonly-box">Loading...</div>
+              </div>
+              <div>
+                <label style="font-size: 0.8rem; font-weight: 600; color: #475569;">Academic Year</label>
+                <div id="student-ay-display" class="readonly-box">Loading...</div>
+              </div>
+              <div>
+                <label style="font-size: 0.8rem; font-weight: 600; color: #475569;">Semester *</label>
+                <select id="semesterId" class="form-control" required>
+                  <option value="">Select Semester</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Project Details -->
+          <div class="form-section">
+            <h3>2. Project Information</h3>
+            <div style="margin-bottom: 1rem;">
+              <label for="title" style="font-weight: 600; font-size: 0.875rem;">Project Title *</label>
+              <input type="text" id="title" class="form-control" placeholder="e.g. AI-Powered Smart Campus Energy Management" required maxlength="200">
+            </div>
+
+            <div class="grid-2" style="margin-bottom: 1rem;">
+              <div>
+                <label for="projectType" style="font-weight: 600; font-size: 0.875rem;">Project Type *</label>
+                <select id="projectType" class="form-control" required>
+                  <option value="MINI_PROJECT">Mini Project</option>
+                  <option value="MAJOR_PROJECT">Major Project</option>
+                  <option value="CAPSTONE">Capstone</option>
+                  <option value="OTHER">Other</option>
+                </select>
+              </div>
+              <div>
+                <label for="status" style="font-weight: 600; font-size: 0.875rem;">Initial Status</label>
+                <select id="status" class="form-control">
+                  <option value="PLANNED">Planned</option>
+                  <option value="ONGOING">Ongoing</option>
+                  <option value="SUBMITTED">Submitted</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="margin-bottom: 1rem;">
+              <label for="description" style="font-weight: 600; font-size: 0.875rem;">Description / Abstract *</label>
+              <textarea id="description" class="form-control" rows="5" placeholder="Detailed summary of problem statement, proposed solution, and objectives..." required maxlength="5000"></textarea>
+            </div>
+
+            <div style="margin-bottom: 1rem;">
+              <label for="technologyStack" style="font-weight: 600; font-size: 0.875rem;">Technology Stack (comma-separated)</label>
+              <input type="text" id="technologyStack" class="form-control" placeholder="e.g. React, Node.js, MongoDB, TensorFlow, Docker">
+            </div>
+          </div>
+
+          <!-- Repository and Mentorship -->
+          <div class="form-section">
+            <h3>3. URLs & Faculty Mentor</h3>
+            <div class="grid-2" style="margin-bottom: 1rem;">
+              <div>
+                <label for="githubUrl" style="font-weight: 600; font-size: 0.875rem;">GitHub URL</label>
+                <input type="url" id="githubUrl" class="form-control" placeholder="https://github.com/your-username/project-repo">
+              </div>
+              <div>
+                <label for="liveUrl" style="font-weight: 600; font-size: 0.875rem;">Live Demo / Deployment URL</label>
+                <input type="url" id="liveUrl" class="form-control" placeholder="https://yourproject.example.com">
+              </div>
+            </div>
+
+            <div class="grid-2" style="margin-bottom: 1rem;">
+              <div>
+                <label for="startDate" style="font-weight: 600; font-size: 0.875rem;">Start Date</label>
+                <input type="date" id="startDate" class="form-control">
+              </div>
+              <div>
+                <label for="endDate" style="font-weight: 600; font-size: 0.875rem;">End Date (Expected)</label>
+                <input type="date" id="endDate" class="form-control">
+              </div>
+            </div>
+
+            <div style="margin-bottom: 1rem;">
+              <label for="mentorFacultyId" style="font-weight: 600; font-size: 0.875rem;">Faculty Mentor</label>
+              <select id="mentorFacultyId" class="form-control">
+                <option value="">Select an Active Faculty Mentor (Optional)</option>
+              </select>
+              <small class="text-muted" style="display: block; margin-top: 0.25rem;">
+                Only active faculty members are eligible to serve as mentors.
+              </small>
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 1.5rem;">
+            <a href="projects.html" class="btn btn-outline">Cancel</a>
+            <button type="submit" id="submit-btn" class="btn btn-primary" style="padding: 0.6rem 2rem;">Save Project</button>
+          </div>
+        </form>
+      </main>
+    </div>
+  </div>
+
+  <script src="../scripts/auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const token = localStorage.getItem('token');
+      const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+      if (!token || user.role !== 'STUDENT') {
+        window.location.href = '../login.html';
+        return;
+      }
+
+      // Mobile sidebar toggle
+      const sidebarToggle = document.getElementById('mobile-sidebar-toggle');
+      const sidebar = document.getElementById('portal-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (sidebarToggle && sidebar && backdrop) {
+        sidebarToggle.addEventListener('click', () => {
+          sidebar.classList.toggle('open');
+          backdrop.classList.toggle('open');
+        });
+        backdrop.addEventListener('click', () => {
+          sidebar.classList.remove('open');
+          backdrop.classList.remove('open');
+        });
+      }
+
+      let studentProfile = null;
+
+      function showAlert(msg, isError = false) {
+        const box = document.getElementById('alert-box');
+        box.style.display = 'block';
+        box.style.background = isError ? '#fee2e2' : '#dcfce7';
+        box.style.color = isError ? '#991b1b' : '#166534';
+        box.style.border = `1px solid ${isError ? '#f87171' : '#86efac'}`;
+        box.textContent = msg;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // 1. Fetch Student Profile to auto-derive academic context
+      try {
+        const res = await fetch('/api/students/me', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Failed to load student profile');
+
+        studentProfile = data.student || data.data;
+
+        document.getElementById('student-identity-display').textContent = `${studentProfile.name} (${studentProfile.studentId})`;
+        document.getElementById('student-branch-display').textContent = `${studentProfile.program || 'B.Tech'} - ${studentProfile.branch || 'Engineering'}`;
+        document.getElementById('student-ay-display').textContent = studentProfile.academicYearId ? (studentProfile.academicYearId.name || 'Current Year') : '2026-2027';
+
+        // Load Semesters
+        await loadSemesters(studentProfile);
+
+        // Load Active Mentors
+        await loadMentors(studentProfile.department || studentProfile.branch);
+
+      } catch (err) {
+        showAlert('Could not load academic profile: ' + err.message, true);
+      }
+
+      async function loadSemesters(student) {
+        const semSelect = document.getElementById('semesterId');
+        try {
+          const res = await fetch('/api/semesters', {
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+          const data = await res.json();
+          const semesters = data.semesters || data.data || [];
+
+          semSelect.innerHTML = '<option value="">Select Semester</option>';
+          semesters.forEach(s => {
+            const opt = document.createElement('option');
+            opt.value = s._id;
+            opt.textContent = `Semester ${s.semesterNumber || ''} (${s.semesterName || ''})`;
+            if (student.semesterId && (student.semesterId._id === s._id || student.semesterId === s._id)) {
+              opt.selected = true;
+            }
+            semSelect.appendChild(opt);
+          });
+        } catch (e) {
+          console.error('Failed to load semesters', e);
+        }
+      }
+
+      async function loadMentors(dept) {
+        const mentorSelect = document.getElementById('mentorFacultyId');
+        try {
+          let url = '/api/projects/mentors/available';
+          const res = await fetch(url, {
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+          const data = await res.json();
+          const mentors = data.mentors || data.data || [];
+
+          mentorSelect.innerHTML = '<option value="">Select an Active Faculty Mentor (Optional)</option>';
+          mentors.forEach(m => {
+            const opt = document.createElement('option');
+            opt.value = m._id;
+            opt.textContent = `${m.name} (${m.designation || 'Faculty'}, ${m.department || 'Dept'})`;
+            mentorSelect.appendChild(opt);
+          });
+        } catch (e) {
+          console.error('Failed to load mentors', e);
+        }
+      }
+
+      // Handle Project Submit
+      document.getElementById('project-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const submitBtn = document.getElementById('submit-btn');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Saving...';
+
+        const payload = {
+          title: document.getElementById('title').value.trim(),
+          description: document.getElementById('description').value.trim(),
+          projectType: document.getElementById('projectType').value,
+          semesterId: document.getElementById('semesterId').value,
+          status: document.getElementById('status').value,
+          technologyStack: document.getElementById('technologyStack').value,
+          githubUrl: document.getElementById('githubUrl').value.trim(),
+          liveUrl: document.getElementById('liveUrl').value.trim(),
+          startDate: document.getElementById('startDate').value || null,
+          endDate: document.getElementById('endDate').value || null,
+          mentorFacultyId: document.getElementById('mentorFacultyId').value || null,
+        };
+
+        try {
+          const res = await fetch('/api/projects', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify(payload)
+          });
+
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error(data.message || (data.errors ? data.errors.join(', ') : 'Failed to create project'));
+          }
+
+          showAlert('Project successfully created! Redirecting to your projects...', false);
+          setTimeout(() => {
+            window.location.href = 'projects.html';
+          }, 1200);
+        } catch (err) {
+          showAlert(err.message, true);
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Save Project';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

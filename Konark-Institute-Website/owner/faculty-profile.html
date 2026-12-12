@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Faculty Profile Dossier | KIST Digital College Portal</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+</head>
+<body>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Owner / Admin</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="students.html" class="sidebar-link">
+            <span class="sidebar-icon">🎓</span>
+            <span>Student Management</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="faculty.html" class="sidebar-link active">
+            <span class="sidebar-icon">👨‍🏫</span>
+            <span>Faculty Management</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 3</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="add-faculty.html" class="sidebar-link">
+            <span class="sidebar-icon">➕</span>
+            <span>Add Faculty</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="#" class="sidebar-link" data-next-phase="Academic Structure">
+            <span class="sidebar-icon">🏛️</span>
+            <span>Academic</span>
+            <span class="sidebar-tag">Phase 4</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="#" class="sidebar-link" data-next-phase="Notices Publishing">
+            <span class="sidebar-icon">📢</span>
+            <span>Notices</span>
+            <span class="sidebar-tag">Phase 5</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <a href="#" class="sidebar-link" data-action="logout" style="color: #fca5a5;">
+          <span class="sidebar-icon">🚪</span>
+          <span>Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="portal-main">
+      <!-- Topbar -->
+      <header class="portal-topbar">
+        <div class="portal-topbar-left">
+          <button class="mobile-sidebar-toggle" id="btn-toggle-sidebar" aria-label="Toggle sidebar">
+            ☰
+          </button>
+          <h1 class="portal-page-title">Faculty Dossier</h1>
+        </div>
+
+        <div class="portal-topbar-right">
+          <button id="theme-toggle" class="btn btn-sm btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">
+            🌙 Dark
+          </button>
+          <div class="user-badge-pill">
+            <div class="user-avatar-tiny">🛡️</div>
+            <span class="user-name-text" data-user-name style="font-weight: 600; font-size: 0.8125rem;">Owner</span>
+            <span class="badge badge-role">OWNER</span>
+          </div>
+          <button class="btn btn-sm btn-danger" data-action="logout">Logout</button>
+        </div>
+      </header>
+
+      <!-- Content Body -->
+      <main class="portal-content" style="max-width: 1040px; margin: 0 auto; width: 100%;">
+        <!-- Breadcrumb & Actions -->
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+          <div>
+            <div style="font-size: 0.8125rem; color: var(--text-muted); margin-bottom: 0.25rem;">
+              <a href="dashboard.html" style="color: var(--kist-primary);">Dashboard</a> / 
+              <a href="faculty.html" style="color: var(--kist-primary);">Faculty</a> / Profile
+            </div>
+            <h2 style="font-size: 1.5rem; font-weight: 800;" id="dossier-faculty-name">Faculty Profile Dossier</h2>
+          </div>
+          <div style="display: flex; gap: 0.5rem;">
+            <a href="faculty.html" class="btn btn-outline">← Back to Directory</a>
+            <a href="#" id="btn-edit-faculty" class="btn btn-primary" style="font-weight: 700; display: inline-flex; align-items: center; gap: 0.5rem;">
+              <span>Edit Faculty</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Success Alert for Updated Faculty -->
+        <div id="profile-success-alert" style="display: none; padding: 0.875rem 1.25rem; border-radius: var(--radius-sm); margin-bottom: 1.25rem; font-size: 0.875rem; font-weight: 700; background-color: rgba(16, 185, 129, 0.12); color: #059669; border: 1px solid #10b981;">
+          ✓ Faculty details updated successfully in MongoDB.
+        </div>
+
+        <!-- Faculty Hero Summary Card -->
+        <div class="card" style="margin-bottom: 1.5rem; overflow: hidden;">
+          <div style="height: 60px; background: linear-gradient(90deg, var(--kist-primary), var(--kist-secondary));"></div>
+          <div class="card-body" style="padding: 1.5rem; margin-top: -30px;">
+            <div style="display: flex; gap: 1.5rem; align-items: flex-end; flex-wrap: wrap;">
+              <div id="hero-avatar-box" style="width: 76px; height: 76px; border-radius: var(--radius-md); background-color: var(--bg-surface); border: 3px solid var(--bg-surface); box-shadow: var(--shadow-md); display: flex; align-items: center; justify-content: center; font-size: 2rem; overflow: hidden;">
+                👨‍🏫
+              </div>
+              <div style="flex: 1; min-width: 200px;">
+                <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+                  <h3 style="font-size: 1.375rem; font-weight: 800; margin: 0;" id="hero-name">—</h3>
+                  <span id="hero-status-badge" class="badge badge-active">ACTIVE</span>
+                </div>
+                <div style="font-size: 0.875rem; color: var(--text-muted); margin-top: 0.25rem;">
+                  <span id="hero-designation">—</span> • <span id="hero-department">—</span>
+                </div>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.8125rem;">
+                <div><span style="color: var(--text-muted);">Faculty ID:</span> <strong id="hero-faculty-id" style="font-family: monospace; color: var(--kist-primary);">—</strong></div>
+                <div><span style="color: var(--text-muted);">Employee ID:</span> <strong id="hero-employee-id">—</strong></div>
+                <div><span style="color: var(--text-muted);">Faculty Type:</span> <strong id="hero-faculty-type">—</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Detail Sections Grid -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+          
+          <!-- Professional & Department Details Card -->
+          <div class="card">
+            <div class="card-header">
+              <h4 style="font-size: 1rem; font-weight: 700;">💼 Professional & Department</h4>
+            </div>
+            <div class="card-body" style="padding: 1.25rem; display: flex; flex-direction: column; gap: 0.875rem; font-size: 0.875rem;">
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Designation</span>
+                <strong id="card-designation">—</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Department</span>
+                <strong id="card-department" style="text-align: right; max-width: 60%;">—</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Discipline / Branch</span>
+                <strong id="card-branch">—</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Highest Qualification</span>
+                <strong id="card-qualification">—</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Specialization</span>
+                <strong id="card-specialization" style="text-align: right; max-width: 60%;">—</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Total Experience</span>
+                <strong id="card-experience">—</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Previous Institution</span>
+                <strong id="card-previous-inst" style="text-align: right; max-width: 60%;">—</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Date of Joining</span>
+                <strong id="card-joining-date">—</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Employment Type</span>
+                <strong id="card-employment-type">Full Time</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Personal Information Card -->
+          <div class="card">
+            <div class="card-header">
+              <h4 style="font-size: 1rem; font-weight: 700;">👤 Personal Details</h4>
+            </div>
+            <div class="card-body" style="padding: 1.25rem; display: flex; flex-direction: column; gap: 0.875rem; font-size: 0.875rem;">
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Gender</span>
+                <strong id="card-gender">—</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Date of Birth</span>
+                <strong id="card-dob">—</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Blood Group</span>
+                <strong id="card-blood-group">—</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Nationality</span>
+                <strong id="card-nationality">Indian</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Account Status</span>
+                <strong id="card-status">—</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Registered On</span>
+                <strong id="card-created-at">—</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Contact Details Card -->
+          <div class="card">
+            <div class="card-header">
+              <h4 style="font-size: 1rem; font-weight: 700;">📞 Contact & Address</h4>
+            </div>
+            <div class="card-body" style="padding: 1.25rem; display: flex; flex-direction: column; gap: 0.875rem; font-size: 0.875rem;">
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Email Address</span>
+                <strong id="card-email" style="font-family: monospace;">—</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Mobile Number</span>
+                <strong id="card-phone">—</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Alternate Contact</span>
+                <strong id="card-alt-phone">—</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Residential Address</span>
+                <strong id="card-address" style="text-align: right; max-width: 60%;">—</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">City & District</span>
+                <strong id="card-city-district">—</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">State & PIN</span>
+                <strong id="card-state-pin">—</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Academic Association Card -->
+          <div class="card">
+            <div class="card-header">
+              <h4 style="font-size: 1rem; font-weight: 700;">🏛️ Academic Association</h4>
+            </div>
+            <div class="card-body" style="padding: 1.25rem; display: flex; flex-direction: column; gap: 0.875rem; font-size: 0.875rem;">
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Teaching Programs</span>
+                <strong id="card-teaching-programs">B.Tech</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Teaching Branches</span>
+                <strong id="card-teaching-branches" style="text-align: right; max-width: 60%;">—</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Academic Year</span>
+                <strong id="card-academic-year">2026-2027</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Assigned Subjects</span>
+                <span style="font-style: italic; color: var(--text-muted);" id="card-assigned-subjects">Phase 4 Assignment</span>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Assigned Classes</span>
+                <span style="font-style: italic; color: var(--text-muted);" id="card-assigned-classes">Phase 4 Assignment</span>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Portal Account Role</span>
+                <strong style="color: var(--kist-primary);">TEACHER</strong>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../scripts/api.js"></script>
+  <script src="../scripts/auth.js"></script>
+  <script src="../scripts/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      // 1. Enforce OWNER role
+      if (!window.auth.protectPage('OWNER')) return;
+      window.auth.populateDashboardUI();
+
+      // Check for success banner (?updated=true)
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('updated') === 'true') {
+        document.getElementById('profile-success-alert').style.display = 'block';
+      }
+
+      const facultyId = urlParams.get('id');
+      if (!facultyId) {
+        alert('Faculty ID parameter is missing.');
+        window.location.href = 'faculty.html';
+        return;
+      }
+
+      // Configure edit button
+      document.getElementById('btn-edit-faculty').href = `add-faculty.html?id=${facultyId}`;
+
+      // Load faculty details
+      loadFacultyProfile(facultyId);
+
+      // Mobile Sidebar
+      setupSidebarToggle();
+    });
+
+    async function loadFacultyProfile(id) {
+      try {
+        const res = await api.get(`/api/faculty/${id}`);
+        if (!res.success || !res.faculty) {
+          throw new Error(res.message || 'Faculty member not found.');
+        }
+
+        const f = res.faculty;
+
+        // Set Dossier Header & Hero
+        document.getElementById('dossier-faculty-name').textContent = f.name;
+        document.getElementById('hero-name').textContent = f.name;
+        document.getElementById('hero-designation').textContent = f.designation || 'Faculty';
+        document.getElementById('hero-department').textContent = f.department || 'KIST';
+        document.getElementById('hero-faculty-id').textContent = f.facultyId;
+        document.getElementById('hero-employee-id').textContent = f.employeeId || 'Not Assigned';
+        document.getElementById('hero-faculty-type').textContent = f.facultyType || 'Teaching Faculty';
+
+        if (f.profilePhoto) {
+          const img = document.createElement('img');
+          img.src = f.profilePhoto;
+          img.alt = f.name;
+          img.style.width = '100%';
+          img.style.height = '100%';
+          img.style.objectFit = 'cover';
+          const avatarBox = document.getElementById('hero-avatar-box');
+          avatarBox.innerHTML = '';
+          avatarBox.appendChild(img);
+        }
+
+        const heroStatusBadge = document.getElementById('hero-status-badge');
+        heroStatusBadge.textContent = f.status || 'ACTIVE';
+        if (f.status === 'ACTIVE') {
+          heroStatusBadge.className = 'badge badge-active';
+        } else if (f.status === 'SUSPENDED') {
+          heroStatusBadge.className = 'badge badge-danger';
+        } else {
+          heroStatusBadge.className = 'badge';
+          heroStatusBadge.style.backgroundColor = '#64748b';
+          heroStatusBadge.style.color = '#fff';
+        }
+
+        // Professional Information Card
+        document.getElementById('card-designation').textContent = f.designation || '—';
+        document.getElementById('card-department').textContent = f.department || '—';
+        document.getElementById('card-branch').textContent = f.branch || '—';
+        document.getElementById('card-qualification').textContent = f.qualification || '—';
+        document.getElementById('card-specialization').textContent = f.specialization || 'General';
+        document.getElementById('card-experience').textContent = f.experience || '—';
+        document.getElementById('card-previous-inst').textContent = f.previousInstitution || '—';
+        document.getElementById('card-joining-date').textContent = f.joiningDate ? new Date(f.joiningDate).toLocaleDateString('en-IN') : '—';
+        document.getElementById('card-employment-type').textContent = f.employmentType || 'Full Time';
+
+        // Personal Information Card
+        document.getElementById('card-gender').textContent = f.gender || '—';
+        document.getElementById('card-dob').textContent = f.dateOfBirth ? new Date(f.dateOfBirth).toLocaleDateString('en-IN') : '—';
+        document.getElementById('card-blood-group').textContent = f.bloodGroup || '—';
+        document.getElementById('card-nationality').textContent = f.nationality || 'Indian';
+        document.getElementById('card-status').textContent = f.status || 'ACTIVE';
+        document.getElementById('card-created-at').textContent = f.createdAt ? new Date(f.createdAt).toLocaleDateString('en-IN') : '—';
+
+        // Contact Information Card
+        document.getElementById('card-email').textContent = f.email;
+        document.getElementById('card-phone').textContent = f.phone;
+        document.getElementById('card-alt-phone').textContent = f.alternatePhone || '—';
+        document.getElementById('card-address').textContent = f.address || '—';
+        document.getElementById('card-city-district').textContent = [f.city, f.district].filter(Boolean).join(', ') || '—';
+        document.getElementById('card-state-pin').textContent = `${f.state || 'Odisha'} ${f.pincode ? '- ' + f.pincode : ''}`.trim();
+
+        // Academic Association Card
+        document.getElementById('card-teaching-programs').textContent = Array.isArray(f.teachingPrograms) && f.teachingPrograms.length > 0 ? f.teachingPrograms.join(', ') : 'B.Tech';
+        document.getElementById('card-teaching-branches').textContent = Array.isArray(f.teachingBranches) && f.teachingBranches.length > 0 ? f.teachingBranches.join(', ') : (f.branch || 'General');
+        document.getElementById('card-academic-year').textContent = f.academicYear || '2026-2027';
+
+      } catch (err) {
+        alert(`Error loading profile: ${err.message}`);
+        window.location.href = 'faculty.html';
+      }
+    }
+
+    function setupSidebarToggle() {
+      const sidebar = document.getElementById('portal-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      const toggleBtn = document.getElementById('btn-toggle-sidebar');
+
+      if (toggleBtn && sidebar && backdrop) {
+        toggleBtn.addEventListener('click', () => {
+          sidebar.classList.toggle('show');
+          backdrop.classList.toggle('show');
+        });
+
+        backdrop.addEventListener('click', () => {
+          sidebar.classList.remove('show');
+          backdrop.classList.remove('show');
+        });
+      }
+    }
+  </script>
+</body>
+</html>

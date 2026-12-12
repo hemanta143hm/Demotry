@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Exam Schedule | Owner Portal | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+</head>
+<body>
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Owner / Administration</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item"><a href="dashboard.html" class="sidebar-link"><span class="sidebar-icon">📊</span><span>Dashboard</span></a></li>
+        <li class="sidebar-item"><a href="students.html" class="sidebar-link"><span class="sidebar-icon">🎓</span><span>Students</span></a></li>
+        <li class="sidebar-item"><a href="faculty.html" class="sidebar-link"><span class="sidebar-icon">👨‍🏫</span><span>Faculty</span></a></li>
+        <li class="sidebar-item"><a href="programs.html" class="sidebar-link"><span class="sidebar-icon">🏛️</span><span>Programs</span></a></li>
+        <li class="sidebar-item"><a href="departments.html" class="sidebar-link"><span class="sidebar-icon">🏢</span><span>Departments</span></a></li>
+        <li class="sidebar-item"><a href="branches.html" class="sidebar-link"><span class="sidebar-icon">🌿</span><span>Branches</span></a></li>
+        <li class="sidebar-item"><a href="academic-years.html" class="sidebar-link"><span class="sidebar-icon">📅</span><span>Academic Years</span></a></li>
+        <li class="sidebar-item"><a href="semesters.html" class="sidebar-link"><span class="sidebar-icon">🗓️</span><span>Semesters</span></a></li>
+        <li class="sidebar-item"><a href="subjects.html" class="sidebar-link"><span class="sidebar-icon">📚</span><span>Subject Repository</span></a></li>
+        <li class="sidebar-item"><a href="teaching-assignments.html" class="sidebar-link"><span class="sidebar-icon">📋</span><span>Teaching Assignments</span></a></li>
+        <li class="sidebar-item"><a href="syllabus.html" class="sidebar-link"><span class="sidebar-icon">📖</span><span>Syllabus</span></a></li>
+        <li class="sidebar-item"><a href="study-materials.html" class="sidebar-link"><span class="sidebar-icon">📁</span><span>Study Materials</span></a></li>
+        <li class="sidebar-item"><a href="attendance.html" class="sidebar-link"><span class="sidebar-icon">📋</span><span>Attendance</span></a></li>
+        
+        <!-- Phase 10: Examinations -->
+        <li class="sidebar-item"><a href="examinations.html" class="sidebar-link"><span class="sidebar-icon">📝</span><span>Examinations</span></a></li>
+        <li class="sidebar-item"><a href="exam-schedules.html" class="sidebar-link active"><span class="sidebar-icon">⏱️</span><span>Exam Schedules</span><span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 10</span></a></li>
+        <li class="sidebar-item"><a href="exam-rooms.html" class="sidebar-link"><span class="sidebar-icon">🏢</span><span>Exam Rooms</span></a></li>
+        <li class="sidebar-item"><a href="exam-calendar.html" class="sidebar-link"><span class="sidebar-icon">📅</span><span>Exam Calendar</span></a></li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div class="user-brief">
+          <div class="user-avatar" id="sidebar-avatar">O</div>
+          <div>
+            <div class="user-name" id="sidebar-user-name">Owner Admin</div>
+            <div class="user-role">Administrator</div>
+          </div>
+        </div>
+        <button class="btn btn-outline btn-sm w-full mt-3" id="logout-btn">Log Out</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="portal-main">
+      <header class="portal-header">
+        <div class="header-left">
+          <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle Sidebar">☰</button>
+          <div class="breadcrumb">
+            <a href="dashboard.html">Home</a>
+            <span class="breadcrumb-sep">/</span>
+            <a href="exam-schedules.html">Exam Schedules</a>
+            <span class="breadcrumb-sep">/</span>
+            <span>Add Exam Slot</span>
+          </div>
+        </div>
+        <div class="header-right">
+          <a href="exam-schedules.html" class="btn btn-outline btn-sm">&larr; Back to Schedules</a>
+        </div>
+      </header>
+
+      <div class="portal-content">
+        <div class="page-title-section">
+          <h1 class="page-title">Schedule Examination Paper</h1>
+          <p class="page-subtitle">Assign subject, date, time slot, and seating room with automated conflict detection.</p>
+        </div>
+
+        <div id="alert-container"></div>
+
+        <div class="card" style="max-width: 850px; margin: 0 auto;">
+          <div class="card-body">
+            <form id="add-schedule-form">
+              <!-- Step 1: Examination Selection -->
+              <div class="form-group mb-3">
+                <label class="form-label" for="schedule-exam">Examination Cycle *</label>
+                <select id="schedule-exam" class="form-input" required>
+                  <option value="">-- Select Examination Cycle --</option>
+                </select>
+                <small class="text-muted" id="exam-details-hint"></small>
+              </div>
+
+              <!-- Academic context summary (auto-populated from examination) -->
+              <div class="p-3 mb-3 bg-light rounded" id="academic-context-box" style="display:none; border:1px solid #e2e8f0;">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
+                  <div><span class="text-muted">Program:</span> <strong id="ctx-program">—</strong></div>
+                  <div><span class="text-muted">Branch:</span> <strong id="ctx-branch">—</strong></div>
+                  <div><span class="text-muted">Semester:</span> <strong id="ctx-semester">—</strong></div>
+                  <div><span class="text-muted">Academic Year:</span> <strong id="ctx-year">—</strong></div>
+                </div>
+              </div>
+
+              <!-- Step 2: Subject and Section Selection -->
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+                <div class="col-span-2">
+                  <label class="form-label" for="schedule-subject">Subject Paper *</label>
+                  <select id="schedule-subject" class="form-input" required disabled>
+                    <option value="">-- First Select Examination --</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="form-label" for="schedule-section">Target Section</label>
+                  <select id="schedule-section" class="form-input">
+                    <option value="ALL">ALL Sections</option>
+                    <option value="A">Section A</option>
+                    <option value="B">Section B</option>
+                    <option value="C">Section C</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Step 3: Date and Room Selection -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+                <div>
+                  <label class="form-label" for="schedule-date">Exam Date *</label>
+                  <input type="date" id="schedule-date" class="form-input" required>
+                </div>
+                <div>
+                  <label class="form-label" for="schedule-room">Assigned Room / Hall *</label>
+                  <select id="schedule-room" class="form-input" required>
+                    <option value="">-- Select Room / Hall --</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Step 4: Time Slots -->
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+                <div>
+                  <label class="form-label" for="start-time">Start Time (24h HH:mm) *</label>
+                  <input type="time" id="start-time" class="form-input" required value="10:00">
+                </div>
+                <div>
+                  <label class="form-label" for="end-time">End Time (24h HH:mm) *</label>
+                  <input type="time" id="end-time" class="form-input" required value="13:00">
+                </div>
+                <div>
+                  <label class="form-label" for="reporting-time">Reporting Time (Optional)</label>
+                  <input type="time" id="reporting-time" class="form-input" value="09:30">
+                </div>
+              </div>
+
+              <!-- Step 5: Mode & Instructions -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+                <div>
+                  <label class="form-label" for="exam-mode">Exam Mode</label>
+                  <select id="exam-mode" class="form-input">
+                    <option value="OFFLINE">Offline (Paper/Pen Hall)</option>
+                    <option value="LAB_PRACTICAL">Lab / Practical</option>
+                    <option value="ONLINE">Online CBT</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="form-label" for="schedule-status">Slot Status</label>
+                  <select id="schedule-status" class="form-input">
+                    <option value="PUBLISHED">Published</option>
+                    <option value="DRAFT">Draft</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group mb-4">
+                <label class="form-label" for="schedule-instructions">Special Instructions for Students</label>
+                <textarea id="schedule-instructions" class="form-input" rows="2" placeholder="e.g. Non-programmable scientific calculator permitted. Carry College ID and Hall Ticket."></textarea>
+              </div>
+
+              <div class="d-flex justify-content-end gap-2">
+                <a href="exam-schedules.html" class="btn btn-outline">Cancel</a>
+                <button type="submit" class="btn btn-primary" id="btn-submit-schedule">Save Exam Schedule</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../scripts/auth.js"></script>
+  <script>
+    const token = localStorage.getItem('token');
+    if (!token) {
+      window.location.href = '../login.html';
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const preselectedExamId = urlParams.get('examId') || urlParams.get('examinationId');
+
+    let examinations = [];
+    let currentExam = null;
+    let availableRooms = [];
+
+    const showAlert = (msg, type = 'danger') => {
+      const container = document.getElementById('alert-container');
+      container.innerHTML = `<div class="alert alert-${type} mb-3" style="padding: 0.75rem 1rem; border-radius: 6px; ${type === 'danger' ? 'background:#fee2e2;color:#b91c1c;' : 'background:#dcfce7;color:#15803d;'}">${msg}</div>`;
+      setTimeout(() => { container.innerHTML = ''; }, 6000);
+    };
+
+    const loadInitialData = async () => {
+      try {
+        const [examRes, roomRes] = await Promise.all([
+          fetch('/api/examinations', { headers: { 'Authorization': `Bearer ${token}` } }),
+          fetch('/api/exam-rooms?status=ACTIVE', { headers: { 'Authorization': `Bearer ${token}` } })
+        ]);
+
+        const examData = await examRes.json();
+        const roomData = await roomRes.json();
+
+        if (examData.success) {
+          examinations = examData.data;
+          const select = document.getElementById('schedule-exam');
+          select.innerHTML = '<option value="">-- Select Examination Cycle --</option>' +
+            examinations.map(e => `<option value="${e._id}" ${preselectedExamId === e._id ? 'selected' : ''}>${e.name} (${e.examinationId})</option>`).join('');
+
+          if (preselectedExamId) {
+            onExamSelected(preselectedExamId);
+          }
+        }
+
+        if (roomData.success) {
+          availableRooms = roomData.data;
+          const roomSelect = document.getElementById('schedule-room');
+          roomSelect.innerHTML = '<option value="">-- Select Room / Hall --</option>' +
+            availableRooms.map(r => `<option value="${r._id}">${r.roomName} — ${r.building} (${r.capacity} seats)</option>`).join('');
+        }
+      } catch (err) {
+        showAlert('Failed to load examinations and rooms');
+      }
+    };
+
+    const onExamSelected = async (examId) => {
+      currentExam = examinations.find(e => e._id === examId);
+      if (!currentExam) {
+        document.getElementById('academic-context-box').style.display = 'none';
+        document.getElementById('schedule-subject').disabled = true;
+        document.getElementById('schedule-subject').innerHTML = '<option value="">-- First Select Examination --</option>';
+        return;
+      }
+
+      // Show summary box
+      document.getElementById('academic-context-box').style.display = 'block';
+      document.getElementById('ctx-program').innerText = currentExam.programId?.shortName || currentExam.programId?.name || '—';
+      document.getElementById('ctx-branch').innerText = currentExam.branchId?.code || currentExam.branchId?.shortName || '—';
+      document.getElementById('ctx-semester').innerText = currentExam.semesterId?.semesterName || `Semester ${currentExam.semesterId?.semesterNumber}`;
+      document.getElementById('ctx-year').innerText = currentExam.academicYearId?.name || '—';
+
+      // Set default date between start and end date
+      if (currentExam.startDate) {
+        const startIso = currentExam.startDate.slice(0, 10);
+        document.getElementById('schedule-date').value = startIso;
+      }
+
+      // Load subjects for this curriculum / branch / semester
+      const subjectSelect = document.getElementById('schedule-subject');
+      subjectSelect.disabled = true;
+      subjectSelect.innerHTML = '<option value="">Loading subjects for this branch/semester...</option>';
+
+      try {
+        const branchId = currentExam.branchId?._id || currentExam.branchId;
+        const semesterId = currentExam.semesterId?._id || currentExam.semesterId;
+        const programId = currentExam.programId?._id || currentExam.programId;
+
+        // Fetch subjects linked to this branch and semester
+        let url = `/api/subjects?branchId=${branchId}&semesterId=${semesterId}`;
+        const res = await fetch(url, { headers: { 'Authorization': `Bearer ${token}` } });
+        const data = await res.json();
+
+        if (data.success && data.data && data.data.length > 0) {
+          subjectSelect.innerHTML = '<option value="">-- Select Subject Paper --</option>' +
+            data.data.map(s => `<option value="${s._id}">${s.name} (${s.code}) [${s.subjectType || 'THEORY'}]</option>`).join('');
+          subjectSelect.disabled = false;
+        } else {
+          // Fallback to curriculum subjects or general branch subjects
+          const fallbackRes = await fetch(`/api/subjects?branchId=${branchId}`, { headers: { 'Authorization': `Bearer ${token}` } });
+          const fallbackData = await fallbackRes.json();
+          if (fallbackData.success && fallbackData.data && fallbackData.data.length > 0) {
+            subjectSelect.innerHTML = '<option value="">-- Select Subject Paper --</option>' +
+              fallbackData.data.map(s => `<option value="${s._id}">${s.name} (${s.code})</option>`).join('');
+            subjectSelect.disabled = false;
+          } else {
+            subjectSelect.innerHTML = '<option value="">No subjects found for this branch</option>';
+          }
+        }
+      } catch (err) {
+        subjectSelect.innerHTML = '<option value="">Failed to load subjects</option>';
+      }
+    };
+
+    document.getElementById('schedule-exam').addEventListener('change', (e) => {
+      onExamSelected(e.target.value);
+    });
+
+    document.getElementById('add-schedule-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      if (!currentExam) {
+        showAlert('Please select an examination cycle first.');
+        return;
+      }
+
+      const startTime = document.getElementById('start-time').value.trim();
+      const endTime = document.getElementById('end-time').value.trim();
+      const reportingTime = document.getElementById('reporting-time').value.trim();
+
+      if (startTime >= endTime) {
+        showAlert('Start time must be strictly before end time.');
+        return;
+      }
+
+      if (reportingTime && reportingTime > startTime) {
+        showAlert('Reporting time cannot be after examination start time.');
+        return;
+      }
+
+      const payload = {
+        examinationId: currentExam._id,
+        programId: currentExam.programId?._id || currentExam.programId,
+        branchId: currentExam.branchId?._id || currentExam.branchId,
+        academicYearId: currentExam.academicYearId?._id || currentExam.academicYearId,
+        semesterId: currentExam.semesterId?._id || currentExam.semesterId,
+        subjectId: document.getElementById('schedule-subject').value,
+        section: document.getElementById('schedule-section').value,
+        examDate: document.getElementById('schedule-date').value,
+        startTime,
+        endTime,
+        reportingTime,
+        roomId: document.getElementById('schedule-room').value,
+        examMode: document.getElementById('exam-mode').value,
+        status: document.getElementById('schedule-status').value,
+        instructions: document.getElementById('schedule-instructions').value.trim()
+      };
+
+      try {
+        const res = await fetch('/api/exam-schedules', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        if (data.success) {
+          alert('Exam schedule paper successfully created!');
+          window.location.href = `exam-schedules.html?examinationId=${currentExam._id}`;
+        } else {
+          showAlert(data.message || 'Conflict detected: Could not save schedule slot.');
+        }
+      } catch (err) {
+        showAlert('Network error saving exam schedule slot');
+      }
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      localStorage.clear();
+      window.location.href = '../login.html';
+    });
+
+    loadInitialData();
+  </script>
+  <script src="../scripts/app.js"></script>
+</body>
+</html>

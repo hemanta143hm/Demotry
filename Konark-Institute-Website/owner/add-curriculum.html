@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Build Curriculum | KIST Digital College Portal</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+</head>
+<body>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Owner / Admin</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="students.html" class="sidebar-link">
+            <span class="sidebar-icon">🎓</span>
+            <span>Student Management</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="faculty.html" class="sidebar-link">
+            <span class="sidebar-icon">👨‍🏫</span>
+            <span>Faculty Management</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="programs.html" class="sidebar-link">
+            <span class="sidebar-icon">🏛️</span>
+            <span>Programs</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="departments.html" class="sidebar-link">
+            <span class="sidebar-icon">🏢</span>
+            <span>Departments</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="branches.html" class="sidebar-link">
+            <span class="sidebar-icon">🌿</span>
+            <span>Branches</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="academic-years.html" class="sidebar-link">
+            <span class="sidebar-icon">📅</span>
+            <span>Academic Years</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="semesters.html" class="sidebar-link">
+            <span class="sidebar-icon">🗓️</span>
+            <span>Semesters</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="subjects.html" class="sidebar-link">
+            <span class="sidebar-icon">📚</span>
+            <span>Subject Repository</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="curriculum.html" class="sidebar-link active">
+            <span class="sidebar-icon">📑</span>
+            <span>Curriculum</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <a href="#" class="sidebar-link" data-action="logout" style="color: #fca5a5;">
+          <span class="sidebar-icon">🚪</span>
+          <span>Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="portal-main">
+      <!-- Topbar -->
+      <header class="portal-topbar">
+        <div class="portal-topbar-left">
+          <button class="mobile-sidebar-toggle" id="btn-toggle-sidebar" aria-label="Toggle sidebar">
+            ☰
+          </button>
+          <div class="portal-breadcrumb">
+            <a href="curriculum.html" style="color: inherit; text-decoration: none;">Curriculum</a>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-active">Build New Scheme</span>
+          </div>
+        </div>
+
+        <div class="portal-topbar-right">
+          <div class="user-chip">
+            <div class="user-chip-avatar">👑</div>
+            <div class="user-chip-info">
+              <span class="user-chip-name" id="user-display-name">Owner / Admin</span>
+              <span class="user-chip-role">INSTITUTION OWNER</span>
+            </div>
+          </div>
+          <button class="btn btn-outline btn-sm" data-action="logout" title="Sign Out">Logout</button>
+        </div>
+      </header>
+
+      <!-- Content Canvas -->
+      <main class="portal-content">
+        <div class="page-header" style="margin-bottom: 1.5rem;">
+          <div>
+            <h1 class="page-title">Build Curriculum Scheme</h1>
+            <p class="page-subtitle">Assemble courses from the central repository into a structured syllabus version for a specific semester.</p>
+          </div>
+          <div class="page-header-actions">
+            <a href="curriculum.html" class="btn btn-outline">
+              <span>←</span> Back to Schemes
+            </a>
+          </div>
+        </div>
+
+        <div id="alert-container"></div>
+
+        <form id="add-curriculum-form">
+          <!-- Academic Association Card -->
+          <div class="card" style="margin-bottom: 1.5rem; padding: 1.5rem;">
+            <h3 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem; color: var(--color-primary); border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+              1. Target Academic Tier
+            </h3>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.25rem;">
+              <div class="form-group">
+                <label class="form-label" for="curr-program">Program <span style="color: red;">*</span></label>
+                <select id="curr-program" class="form-control" required></select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="curr-branch">Branch <span style="color: red;">*</span></label>
+                <select id="curr-branch" class="form-control" required></select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="curr-ay">Academic Session <span style="color: red;">*</span></label>
+                <select id="curr-ay" class="form-control" required></select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="curr-sem">Semester <span style="color: red;">*</span></label>
+                <select id="curr-sem" class="form-control" required></select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="curr-version">Curriculum Version <span style="color: red;">*</span></label>
+                <input type="number" id="curr-version" class="form-control" value="1" min="1" required>
+              </div>
+            </div>
+          </div>
+
+          <!-- Subject Selection Card -->
+          <div class="card" style="margin-bottom: 1.5rem; padding: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+              <div>
+                <h3 style="font-size: 1.1rem; font-weight: 600; margin: 0; color: var(--color-primary);">
+                  2. Select Subjects from Repository
+                </h3>
+                <small style="color: var(--text-muted);">Pick accredited courses to include in this curriculum scheme.</small>
+              </div>
+
+              <!-- Live Aggregator Metrics (Requirement 16) -->
+              <div style="display: flex; gap: 1.5rem; background: #eff6ff; padding: 0.5rem 1rem; border-radius: var(--radius-md); border: 1px solid #bfdbfe;">
+                <div>
+                  <small style="color: #1e40af; font-weight: 500;">Courses Selected:</small>
+                  <strong style="color: #1e3a8a; font-size: 1.1rem; margin-left: 0.25rem;" id="live-count">0</strong>
+                </div>
+                <div>
+                  <small style="color: #1e40af; font-weight: 500;">Total Credits:</small>
+                  <strong style="color: #1e3a8a; font-size: 1.1rem; margin-left: 0.25rem;" id="live-credits">0</strong>
+                </div>
+                <div>
+                  <small style="color: #1e40af; font-weight: 500;">Total Hours:</small>
+                  <strong style="color: #1e3a8a; font-size: 1.1rem; margin-left: 0.25rem;" id="live-hours">0 hrs</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Subject Table with Checkboxes -->
+            <div class="table-responsive" style="max-height: 420px; overflow-y: auto;">
+              <table class="data-table" id="pick-subjects-table">
+                <thead>
+                  <tr>
+                    <th style="width: 40px;">Select</th>
+                    <th>Code</th>
+                    <th>Course Title</th>
+                    <th>Type</th>
+                    <th>Credits</th>
+                    <th>Weekly Scheme (L-T-P)</th>
+                  </tr>
+                </thead>
+                <tbody id="pick-subjects-tbody">
+                  <tr>
+                    <td colspan="6" style="text-align: center; padding: 2rem;">Loading subjects for selected branch...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-bottom: 3rem;">
+            <a href="curriculum.html" class="btn btn-outline">Cancel</a>
+            <button type="submit" class="btn btn-primary" id="btn-submit-curr" style="padding: 0.75rem 1.75rem; font-size: 1rem;">
+              Create Curriculum Scheme
+            </button>
+          </div>
+        </form>
+      </main>
+    </div>
+  </div>
+
+  <script src="../scripts/auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const auth = window.AuthService;
+      if (!auth || !auth.isAuthenticated()) {
+        window.location.href = '../login.html';
+        return;
+      }
+      const user = auth.getUser();
+      if (user && user.role !== 'OWNER' && user.role !== 'ADMIN') {
+        window.location.href = '../login.html';
+        return;
+      }
+
+      const alertBox = document.getElementById('alert-container');
+      const showAlert = (msg, type = 'success') => {
+        alertBox.innerHTML = `
+          <div class="alert alert-${type}" style="padding: 0.75rem 1rem; border-radius: var(--radius-md); margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; background: ${type === 'success' ? '#ecfdf5' : '#fef2f2'}; color: ${type === 'success' ? '#065f46' : '#991b1b'}; border: 1px solid ${type === 'success' ? '#a7f3d0' : '#fecaca'};">
+            <span>${msg}</span>
+            <button type="button" onclick="this.parentElement.remove()" style="background: none; border: none; cursor: pointer; font-size: 1.1rem; color: inherit;">&times;</button>
+          </div>
+        `;
+      };
+
+      let subjectsCache = [];
+      const selectedSubjectsMap = new Map();
+
+      // Load reference lists
+      const loadReferences = async () => {
+        try {
+          const [pRes, bRes, ayRes] = await Promise.all([
+            fetch('/api/programs', { headers: { Authorization: `Bearer ${auth.getToken()}` } }),
+            fetch('/api/branches', { headers: { Authorization: `Bearer ${auth.getToken()}` } }),
+            fetch('/api/academic-years', { headers: { Authorization: `Bearer ${auth.getToken()}` } }),
+          ]);
+          const [pData, bData, ayData] = await Promise.all([pRes.json(), bRes.json(), ayRes.json()]);
+
+          if (pData.success) {
+            document.getElementById('curr-program').innerHTML = pData.programs
+              .map(p => `<option value="${p._id}">${p.name} (${p.shortName})</option>`).join('');
+          }
+          if (bData.success) {
+            document.getElementById('curr-branch').innerHTML = bData.branches
+              .map(b => `<option value="${b._id}">${b.name} (${b.code})</option>`).join('');
+          }
+          if (ayData.success) {
+            document.getElementById('curr-ay').innerHTML = ayData.academicYears
+              .map(ay => `<option value="${ay._id}" ${ay.isCurrent ? 'selected' : ''}>${ay.name} ${ay.isCurrent ? '(Current)' : ''}</option>`).join('');
+          }
+
+          await loadSemestersForSelection();
+          await loadSubjectsForBranch();
+        } catch (err) {
+          showAlert('Error loading dropdown metadata', 'danger');
+        }
+      };
+
+      const loadSemestersForSelection = async () => {
+        const progId = document.getElementById('curr-program').value;
+        const ayId = document.getElementById('curr-ay').value;
+        const semSelect = document.getElementById('curr-sem');
+
+        if (!progId || !ayId) return;
+
+        try {
+          const res = await fetch(`/api/semesters?programId=${progId}&academicYearId=${ayId}`, {
+            headers: { Authorization: `Bearer ${auth.getToken()}` },
+          });
+          const data = await res.json();
+
+          if (data.success && data.semesters.length) {
+            semSelect.innerHTML = data.semesters
+              .map(s => `<option value="${s._id}">${s.semesterName || `Semester ${s.semesterNumber}`} (Year ${s.yearNumber})</option>`).join('');
+          } else {
+            semSelect.innerHTML = '<option value="">No semesters generated for this session</option>';
+          }
+        } catch (err) {
+          console.error(err);
+        }
+      };
+
+      const loadSubjectsForBranch = async () => {
+        const branchId = document.getElementById('curr-branch').value;
+        const tbody = document.getElementById('pick-subjects-tbody');
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 2rem;">Loading subjects...</td></tr>';
+
+        try {
+          const url = `/api/subjects${branchId ? `?branchId=${branchId}` : ''}`;
+          const res = await fetch(url, {
+            headers: { Authorization: `Bearer ${auth.getToken()}` },
+          });
+          const data = await res.json();
+
+          if (!data.success || !data.subjects.length) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 2rem; color: var(--text-muted);">No subjects found for this branch in the repository. Click "Subject Repository -> Add Subject" to create subjects first.</td></tr>';
+            subjectsCache = [];
+            updateMetrics();
+            return;
+          }
+
+          subjectsCache = data.subjects;
+          renderSubjectCheckboxes();
+        } catch (err) {
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: red; padding: 2rem;">Error: ${err.message}</td></tr>`;
+        }
+      };
+
+      const renderSubjectCheckboxes = () => {
+        const tbody = document.getElementById('pick-subjects-tbody');
+        tbody.innerHTML = subjectsCache.map(sub => {
+          const isChecked = selectedSubjectsMap.has(sub._id);
+          return `
+            <tr style="cursor: pointer;" onclick="toggleSubjectCheck('${sub._id}')">
+              <td>
+                <input type="checkbox" id="chk-${sub._id}" value="${sub._id}" ${isChecked ? 'checked' : ''} onclick="event.stopPropagation(); toggleSubjectCheck('${sub._id}')">
+              </td>
+              <td><strong style="font-family: monospace; color: var(--color-primary);">${sub.subjectCode}</strong></td>
+              <td>
+                <div style="font-weight: 600;">${sub.subjectName}</div>
+                ${sub.shortName ? `<small style="color: var(--text-muted);">${sub.shortName}</small>` : ''}
+              </td>
+              <td><span class="badge ${sub.subjectType === 'THEORY' ? 'badge-active' : 'badge-pending'}">${sub.subjectType}</span></td>
+              <td><strong>${sub.credits}</strong></td>
+              <td><code>${sub.lectureHours}L - ${sub.tutorialHours}T - ${sub.practicalHours}P (${sub.totalHours} hrs)</code></td>
+            </tr>
+          `;
+        }).join('');
+      };
+
+      window.toggleSubjectCheck = (id) => {
+        const sub = subjectsCache.find(s => s._id === id);
+        if (!sub) return;
+
+        if (selectedSubjectsMap.has(id)) {
+          selectedSubjectsMap.delete(id);
+        } else {
+          selectedSubjectsMap.set(id, sub);
+        }
+
+        const chk = document.getElementById(`chk-${id}`);
+        if (chk) chk.checked = selectedSubjectsMap.has(id);
+
+        updateMetrics();
+      };
+
+      const updateMetrics = () => {
+        let totalCount = 0;
+        let totalCredits = 0;
+        let totalHours = 0;
+
+        selectedSubjectsMap.forEach(sub => {
+          totalCount++;
+          totalCredits += (sub.credits || 0);
+          totalHours += (sub.totalHours || 0);
+        });
+
+        document.getElementById('live-count').textContent = totalCount;
+        document.getElementById('live-credits').textContent = Math.round(totalCredits * 10) / 10;
+        document.getElementById('live-hours').textContent = `${Math.round(totalHours * 10) / 10} hrs`;
+      };
+
+      document.getElementById('curr-program').addEventListener('change', async () => {
+        await loadSemestersForSelection();
+      });
+
+      document.getElementById('curr-ay').addEventListener('change', async () => {
+        await loadSemestersForSelection();
+      });
+
+      document.getElementById('curr-branch').addEventListener('change', async () => {
+        selectedSubjectsMap.clear();
+        await loadSubjectsForBranch();
+      });
+
+      // Submit Form
+      document.getElementById('add-curriculum-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        if (selectedSubjectsMap.size === 0) {
+          showAlert('Please select at least one subject to build this curriculum scheme.', 'danger');
+          return;
+        }
+
+        const semId = document.getElementById('curr-sem').value;
+        if (!semId) {
+          showAlert('Please select a valid semester. If no semesters exist, generate semesters first from the Semesters tab.', 'danger');
+          return;
+        }
+
+        const btn = document.getElementById('btn-submit-curr');
+        btn.disabled = true;
+        btn.textContent = 'Saving Curriculum...';
+
+        const payload = {
+          programId: document.getElementById('curr-program').value,
+          branchId: document.getElementById('curr-branch').value,
+          academicYearId: document.getElementById('curr-ay').value,
+          semesterId: semId,
+          version: parseInt(document.getElementById('curr-version').value, 10) || 1,
+          subjects: Array.from(selectedSubjectsMap.keys()),
+        };
+
+        try {
+          const res = await fetch('/api/curriculums', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${auth.getToken()}`,
+            },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+
+          if (data.success) {
+            showAlert(`Curriculum (${data.curriculum.curriculumId}) created successfully! Redirecting...`, 'success');
+            setTimeout(() => {
+              window.location.href = 'curriculum.html';
+            }, 1200);
+          } else {
+            showAlert(data.message || 'Failed to create curriculum scheme.', 'danger');
+            btn.disabled = false;
+            btn.textContent = 'Create Curriculum Scheme';
+          }
+        } catch (err) {
+          showAlert('Network error: ' + err.message, 'danger');
+          btn.disabled = false;
+          btn.textContent = 'Create Curriculum Scheme';
+        }
+      });
+
+      await loadReferences();
+    });
+  </script>
+  <script src="../scripts/app.js"></script>
+</body>
+</html>

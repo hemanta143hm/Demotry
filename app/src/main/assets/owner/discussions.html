@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Institutional Discussions Oversight | Admin Portal | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .admin-filters {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      align-items: flex-end;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .form-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #475569;
+      text-transform: uppercase;
+    }
+    .form-control {
+      padding: 0.45rem 0.65rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #ffffff;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+      font-size: 0.875rem;
+    }
+    .data-table th {
+      background: #f8fafc;
+      padding: 0.75rem 1rem;
+      text-align: left;
+      font-weight: 700;
+      color: #334155;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .data-table td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid #f1f5f9;
+      color: #0f172a;
+    }
+    .data-table tr:hover td {
+      background: #f8fafc;
+    }
+    .badge-status-OPEN { background: #dbeafe; color: #1e40af; font-weight: 700; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.75rem; }
+    .badge-status-ANSWERED { background: #dcfce7; color: #166534; font-weight: 700; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.75rem; }
+    .badge-status-CLOSED { background: #f1f5f9; color: #475569; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.75rem; }
+    .badge-status-ARCHIVED { background: #e2e8f0; color: #334155; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.75rem; }
+
+    .badge-prio-HIGH { background: #fee2e2; color: #991b1b; font-weight: 700; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.75rem; }
+    .badge-prio-NORMAL { background: #e0f2fe; color: #075985; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.75rem; }
+    .badge-prio-LOW { background: #f1f5f9; color: #475569; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.75rem; }
+  </style>
+</head>
+<body>
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">🎓</div>
+        <div>
+          <div class="brand-title">KIST PORTAL</div>
+          <div class="brand-sub">Owner / Administration</div>
+        </div>
+      </div>
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="students.html" class="sidebar-link">
+            <span class="sidebar-icon">👨‍🎓</span>
+            <span>Students</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="faculty.html" class="sidebar-link">
+            <span class="sidebar-icon">👨‍🏫</span>
+            <span>Faculty</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="notices.html" class="sidebar-link">
+            <span class="sidebar-icon">📢</span>
+            <span>Notices</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="discussions.html" class="sidebar-link active">
+            <span class="sidebar-icon">💬</span>
+            <span>Discussions</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="assignments.html" class="sidebar-link">
+            <span class="sidebar-icon">📝</span>
+            <span>Assignments</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="notifications.html" class="sidebar-link">
+            <span class="sidebar-icon">🔔</span>
+            <span>Alerts</span>
+          </a>
+        </li>
+      </ul>
+      <div class="sidebar-footer">
+        <button id="logoutBtn" class="btn btn-outline btn-sm w-full">Logout</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="topbar" style="margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #e2e8f0;">
+        <h1 style="font-size: 1.5rem; font-weight: 700; margin: 0;">Institutional Academic Discussions Oversight</h1>
+        <p style="color: #64748b; margin: 0.25rem 0 0; font-size: 0.875rem;">Monitor student-faculty academic discourse, track resolution health, and archive completed threads.</p>
+      </div>
+
+      <!-- Filters Form -->
+      <div class="admin-filters">
+        <div class="form-group" style="grid-column: 1 / -1;">
+          <label class="form-label" for="searchInput">Search Query</label>
+          <input type="text" id="searchInput" class="form-control" placeholder="Search title, student name, roll number, or discussion ID...">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="statusFilter">Status</label>
+          <select id="statusFilter" class="form-control">
+            <option value="">All Statuses</option>
+            <option value="OPEN">Open</option>
+            <option value="ANSWERED">Answered</option>
+            <option value="CLOSED">Closed</option>
+            <option value="ARCHIVED">Archived</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="priorityFilter">Priority</label>
+          <select id="priorityFilter" class="form-control">
+            <option value="">All Priorities</option>
+            <option value="LOW">Low</option>
+            <option value="NORMAL">Normal</option>
+            <option value="HIGH">High</option>
+          </select>
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+          <button id="applyFiltersBtn" class="btn btn-primary btn-sm w-full">Filter</button>
+          <button id="resetFiltersBtn" class="btn btn-outline btn-sm">Reset</button>
+        </div>
+      </div>
+
+      <!-- Discussions Table Container -->
+      <div id="discussionsContainer" style="overflow-x: auto;">
+        <div style="text-align: center; padding: 2.5rem; color: #64748b;">
+          <p>Loading institutional discussions...</p>
+        </div>
+      </div>
+
+      <!-- Pagination -->
+      <div id="paginationContainer" style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; display: none;">
+        <span id="pageInfo" style="font-size: 0.875rem; color: #64748b;"></span>
+        <div style="display: flex; gap: 0.5rem;">
+          <button id="prevPageBtn" class="btn btn-outline btn-sm">Previous</button>
+          <button id="nextPageBtn" class="btn btn-outline btn-sm">Next</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const token = localStorage.getItem('token');
+    if (!token) window.location.href = '../login.html';
+
+    let currentPage = 1;
+
+    async function loadDiscussions() {
+      const search = document.getElementById('searchInput').value;
+      const status = document.getElementById('statusFilter').value;
+      const priority = document.getElementById('priorityFilter').value;
+
+      const params = new URLSearchParams({
+        page: currentPage,
+        limit: 20,
+      });
+      if (search) params.append('search', search);
+      if (status) params.append('status', status);
+      if (priority) params.append('priority', priority);
+
+      const container = document.getElementById('discussionsContainer');
+
+      try {
+        const response = await fetch(`/api/discussions?${params.toString()}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message || 'Failed to fetch discussions');
+
+        const items = result.data || [];
+        if (items.length === 0) {
+          container.innerHTML = `
+            <div style="text-align: center; padding: 3rem; background: #fff; border: 1px dashed #cbd5e1; border-radius: 8px;">
+              <h3 style="font-size: 1.1rem; color: #334155; margin-bottom: 0.25rem;">No discussions found</h3>
+              <p style="color: #64748b; font-size: 0.875rem;">Adjust your filter criteria or search query.</p>
+            </div>
+          `;
+          document.getElementById('paginationContainer').style.display = 'none';
+          return;
+        }
+
+        container.innerHTML = `
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Title / Summary</th>
+                <th>Student</th>
+                <th>Subject</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Last Active</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${items.map(d => {
+                const subjectName = d.subjectId ? (d.subjectId.subjectName || d.subjectId.subjectCode || '-') : '-';
+                const studentName = d.studentId ? `${d.studentId.name} (${d.studentId.rollNumber || ''})` : '-';
+                const lastActivity = new Date(d.lastMessageAt || d.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+                return `
+                  <tr>
+                    <td><strong style="font-size: 0.8rem; color: #475569;">${d.discussionId}</strong></td>
+                    <td style="max-width: 260px;">
+                      <strong>${escapeHtml(d.title)}</strong>
+                    </td>
+                    <td>${escapeHtml(studentName)}</td>
+                    <td>${escapeHtml(subjectName)}</td>
+                    <td><span class="badge-prio-${d.priority}">${d.priority}</span></td>
+                    <td><span class="badge-status-${d.status}">${d.status}</span></td>
+                    <td><span style="font-size: 0.8rem; color: #64748b;">${lastActivity}</span></td>
+                    <td>
+                      <div style="display: flex; gap: 0.35rem;">
+                        ${d.status !== 'ARCHIVED' ? `
+                          <button class="btn btn-outline btn-sm" onclick="archiveDiscussion('${d.discussionId || d._id}')" style="font-size: 0.75rem; padding: 0.25rem 0.5rem; color: #b91c1c;">
+                            Archive
+                          </button>
+                        ` : '<span style="font-size: 0.75rem; color: #94a3b8;">Archived</span>'}
+                      </div>
+                    </td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        `;
+
+        const pag = result.pagination;
+        if (pag && pag.totalPages > 1) {
+          document.getElementById('paginationContainer').style.display = 'flex';
+          document.getElementById('pageInfo').innerText = `Page ${pag.page} of ${pag.totalPages} (${pag.total} discussions)`;
+          document.getElementById('prevPageBtn').disabled = pag.page <= 1;
+          document.getElementById('nextPageBtn').disabled = pag.page >= pag.totalPages;
+        } else {
+          document.getElementById('paginationContainer').style.display = 'none';
+        }
+
+      } catch (err) {
+        container.innerHTML = `
+          <div style="padding: 1.5rem; background: #fef2f2; color: #991b1b; border-radius: 8px;">
+            Error loading discussions: ${err.message}
+          </div>
+        `;
+      }
+    }
+
+    async function archiveDiscussion(id) {
+      if (!confirm('Are you sure you want to ARCHIVE this discussion thread? It will be locked for both student and faculty.')) {
+        return;
+      }
+      try {
+        const response = await fetch(`/api/discussions/${id}/status`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ status: 'ARCHIVED' })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message || 'Failed to archive discussion');
+        loadDiscussions();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    document.getElementById('applyFiltersBtn').addEventListener('click', () => { currentPage = 1; loadDiscussions(); });
+    document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('statusFilter').value = '';
+      document.getElementById('priorityFilter').value = '';
+      currentPage = 1;
+      loadDiscussions();
+    });
+
+    document.getElementById('prevPageBtn').addEventListener('click', () => {
+      if (currentPage > 1) { currentPage--; loadDiscussions(); }
+    });
+    document.getElementById('nextPageBtn').addEventListener('click', () => {
+      currentPage++; loadDiscussions();
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.removeItem('token');
+      window.location.href = '../login.html';
+    });
+
+    loadDiscussions();
+  </script>
+  <script src="../scripts/app.js"></script>
+</body>
+</html>

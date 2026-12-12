@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notification Monitoring | Owner Portal | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .stat-card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+    .stat-card {
+      background: var(--bg-card, #ffffff);
+      border: 1px solid var(--border-color, #e2e8f0);
+      border-radius: var(--radius-md, 8px);
+      padding: 1.5rem;
+    }
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--text-main, #0f172a);
+      margin: 0.25rem 0;
+    }
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--text-muted, #64748b);
+      font-weight: 600;
+    }
+    .breakdown-box {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-top: 0.75rem;
+    }
+    .breakdown-pill {
+      background: var(--bg-surface, #f8fafc);
+      border: 1px solid var(--border-color, #e2e8f0);
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+    }
+    .table-container {
+      overflow-x: auto;
+      background: var(--bg-card, #ffffff);
+      border: 1px solid var(--border-color, #e2e8f0);
+      border-radius: var(--radius-md, 8px);
+    }
+  </style>
+</head>
+<body class="portal-body">
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Owner / Admin</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="students.html" class="sidebar-link">
+            <span class="sidebar-icon">🎓</span>
+            <span>Students</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="faculty.html" class="sidebar-link">
+            <span class="sidebar-icon">👨‍🏫</span>
+            <span>Faculty</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="notices.html" class="sidebar-link">
+            <span class="sidebar-icon">📢</span>
+            <span>Notices</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="notifications.html" class="sidebar-link active">
+            <span class="sidebar-icon">🔔</span>
+            <span>Notification Monitor</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 13</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="assignments.html" class="sidebar-link">
+            <span class="sidebar-icon">📝</span>
+            <span>Assignments</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="attendance.html" class="sidebar-link">
+            <span class="sidebar-icon">📅</span>
+            <span>Attendance</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <a href="#" class="sidebar-link" data-action="logout" style="color: #fca5a5;">
+          <span class="sidebar-icon">🚪</span>
+          <span>Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="portal-main">
+      <header class="portal-topbar">
+        <div class="portal-topbar-left">
+          <button class="mobile-sidebar-toggle" id="btn-toggle-sidebar" aria-label="Toggle sidebar">
+            ☰
+          </button>
+          <div class="portal-breadcrumb">
+            <span>Administration</span>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-active">System Notification Monitor</span>
+          </div>
+        </div>
+
+        <div class="portal-topbar-right">
+          <button id="theme-toggle" class="btn btn-sm btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">
+            🌙 Dark
+          </button>
+          <div class="user-chip">
+            <div class="user-chip-avatar">👑</div>
+            <div class="user-chip-info">
+              <span class="user-chip-name">Administrator</span>
+              <span class="user-chip-role">OWNER</span>
+            </div>
+          </div>
+          <button class="btn btn-sm btn-danger" data-action="logout">Logout</button>
+        </div>
+      </header>
+
+      <main class="portal-content">
+        <!-- Banner -->
+        <div class="card" style="margin-bottom: 1.5rem; background: linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-surface-alt) 100%);">
+          <div class="card-body" style="padding: 1.5rem 1.75rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+              <div>
+                <h1 style="font-size: 1.5rem; font-weight: 800; margin: 0 0 0.25rem; color: var(--text-main);">
+                  🔔 Notification System Monitoring
+                </h1>
+                <p style="margin: 0; color: var(--text-muted); font-size: 0.9rem;">
+                  Real-time visibility into college-wide dispatch metrics, user read throughput, and device push integrations.
+                </p>
+              </div>
+              <div>
+                <button id="btn-refresh" class="btn btn-sm btn-outline" style="min-height: 40px;">
+                  🔄 Refresh Metrics
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Metric Stat Cards -->
+        <div class="stat-card-grid" id="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Notifications Dispatched</div>
+            <div class="stat-value" id="stat-total">-</div>
+            <span style="font-size: 0.75rem; color: var(--text-muted);">Across all student & faculty cohorts</span>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label">Notice-Generated Alerts</div>
+            <div class="stat-value" id="stat-notices">-</div>
+            <span style="font-size: 0.75rem; color: var(--text-muted);">Linked to official circulars</span>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label">Total Read Receipts</div>
+            <div class="stat-value" id="stat-read" style="color: #10b981;">-</div>
+            <span style="font-size: 0.75rem; color: var(--text-muted);">Acknowledged by recipients</span>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label">Unread Pending Alerts</div>
+            <div class="stat-value" id="stat-unread" style="color: #f59e0b;">-</div>
+            <span style="font-size: 0.75rem; color: var(--text-muted);">Awaiting recipient review</span>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label">Active Device Tokens</div>
+            <div class="stat-value" id="stat-tokens" style="color: var(--kist-primary);">-</div>
+            <span style="font-size: 0.75rem; color: var(--text-muted);">Registered push client endpoints</span>
+          </div>
+        </div>
+
+        <!-- Breakdown Section -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+          <div class="card">
+            <div class="card-body">
+              <h3 style="font-size: 1.1rem; font-weight: 700; margin: 0 0 1rem;">Distribution by Notification Type</h3>
+              <div id="type-breakdown" class="breakdown-box">
+                <span style="color: var(--text-muted);">Loading type metrics...</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-body">
+              <h3 style="font-size: 1.1rem; font-weight: 700; margin: 0 0 1rem;">Distribution by Priority</h3>
+              <div id="priority-breakdown" class="breakdown-box">
+                <span style="color: var(--text-muted);">Loading priority metrics...</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Notification Logs -->
+        <div class="card">
+          <div class="card-body">
+            <h3 style="font-size: 1.1rem; font-weight: 700; margin: 0 0 1rem;">Recent Notification Dispatch Activity</h3>
+            <div class="table-container">
+              <table class="table" style="width: 100%; margin: 0;">
+                <thead>
+                  <tr>
+                    <th>Alert ID</th>
+                    <th>Title</th>
+                    <th>Recipient</th>
+                    <th>Type</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Dispatched At</th>
+                  </tr>
+                </thead>
+                <tbody id="logs-tbody">
+                  <tr>
+                    <td colspan="7" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                      Loading system dispatch logs...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../scripts/auth.js"></script>
+  <script>
+    (function () {
+      const token = localStorage.getItem('token') || localStorage.getItem('jwt');
+      if (!token) {
+        window.location.href = '../login.html';
+        return;
+      }
+
+      const statTotal = document.getElementById('stat-total');
+      const statNotices = document.getElementById('stat-notices');
+      const statRead = document.getElementById('stat-read');
+      const statUnread = document.getElementById('stat-unread');
+      const statTokens = document.getElementById('stat-tokens');
+      const typeBreakdown = document.getElementById('type-breakdown');
+      const priorityBreakdown = document.getElementById('priority-breakdown');
+      const logsTbody = document.getElementById('logs-tbody');
+      const btnRefresh = document.getElementById('btn-refresh');
+
+      async function fetchOwnerStats() {
+        try {
+          const res = await fetch('/api/notifications/owner/stats', {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+
+          if (res.status === 401 || res.status === 403) {
+            window.location.href = '../login.html';
+            return;
+          }
+
+          const data = await res.json();
+          if (!data.success || !data.stats) {
+            return;
+          }
+
+          const s = data.stats;
+          statTotal.textContent = s.totalNotifications || 0;
+          statNotices.textContent = s.noticeGeneratedCount || 0;
+          statRead.textContent = s.totalRead || 0;
+          statUnread.textContent = s.totalUnread || 0;
+          statTokens.textContent = s.activeDeviceTokens || 0;
+
+          // Type breakdown
+          if (s.typeBreakdown && Object.keys(s.typeBreakdown).length) {
+            typeBreakdown.innerHTML = Object.entries(s.typeBreakdown)
+              .map(([k, v]) => `
+                <div class="breakdown-pill">
+                  <strong>${escapeHtml(k)}:</strong> ${v}
+                </div>
+              `)
+              .join('');
+          } else {
+            typeBreakdown.innerHTML = '<span style="color: var(--text-muted);">No data yet</span>';
+          }
+
+          // Priority breakdown
+          if (s.priorityBreakdown && Object.keys(s.priorityBreakdown).length) {
+            priorityBreakdown.innerHTML = Object.entries(s.priorityBreakdown)
+              .map(([k, v]) => `
+                <div class="breakdown-pill">
+                  <strong>${escapeHtml(k)}:</strong> ${v}
+                </div>
+              `)
+              .join('');
+          } else {
+            priorityBreakdown.innerHTML = '<span style="color: var(--text-muted);">No data yet</span>';
+          }
+
+          // Recent logs
+          if (s.recentLogs && s.recentLogs.length) {
+            logsTbody.innerHTML = s.recentLogs
+              .map((log) => {
+                const dateStr = log.createdAt
+                  ? new Date(log.createdAt).toLocaleString('en-IN', {
+                      day: 'numeric',
+                      month: 'short',
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })
+                  : 'Recent';
+
+                return `
+                  <tr>
+                    <td><code>${escapeHtml(log.notificationId)}</code></td>
+                    <td><strong>${escapeHtml(log.title)}</strong></td>
+                    <td><span style="font-family: monospace; font-size: 0.8rem;">${escapeHtml(log.userId)}</span></td>
+                    <td><span class="badge" style="background: rgba(30,64,175,0.08); color: var(--kist-primary);">${escapeHtml(log.notificationType || 'NOTICE')}</span></td>
+                    <td><span class="badge ${log.priority === 'URGENT' ? 'badge-danger' : log.priority === 'HIGH' ? 'badge-warning' : 'badge-info'}">${escapeHtml(log.priority)}</span></td>
+                    <td>${log.isRead ? '<span style="color: #10b981; font-weight: 600;">✓ Read</span>' : '<span style="color: #f59e0b; font-weight: 600;">● Unread</span>'}</td>
+                    <td>${dateStr}</td>
+                  </tr>
+                `;
+              })
+              .join('');
+          } else {
+            logsTbody.innerHTML = `
+              <tr>
+                <td colspan="7" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                  No notification logs recorded yet.
+                </td>
+              </tr>
+            `;
+          }
+        } catch (err) {
+          console.error('Error fetching owner notification stats:', err);
+        }
+      }
+
+      function escapeHtml(str) {
+        if (!str) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      btnRefresh.addEventListener('click', fetchOwnerStats);
+      fetchOwnerStats();
+    })();
+  </script>
+  <script src="../scripts/app.js"></script>
+</body>
+</html>

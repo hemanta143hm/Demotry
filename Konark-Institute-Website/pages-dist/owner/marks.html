@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Marks & Evaluation Management | KIST Portal</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+</head>
+<body>
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+  <div class="portal-layout">
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Owner / Admin</div>
+        </div>
+      </div>
+      <ul class="sidebar-nav">
+        <li class="sidebar-item"><a href="dashboard.html" class="sidebar-link"><span class="sidebar-icon">📊</span><span>Dashboard</span></a></li>
+        <li class="sidebar-item"><a href="examinations.html" class="sidebar-link"><span class="sidebar-icon">📋</span><span>Examinations</span></a></li>
+        <li class="sidebar-item"><a href="marks.html" class="sidebar-link active"><span class="sidebar-icon">📝</span><span>Marks Entry</span></a></li>
+        <li class="sidebar-item"><a href="results.html" class="sidebar-link"><span class="sidebar-icon">🏆</span><span>Semester Results</span></a></li>
+        <li class="sidebar-item"><a href="backlogs.html" class="sidebar-link"><span class="sidebar-icon">⚠️</span><span>Backlogs Ledger</span></a></li>
+      </ul>
+    </aside>
+
+    <div class="portal-main">
+      <header class="portal-header">
+        <div>
+          <h1 class="page-title">Marks & Evaluation Management</h1>
+          <p class="text-muted" style="font-size: 0.875rem;">Audit, verify, correct, and publish student mark rosters</p>
+        </div>
+        <div>
+          <span class="badge badge-primary">Admin Control</span>
+        </div>
+      </header>
+
+      <main class="portal-content">
+        <!-- Filter Controls Card -->
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <h2 style="font-size: 1rem; font-weight: 700; margin-bottom: 1rem; color: var(--kist-primary);">Filter & Search Records</h2>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+            <div>
+              <label style="display: block; font-size: 0.8125rem; font-weight: 600; margin-bottom: 0.3rem;">Lifecycle Status</label>
+              <select id="filter-status" class="form-control">
+                <option value="">All Statuses</option>
+                <option value="DRAFT">DRAFT</option>
+                <option value="SUBMITTED">SUBMITTED</option>
+                <option value="VERIFIED">VERIFIED</option>
+                <option value="PUBLISHED">PUBLISHED</option>
+              </select>
+            </div>
+            <div>
+              <label style="display: block; font-size: 0.8125rem; font-weight: 600; margin-bottom: 0.3rem;">Result</label>
+              <select id="filter-result" class="form-control">
+                <option value="">All Results</option>
+                <option value="PASS">PASS</option>
+                <option value="FAIL">FAIL</option>
+              </select>
+            </div>
+            <div style="display: flex; align-items: flex-end; gap: 0.5rem;">
+              <button id="btn-apply-filters" class="btn btn-primary" style="height: 40px; flex: 1;">🔍 Filter</button>
+              <button id="btn-publish-all" class="btn btn-outline" style="height: 40px; color: #166534;">🚀 Bulk Publish</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="alert-msg" style="display: none; padding: 1rem; border-radius: var(--radius-sm); margin-bottom: 1rem;"></div>
+
+        <!-- Marks Data Table -->
+        <div class="card">
+          <div style="overflow-x: auto;">
+            <table class="table" style="width: 100%;">
+              <thead>
+                <tr style="border-bottom: 2px solid var(--border-color); text-align: left;">
+                  <th style="padding: 10px;">ID</th>
+                  <th style="padding: 10px;">Student</th>
+                  <th style="padding: 10px;">Subject</th>
+                  <th style="padding: 10px;">Exam</th>
+                  <th style="padding: 10px; text-align: center;">Total / Max</th>
+                  <th style="padding: 10px; text-align: center;">Grade</th>
+                  <th style="padding: 10px; text-align: center;">Result</th>
+                  <th style="padding: 10px; text-align: center;">Status</th>
+                  <th style="padding: 10px; text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="marks-table-body">
+                <tr><td colspan="9" style="text-align: center; padding: 2rem;">Loading marks ledger...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../scripts/app.js"></script>
+  <script src="../scripts/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const token = localStorage.getItem('kist_portal_token') || sessionStorage.getItem('kist_portal_token');
+      if (!token) { window.location.href = '../login.html'; return; }
+
+      await loadMarks();
+
+      document.getElementById('btn-apply-filters').addEventListener('click', loadMarks);
+      document.getElementById('btn-publish-all').addEventListener('click', bulkPublishVerified);
+    });
+
+    async function loadMarks() {
+      const status = document.getElementById('filter-status').value;
+      const resultStatus = document.getElementById('filter-result').value;
+
+      const params = new URLSearchParams();
+      if (status) params.append('status', status);
+      if (resultStatus) params.append('resultStatus', resultStatus);
+
+      try {
+        const res = await fetch(`/api/marks?${params.toString()}`, {
+          headers: { 'Authorization': `Bearer ${getToken()}` }
+        });
+        const data = await res.json();
+        const tbody = document.getElementById('marks-table-body');
+        tbody.innerHTML = '';
+
+        if (data.success && data.data && data.data.length > 0) {
+          window.currentMarksList = data.data;
+          data.data.forEach(m => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td style="padding: 10px; font-weight: 600; font-size: 0.8125rem;">${m.marksId || m._id}</td>
+              <td style="padding: 10px;">
+                <div><strong>${m.studentId?.firstName || ''} ${m.studentId?.lastName || ''}</strong></div>
+                <div class="text-muted" style="font-size: 0.75rem;">Roll: ${m.studentId?.rollNumber || m.studentId?.studentId || 'N/A'}</div>
+              </td>
+              <td style="padding: 10px;">${m.subjectId?.subjectCode || ''} - ${m.subjectId?.subjectName || ''}</td>
+              <td style="padding: 10px;">${m.examinationId?.title || 'Examination'}</td>
+              <td style="padding: 10px; text-align: center; font-weight: 700;">${m.totalMarks} / ${m.maximumMarks}</td>
+              <td style="padding: 10px; text-align: center; font-weight: 700;">${m.grade}</td>
+              <td style="padding: 10px; text-align: center;">
+                <span class="badge" style="background: ${m.resultStatus === 'PASS' ? '#dcfce7; color: #166534' : '#fee2e2; color: #991b1b'};">${m.resultStatus}</span>
+              </td>
+              <td style="padding: 10px; text-align: center;">
+                <span class="badge badge-secondary">${m.status}</span>
+              </td>
+              <td style="padding: 10px; text-align: right;">
+                ${m.status !== 'PUBLISHED' ? `<button class="btn btn-sm btn-primary" onclick="publishSingleMark('${m._id}')">Publish</button>` : `<button class="btn btn-sm btn-outline" onclick="unpublishSingleMark('${m._id}')">Unpublish</button>`}
+              </td>
+            `;
+            tbody.appendChild(tr);
+          });
+        } else {
+          tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; padding: 2rem;" class="text-muted">No marks records matching criteria.</td></tr>';
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function publishSingleMark(id) {
+      try {
+        const res = await fetch(`/api/marks/${id}/status`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${getToken()}` },
+          body: JSON.stringify({ status: 'PUBLISHED' })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showAlert('Mark entry successfully published to student portal!', 'success');
+          loadMarks();
+        } else {
+          showAlert(data.message, 'danger');
+        }
+      } catch (err) {
+        showAlert(err.message, 'danger');
+      }
+    }
+
+    async function unpublishSingleMark(id) {
+      try {
+        const res = await fetch(`/api/marks/${id}/status`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${getToken()}` },
+          body: JSON.stringify({ status: 'VERIFIED' })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showAlert('Mark entry unpublished.', 'warning');
+          loadMarks();
+        }
+      } catch (err) {
+        showAlert(err.message, 'danger');
+      }
+    }
+
+    async function bulkPublishVerified() {
+      if (!window.currentMarksList || window.currentMarksList.length === 0) return;
+      const unpub = window.currentMarksList.filter(m => m.status !== 'PUBLISHED').map(m => m._id);
+      if (unpub.length === 0) {
+        showAlert('All currently displayed marks are already published.', 'warning');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/marks/bulk-status', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${getToken()}` },
+          body: JSON.stringify({ markIds: unpub, status: 'PUBLISHED' })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showAlert(`Successfully published ${data.modifiedCount} records!`, 'success');
+          loadMarks();
+        }
+      } catch (err) {
+        showAlert(err.message, 'danger');
+      }
+    }
+
+    function showAlert(msg, type) {
+      const box = document.getElementById('alert-msg');
+      box.style.display = 'block';
+      box.textContent = msg;
+      box.style.background = type === 'success' ? '#dcfce7' : type === 'warning' ? '#fef9c3' : '#fee2e2';
+      box.style.color = type === 'success' ? '#15803d' : type === 'warning' ? '#854d0e' : '#991b1b';
+    }
+
+    function getToken() {
+      return localStorage.getItem('kist_portal_token') || sessionStorage.getItem('kist_portal_token');
+    }
+  </script>
+</body>
+</html>

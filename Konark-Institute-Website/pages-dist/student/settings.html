@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Account Settings | KIST Digital College Portal</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+</head>
+<body>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Student Portal</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="profile.html" class="sidebar-link">
+            <span class="sidebar-icon">👤</span>
+            <span>My Profile</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="academic.html" class="sidebar-link">
+            <span class="sidebar-icon">🏛️</span>
+            <span>Academic Information</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="subjects.html" class="sidebar-link">
+            <span class="sidebar-icon">📚</span>
+            <span>Subjects</span>
+          </a>
+        </li>
+
+        <!-- Future modules -->
+        <li class="sidebar-item">
+          <a href="javascript:void(0)" class="sidebar-link disabled" style="opacity: 0.55; cursor: not-allowed;" title="Scheduled for Phase 13">
+            <span class="sidebar-icon">📢</span>
+            <span>Notices</span>
+            <span class="sidebar-tag">Coming Soon</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="javascript:void(0)" class="sidebar-link disabled" style="opacity: 0.55; cursor: not-allowed;">
+            <span class="sidebar-icon">📝</span>
+            <span>Assignments</span>
+            <span class="sidebar-tag">Coming Soon</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="javascript:void(0)" class="sidebar-link disabled" style="opacity: 0.55; cursor: not-allowed;">
+            <span class="sidebar-icon">📅</span>
+            <span>Attendance</span>
+            <span class="sidebar-tag">Coming Soon</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="javascript:void(0)" class="sidebar-link disabled" style="opacity: 0.55; cursor: not-allowed;">
+            <span class="sidebar-icon">✍️</span>
+            <span>Examination</span>
+            <span class="sidebar-tag">Coming Soon</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="javascript:void(0)" class="sidebar-link disabled" style="opacity: 0.55; cursor: not-allowed;">
+            <span class="sidebar-icon">📑</span>
+            <span>Results</span>
+            <span class="sidebar-tag">Coming Soon</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="javascript:void(0)" class="sidebar-link disabled" style="opacity: 0.55; cursor: not-allowed;">
+            <span class="sidebar-icon">📖</span>
+            <span>Study Materials</span>
+            <span class="sidebar-tag">Coming Soon</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="javascript:void(0)" class="sidebar-link disabled" style="opacity: 0.55; cursor: not-allowed;">
+            <span class="sidebar-icon">💬</span>
+            <span>Discussion</span>
+            <span class="sidebar-tag">Coming Soon</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="settings.html" class="sidebar-link active">
+            <span class="sidebar-icon">⚙️</span>
+            <span>Settings</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <a href="#" class="sidebar-link" data-action="logout" style="color: #fca5a5;">
+          <span class="sidebar-icon">🚪</span>
+          <span>Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="portal-main">
+      <header class="portal-topbar">
+        <div class="portal-topbar-left">
+          <button class="mobile-sidebar-toggle" id="btn-toggle-sidebar" aria-label="Toggle sidebar">
+            ☰
+          </button>
+          <h1 class="portal-page-title">Account Settings & Security</h1>
+        </div>
+
+        <div class="portal-topbar-right">
+          <button id="theme-toggle" class="btn btn-sm btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">
+            🌙 Dark
+          </button>
+          <div class="user-badge-pill">
+            <div class="user-avatar-tiny">🎓</div>
+            <span class="user-name-text" data-user-name style="font-weight: 600; font-size: 0.8125rem;">Student</span>
+            <span class="badge badge-role">STUDENT</span>
+          </div>
+          <button class="btn btn-sm btn-danger" data-action="logout">Logout</button>
+        </div>
+      </header>
+
+      <main class="portal-content">
+
+        <!-- Account Overview Card -->
+        <div class="card" style="margin-bottom: 2rem;">
+          <div class="card-header">
+            <h3 class="card-title">Student Account Profile</h3>
+          </div>
+          <div class="card-body">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+              <div>
+                <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Full Name</span>
+                <div style="font-size: 1rem; font-weight: 700; margin-top: 0.25rem;" id="set-name">—</div>
+              </div>
+              <div>
+                <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Student ID</span>
+                <div style="font-size: 1rem; font-weight: 700; font-family: monospace; color: var(--kist-primary); margin-top: 0.25rem;" id="set-id">—</div>
+              </div>
+              <div>
+                <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Login Email (User ID)</span>
+                <div style="font-size: 1rem; font-weight: 600; margin-top: 0.25rem;" id="set-email">—</div>
+              </div>
+              <div>
+                <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Assigned Role</span>
+                <div style="margin-top: 0.25rem;"><span class="badge badge-role">STUDENT</span></div>
+              </div>
+              <div>
+                <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Portal Status</span>
+                <div style="margin-top: 0.25rem;"><span class="badge badge-active" id="set-status">ACTIVE</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Change Password Card (POST /api/auth/change-password) -->
+        <div class="card" style="margin-bottom: 2rem; max-width: 640px;">
+          <div class="card-header">
+            <h3 class="card-title">Change Account Password</h3>
+          </div>
+          <div class="card-body">
+            <p style="color: var(--text-muted); font-size: 0.875rem; margin-top: 0;">
+              Ensure your account is using a long, random password to stay secure. Password must be at least 6 characters long.
+            </p>
+
+            <div id="pwd-alert" style="display: none; margin-bottom: 1.25rem;" class="alert"></div>
+
+            <form id="form-change-password">
+              <div class="form-group">
+                <label class="form-label" for="currentPassword">Current Password *</label>
+                <input type="password" id="currentPassword" name="currentPassword" class="form-control" required placeholder="Enter current password">
+              </div>
+
+              <div class="form-group" style="margin-top: 1rem;">
+                <label class="form-label" for="newPassword">New Password *</label>
+                <input type="password" id="newPassword" name="newPassword" class="form-control" required minlength="6" placeholder="At least 6 characters">
+                <small style="color: var(--text-muted); font-size: 0.75rem;">Minimum 6 characters. Use letters, numbers, and symbols.</small>
+              </div>
+
+              <div class="form-group" style="margin-top: 1rem;">
+                <label class="form-label" for="confirmPassword">Confirm New Password *</label>
+                <input type="password" id="confirmPassword" name="confirmPassword" class="form-control" required minlength="6" placeholder="Re-type new password">
+              </div>
+
+              <div style="display: flex; gap: 0.75rem; margin-top: 1.5rem; align-items: center;">
+                <button type="submit" class="btn btn-primary" id="btn-submit-pwd">
+                  Update Password
+                </button>
+                <button type="reset" class="btn btn-outline">
+                  Clear
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Session & Logout Card -->
+        <div class="card" style="max-width: 640px;">
+          <div class="card-header">
+            <h3 class="card-title">Session Management</h3>
+          </div>
+          <div class="card-body">
+            <p style="font-size: 0.875rem; color: var(--text-muted); margin-top: 0;">
+              Log out of your current session on this device. You will need to enter your Student ID / Email and password to log in again.
+            </p>
+            <button class="btn btn-danger" data-action="logout">
+              Log Out of Student Portal
+            </button>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="../scripts/api.js"></script>
+  <script src="../scripts/auth.js"></script>
+  <script src="../scripts/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      // 1. Enforce STUDENT role
+      if (!window.auth.protectPage('STUDENT')) return;
+      window.auth.populateDashboardUI();
+
+      const user = window.auth.getCurrentUser();
+      if (user) {
+        document.getElementById('set-name').textContent = user.name || 'Student';
+        document.getElementById('set-id').textContent = user.userId || '—';
+        document.getElementById('set-email').textContent = user.email || '—';
+      }
+
+      // Fetch live student profile to ensure fresh details
+      try {
+        const res = await api.get('/api/students/me');
+        if (res.success && res.student) {
+          const s = res.student;
+          document.getElementById('set-name').textContent = s.name;
+          document.getElementById('set-id').textContent = s.studentId;
+          document.getElementById('set-email').textContent = s.email;
+          document.getElementById('set-status').textContent = s.status || s.studentStatus || 'ACTIVE';
+        }
+      } catch (e) {
+        // Handled gracefully with fallback data
+      }
+
+      // Handle Change Password Form
+      const pwdForm = document.getElementById('form-change-password');
+      const pwdAlert = document.getElementById('pwd-alert');
+      const submitBtn = document.getElementById('btn-submit-pwd');
+
+      pwdForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        pwdAlert.style.display = 'none';
+
+        const currentPassword = document.getElementById('currentPassword').value;
+        const newPassword = document.getElementById('newPassword').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
+
+        if (newPassword.length < 6) {
+          showPwdAlert('New password must be at least 6 characters long.', 'danger');
+          return;
+        }
+
+        if (newPassword !== confirmPassword) {
+          showPwdAlert('New password and confirmation password do not match.', 'danger');
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Updating Password...';
+
+        try {
+          const res = await api.post('/api/auth/change-password', {
+            currentPassword,
+            newPassword,
+            confirmPassword,
+          });
+
+          if (res.success) {
+            showPwdAlert(res.message || 'Password changed successfully! Please use your new password next time you log in.', 'success');
+            pwdForm.reset();
+          } else {
+            showPwdAlert(res.message || 'Failed to update password.', 'danger');
+          }
+        } catch (err) {
+          showPwdAlert(err.message || 'An error occurred while updating password.', 'danger');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Update Password';
+        }
+      });
+
+      function showPwdAlert(msg, type) {
+        pwdAlert.className = `alert alert-${type}`;
+        pwdAlert.textContent = msg;
+        pwdAlert.style.display = 'block';
+      }
+
+      // Mobile sidebar drawer toggler
+      const sidebar = document.getElementById('portal-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      const toggleBtn = document.getElementById('btn-toggle-sidebar');
+
+      if (toggleBtn && sidebar && backdrop) {
+        toggleBtn.addEventListener('click', () => {
+          sidebar.classList.toggle('show');
+          backdrop.classList.toggle('show');
+        });
+        backdrop.addEventListener('click', () => {
+          sidebar.classList.remove('show');
+          backdrop.classList.remove('show');
+        });
+      }
+    });
+  </script>
+</body>
+</html>

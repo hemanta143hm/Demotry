@@ -1,0 +1,1103 @@
+import bcrypt from "bcryptjs";
+import { handleStep6 } from "./step6.js";
+import { handleStep7 } from "./step7.js";
+import { handleStep8 } from "./step8.js";
+import { handleStep11 } from "./step11.js";
+import { handleStep12 } from "./step12.js";
+
+/**
+ * ==============================================================================
+ * KIST DIGITAL COLLEGE PORTAL PRO — CLOUDFLARE WORKERS PRODUCTION BACKEND
+ * ==============================================================================
+ * Stack: Cloudflare Workers + Cloudflare D1 + Google Drive API
+ * Target architecture only; legacy feature parity and data migration are still in progress.
+ * ==============================================================================
+ */
+
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    const path = url.pathname;
+
+    // CORS is an allow-list. Native Android clients without an Origin header
+    // can still call the API using their bearer token.
+    const requestOrigin = request.headers.get('Origin');
+    const allowedOrigins = String(env.ALLOWED_ORIGINS || env.ALLOWED_ORIGIN || '')
+      .split(',').map((value) => value.trim()).filter(Boolean);
+    const originAllowed = !requestOrigin || allowedOrigins.includes(requestOrigin);
+    const corsHeaders = {
+      'Vary': 'Origin',
+      'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-kist-token',
+      'Access-Control-Max-Age': '86400',
+    };
+    if (requestOrigin && originAllowed) corsHeaders['Access-Control-Allow-Origin'] = requestOrigin;
+
+    if (request.method === 'OPTIONS') {
+      return new Response(null, { status: originAllowed ? 204 : 403, headers: corsHeaders });
+    }
+    if (!originAllowed) {
+      return jsonResponse({ success: false, message: 'Origin is not allowed.' }, 403, corsHeaders);
+    }
+
+    try {
+      // 1. Health Check
+      if (path === '/api/health' || path === '/health') {
+        let dbStatus = 'connected';
+        let tableCount = 0;
+        try {
+          const res = await env.DB.prepare("SELECT count(*) as cnt FROM sqlite_master WHERE type='table'").first();
+          tableCount = res ? res.cnt : 0;
+        } catch (dbErr) {
+          dbStatus = `error: ${dbErr.message}`;
+        }
+
+        return jsonResponse(
+          {
+            success: true,
+            service: 'KIST Digital College Portal Worker API',
+            status: 'ONLINE',
+            database: dbStatus,
+            tablesCount: tableCount,
+            storage: 'GOOGLE_DRIVE_API',
+            environment: env.ENVIRONMENT || 'production',
+            timestamp: new Date().toISOString(),
+          },
+          200,
+          corsHeaders
+        );
+      }
+
+      // 2. Authentication: canonical d1_user accounts + persistent sessions.
+      if (path === '/api/auth/login' && request.method === 'POST') {
+        const body = await request.json();
+        const identifier = String(body.identifier || body.email || body.userId || '').trim();
+        const password = body.password;
+        const roleHint = String(body.role || '').trim().toUpperCase();
+        if (!identifier || typeof password !== 'string' || !password) {
+          return jsonResponse({ success: false, message: 'Email/User ID and password are required.' }, 400, corsHeaders);
+        }
+        if (identifier.length > 254 || password.length > 256) return jsonResponse({ success: false, message: 'Invalid credentials.' }, 400, corsHeaders);
+        if (!env.JWT_SECRET || env.JWT_SECRET.length < 32) return jsonResponse({ success: false, message: 'Authentication service is not configured securely.' }, 503, corsHeaders);
+        const normalized = identifier.toLowerCase();
+        const ip = request.headers.get('cf-connecting-ip') || null;
+        const ua = request.headers.get('user-agent') || '';
+        const recentFailures = await env.DB.prepare("SELECT count(*) AS total FROM login_attempts WHERE success = 0 AND created_at >= datetime('now','-15 minutes') AND (lower(email) = ? OR (? IS NOT NULL AND ip_address = ?))").bind(normalized,ip,ip).first();
+        if ((recentFailures?.total || 0) >= 10) {
+          return jsonResponse({success:false,message:'Too many sign-in attempts. Please wait 15 minutes and try again.'},429,corsHeaders);
+        }
+        const user = await env.DB.prepare('SELECT id, user_id, name, email, password_hash, role, status, profile_photo, must_change_password FROM d1_user WHERE lower(email) = ? OR upper(user_id) = upper(?) LIMIT 1').bind(normalized, identifier).first();
+        if (!user || !(await verifyPasswordHash(password, user.password_hash))) {
+          await logLoginAttempt(env, normalized, ip || 'unknown', false, 'INVALID_CREDENTIALS', ua);
+          await checkAndTriggerSecurityAlert(env, normalized, ip || 'unknown');
+          return jsonResponse({ success: false, message: 'Invalid email/User ID or password.' }, 401, corsHeaders);
+        }
+        if (user.status !== 'ACTIVE') {
+          await logLoginAttempt(env, normalized, ip || 'unknown', false, 'ACCOUNT_NOT_ACTIVE', ua);
+          return jsonResponse({ success: false, message: 'Your account is not active. Contact the college administration.' }, 403, corsHeaders);
+        }
+        if (roleHint && roleHint !== user.role) return jsonResponse({ success: false, message: 'Account role does not match the selected role.' }, 403, corsHeaders);
+        const now = new Date();
+        const expiresAt = new Date(now.getTime() + 24 * 60 * 60 * 1000).toISOString();
+        const sessionId = crypto.randomUUID();
+        const tokenId = crypto.randomUUID();
+        const token = await generateHmacJwt({ userId: user.id, userKey: user.user_id, email: user.email, role: user.role, name: user.name, sessionId, jti: tokenId }, env.JWT_SECRET);
+        await env.DB.batch([
+          env.DB.prepare('INSERT INTO auth_sessions (id,user_id,token_id,created_at,expires_at,ip_address,user_agent) VALUES (?,?,?,?,?,?,?)').bind(sessionId,user.id,tokenId,now.toISOString(),expiresAt,ip,ua.slice(0,500)),
+          env.DB.prepare('UPDATE d1_user SET last_login = ?, updated_at = ? WHERE id = ?').bind(now.toISOString(),now.toISOString(),user.id),
+          env.DB.prepare('INSERT INTO auth_security_events (id,user_id,event_type,ip_address,user_agent,details_json) VALUES (?,?,?,?,?,?)').bind(crypto.randomUUID(),user.id,'LOGIN_SUCCESS',ip,ua.slice(0,500),'{}')
+        ]);
+        await logLoginAttempt(env, normalized, ip || 'unknown', true, null, ua);
+        return jsonResponse({ success:true, message:'Login successful', token, user:{ id:user.id, _id:user.id, userId:user.user_id, name:user.name, email:user.email, role:user.role, status:user.status, profilePhoto:user.profile_photo || '', mustChangePassword:!!user.must_change_password } },200,corsHeaders);
+      }
+
+      // Password recovery for STUDENT and TEACHER accounts. Tokens are stored
+      // only as SHA-256 hashes, expire after 15 minutes, and are single-use.
+      if (path === '/api/auth/forgot-password' && request.method === 'POST') {
+        const body = await request.json();
+        const identifier = String(body.identifier || body.email || body.userId || '').trim();
+        const roleHint = String(body.role || '').trim().toUpperCase();
+        if (!identifier || identifier.length > 254) return jsonResponse({success:false,message:'Registered email address or User ID is required.'},400,corsHeaders);
+        if (roleHint === 'OWNER' || (roleHint && !['STUDENT','TEACHER'].includes(roleHint))) return jsonResponse({success:false,message:'This account type must use its designated recovery process.'},400,corsHeaders);
+        const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+        const recent = await env.DB.prepare("SELECT count(*) AS n FROM auth_recovery_attempts WHERE ip_address=? AND created_at >= datetime('now','-15 minutes')").bind(ip).first();
+        if ((recent?.n || 0) >= 5) return jsonResponse({success:false,message:'Too many recovery requests. Try again later.'},429,corsHeaders);
+        await env.DB.prepare('INSERT INTO auth_recovery_attempts (id,ip_address,identifier_hash,flow) VALUES (?,?,?,?)').bind(crypto.randomUUID(),ip,await sha256Hex(identifier.toLowerCase()),'FORGOT_PASSWORD').run();
+        const user = await env.DB.prepare("SELECT id,user_id,name,email,role,status FROM d1_user WHERE (lower(email)=lower(?) OR upper(user_id)=upper(?)) AND role IN ('STUDENT','TEACHER') LIMIT 1").bind(identifier,identifier).first();
+        // Always return the same public response to avoid account enumeration.
+        const generic = {success:true,message:'If an eligible account matches, password reset instructions will be sent to its registered email.'};
+        if (!user || user.status !== 'ACTIVE' || (roleHint && roleHint !== user.role)) return jsonResponse(generic,200,corsHeaders);
+        if (!env.RESEND_API_KEY || !env.EMAIL_FROM || !env.APP_URL) {
+          return jsonResponse({success:false,message:'Password recovery email is not configured. Contact the college administrator.'},503,corsHeaders);
+        }
+        const rawToken = [...crypto.getRandomValues(new Uint8Array(32))].map(x=>x.toString(16).padStart(2,'0')).join('');
+        const tokenHash = await sha256Hex(rawToken);
+        const now = new Date();
+        const expires = new Date(now.getTime()+15*60*1000).toISOString();
+        await env.DB.batch([
+          env.DB.prepare('UPDATE kist_password_reset_tokens SET used=1,used_at=? WHERE user_id=? AND used=0').bind(now.toISOString(),user.id),
+          env.DB.prepare('INSERT INTO kist_password_reset_tokens (id,user_id,email,role,token_hash,expires_at) VALUES (?,?,?,?,?,?)').bind(crypto.randomUUID(),user.id,user.email,user.role,tokenHash,expires)
+        ]);
+        const portal = String(env.APP_URL).replace(/\/$/,'');
+        const resetLink = `${portal}/forgot-password.html?token=${encodeURIComponent(rawToken)}&role=${encodeURIComponent(user.role)}`;
+        const emailResponse = await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${env.RESEND_API_KEY}`,'Content-Type':'application/json'},body:JSON.stringify({from:env.EMAIL_FROM,to:[user.email],subject:'KIST Portal password reset',html:`<p>Hello ${escapeHtml(user.name || 'KIST user')},</p><p>Use this one-time link to reset your KIST Portal password:</p><p><a href="${resetLink}">Reset password</a></p><p>This link expires in 15 minutes and can be used once. If you did not request it, ignore this email.</p>`})});
+        if (!emailResponse.ok) {
+          await env.DB.prepare('UPDATE kist_password_reset_tokens SET used=1,used_at=? WHERE token_hash=?').bind(new Date().toISOString(),tokenHash).run();
+          console.error('Password reset email provider returned non-success status:',emailResponse.status);
+          return jsonResponse({success:false,message:'Unable to send recovery email right now. Please try later.'},502,corsHeaders);
+        }
+        return jsonResponse(generic,200,corsHeaders);
+      }
+
+      if (path === '/api/auth/verify-reset-token' && request.method === 'POST') {
+        const body = await request.json();
+        const rawToken = String(body.token || '').trim();
+        if (!/^[a-f0-9]{64}$/i.test(rawToken)) return jsonResponse({success:false,message:'Invalid or expired password reset token.'},400,corsHeaders);
+        const record = await env.DB.prepare("SELECT email,role,expires_at FROM kist_password_reset_tokens WHERE token_hash=? AND used=0 AND expires_at>? LIMIT 1").bind(await sha256Hex(rawToken),new Date().toISOString()).first();
+        if (!record) return jsonResponse({success:false,message:'Invalid or expired password reset token.'},400,corsHeaders);
+        return jsonResponse({success:true,valid:true,email:maskEmail(record.email),role:record.role,message:'Reset token is valid.'},200,corsHeaders);
+      }
+
+      if (path === '/api/auth/reset-password' && request.method === 'POST') {
+        const body = await request.json();
+        const rawToken = String(body.token || '').trim();
+        const newPassword = body.newPassword;
+        if (!/^[a-f0-9]{64}$/i.test(rawToken) || typeof newPassword !== 'string' || newPassword.length < 8 || newPassword.length > 128) return jsonResponse({success:false,message:'A valid reset token and password of 8–128 characters are required.'},400,corsHeaders);
+        if (body.confirmPassword && body.confirmPassword !== newPassword) return jsonResponse({success:false,message:'Password confirmation does not match.'},400,corsHeaders);
+        const tokenHash = await sha256Hex(rawToken);
+        const record = await env.DB.prepare("SELECT id,user_id,role FROM kist_password_reset_tokens WHERE token_hash=? AND used=0 AND expires_at>? LIMIT 1").bind(tokenHash,new Date().toISOString()).first();
+        if (!record || !['STUDENT','TEACHER'].includes(record.role)) return jsonResponse({success:false,message:'Invalid or expired password reset token.'},400,corsHeaders);
+        const user = await env.DB.prepare("SELECT id,status FROM d1_user WHERE id=? AND role=?").bind(record.user_id,record.role).first();
+        if (!user || user.status !== 'ACTIVE') return jsonResponse({success:false,message:'Account is not eligible for password reset.'},403,corsHeaders);
+        const now = new Date().toISOString();
+        const hash = await bcrypt.hash(newPassword,12);
+        const results = await env.DB.batch([
+          env.DB.prepare('UPDATE kist_password_reset_tokens SET used=1,used_at=? WHERE id=? AND used=0 AND expires_at>?').bind(now,record.id,now),
+          env.DB.prepare('UPDATE d1_user SET password_hash=?,password_changed_at=?,must_change_password=0,updated_at=? WHERE id=? AND status=\'ACTIVE\' AND EXISTS (SELECT 1 FROM kist_password_reset_tokens WHERE id=? AND used=1 AND used_at=?)').bind(hash,now,now,user.id,record.id,now),
+          env.DB.prepare('UPDATE auth_sessions SET revoked_at=? WHERE user_id=? AND revoked_at IS NULL').bind(now,user.id),
+          env.DB.prepare('INSERT INTO auth_security_events (id,user_id,event_type,ip_address,details_json) VALUES (?,?,?,?,?)').bind(crypto.randomUUID(),user.id,'PASSWORD_RESET',request.headers.get('cf-connecting-ip'),'{}')
+        ]);
+        if (!Number(results?.[1]?.meta?.changes || 0)) return jsonResponse({success:false,message:'Reset token is invalid, expired, or already used.'},400,corsHeaders);
+        return jsonResponse({success:true,message:'Password reset successfully. Please sign in with your new password.'},200,corsHeaders);
+      }
+
+      if (path === '/api/auth/recover-owner-password' && request.method === 'POST') {
+        const body = await request.json();
+        const email = String(body.email || '').trim().toLowerCase();
+        const recoveryToken = String(body.recoveryToken || '').trim();
+        const newPassword = body.newPassword;
+        if (!email || !recoveryToken || typeof newPassword !== 'string' || newPassword.length < 12 || newPassword.length > 128) return jsonResponse({success:false,message:'Owner email, recovery token, and a password of 12–128 characters are required.'},400,corsHeaders);
+        if (body.confirmPassword && body.confirmPassword !== newPassword) return jsonResponse({success:false,message:'Password confirmation does not match.'},400,corsHeaders);
+        if (!env.OWNER_RECOVERY_TOKEN || env.OWNER_RECOVERY_TOKEN.length < 32) return jsonResponse({success:false,message:'Owner recovery is not configured.'},503,corsHeaders);
+        const recoveryIp = request.headers.get('cf-connecting-ip') || 'unknown';
+        const recoveryRate = await env.DB.prepare("SELECT count(*) AS n FROM auth_recovery_attempts WHERE ip_address=? AND flow='OWNER_RECOVERY' AND created_at >= datetime('now','-60 minutes')").bind(recoveryIp).first();
+        if ((recoveryRate?.n || 0) >= 3) return jsonResponse({success:false,message:'Too many owner recovery attempts. Try again later.'},429,corsHeaders);
+        await env.DB.prepare('INSERT INTO auth_recovery_attempts (id,ip_address,identifier_hash,flow) VALUES (?,?,?,?)').bind(crypto.randomUUID(),recoveryIp,await sha256Hex(email),'OWNER_RECOVERY').run();
+        const suppliedHash = await sha256Hex(recoveryToken);
+        const expectedHash = await sha256Hex(env.OWNER_RECOVERY_TOKEN);
+        if (!constantTimeEqual(suppliedHash,expectedHash)) return jsonResponse({success:false,message:'Invalid recovery credentials.'},403,corsHeaders);
+        const tokenAlreadyUsed = await env.DB.prepare('SELECT id FROM owner_recovery_uses WHERE token_hash=?').bind(expectedHash).first();
+        if (tokenAlreadyUsed) return jsonResponse({success:false,message:'This owner recovery token has already been used. Rotate the configured secret.'},403,corsHeaders);
+        const owner = await env.DB.prepare("SELECT id FROM d1_user WHERE lower(email)=? AND role='OWNER' LIMIT 1").bind(email).first();
+        if (!owner) return jsonResponse({success:false,message:'Invalid recovery credentials.'},403,corsHeaders);
+        const now = new Date().toISOString();
+        const hash = await bcrypt.hash(newPassword,12);
+        const results = await env.DB.batch([
+          env.DB.prepare('INSERT INTO owner_recovery_uses (id,token_hash,owner_user_id,used_at) VALUES (?,?,?,?)').bind(crypto.randomUUID(),expectedHash,owner.id,now),
+          env.DB.prepare("UPDATE d1_user SET password_hash=?,password_changed_at=?,must_change_password=0,status='ACTIVE',updated_at=? WHERE id=? AND role='OWNER'").bind(hash,now,now,owner.id),
+          env.DB.prepare('UPDATE auth_sessions SET revoked_at=? WHERE user_id=? AND revoked_at IS NULL').bind(now,owner.id),
+          env.DB.prepare('INSERT INTO auth_security_events (id,user_id,event_type,ip_address,details_json) VALUES (?,?,?,?,?)').bind(crypto.randomUUID(),owner.id,'OWNER_PASSWORD_RECOVERED',request.headers.get('cf-connecting-ip'),'{}')
+        ]);
+        if (!Number(results?.[1]?.meta?.changes || 0)) return jsonResponse({success:false,message:'Owner account could not be recovered.'},404,corsHeaders);
+        return jsonResponse({success:true,message:'Owner password updated. Rotate OWNER_RECOVERY_TOKEN before any future recovery.'},200,corsHeaders);
+      }
+
+      if (path === '/api/auth/logout' && request.method === 'POST') {
+        const authUser = await verifyAuthToken(request.headers.get('Authorization'), env);
+        if (!authUser) return jsonResponse({success:false,message:'Unauthorized.'},401,corsHeaders);
+        const now = new Date().toISOString();
+        await env.DB.prepare('UPDATE auth_sessions SET revoked_at = ? WHERE id = ? AND revoked_at IS NULL').bind(now,authUser.sessionId).run();
+        await env.DB.prepare('INSERT INTO auth_security_events (id,user_id,event_type,ip_address,details_json) VALUES (?,?,?,?,?)').bind(crypto.randomUUID(),authUser.userId,'LOGOUT',request.headers.get('cf-connecting-ip'),'{}').run();
+        return jsonResponse({success:true,message:'Logged out successfully.'},200,corsHeaders);
+      }
+
+      if ((path === '/api/auth/me' || path === '/api/auth/verify-token') && request.method === 'GET') {
+        const authUser = await verifyAuthToken(request.headers.get('Authorization'), env);
+        if (!authUser) return jsonResponse({success:false,valid:false,message:'Unauthorized.'},401,corsHeaders);
+        const user = await env.DB.prepare('SELECT id,user_id,name,email,role,status,profile_photo,last_login,password_changed_at,must_change_password,created_at,updated_at FROM d1_user WHERE id = ?').bind(authUser.userId).first();
+        if (!user) return jsonResponse({success:false,message:'User not found.'},404,corsHeaders);
+        const safeUser = {id:user.id,_id:user.id,userId:user.user_id,name:user.name,email:user.email,role:user.role,status:user.status,profilePhoto:user.profile_photo || '',lastLogin:user.last_login,passwordChangedAt:user.password_changed_at,mustChangePassword:!!user.must_change_password,createdAt:user.created_at,updatedAt:user.updated_at};
+        return jsonResponse({success:true,valid:true,user:safeUser},200,corsHeaders);
+      }
+
+      if (path === '/api/auth/change-password' && request.method === 'POST') {
+        const authUser = await verifyAuthToken(request.headers.get('Authorization'), env);
+        if (!authUser) return jsonResponse({success:false,message:'Unauthorized.'},401,corsHeaders);
+        const body = await request.json();
+        if (typeof body.currentPassword !== 'string' || typeof body.newPassword !== 'string' || body.newPassword.length < 8 || body.newPassword.length > 128) return jsonResponse({success:false,message:'Current password and a new password of 8–128 characters are required.'},400,corsHeaders);
+        if (body.confirmPassword && body.confirmPassword !== body.newPassword) return jsonResponse({success:false,message:'Password confirmation does not match.'},400,corsHeaders);
+        const user = await env.DB.prepare('SELECT password_hash,status FROM d1_user WHERE id = ?').bind(authUser.userId).first();
+        if (!user || user.status !== 'ACTIVE') return jsonResponse({success:false,message:'Active user account not found.'},403,corsHeaders);
+        if (!(await verifyPasswordHash(body.currentPassword,user.password_hash))) return jsonResponse({success:false,message:'Current password is incorrect.'},400,corsHeaders);
+        const passwordHash = await bcrypt.hash(body.newPassword,12);
+        const now = new Date().toISOString();
+        await env.DB.batch([
+          env.DB.prepare('UPDATE d1_user SET password_hash=?,password_changed_at=?,must_change_password=0,updated_at=? WHERE id=?').bind(passwordHash,now,now,authUser.userId),
+          env.DB.prepare('UPDATE auth_sessions SET revoked_at=? WHERE user_id=? AND revoked_at IS NULL').bind(now,authUser.userId),
+          env.DB.prepare('INSERT INTO auth_security_events (id,user_id,event_type,ip_address,details_json) VALUES (?,?,?,?,?)').bind(crypto.randomUUID(),authUser.userId,'PASSWORD_CHANGED',request.headers.get('cf-connecting-ip'),'{}')
+        ]);
+        return jsonResponse({success:true,message:'Password changed. Please sign in again.'},200,corsHeaders);
+      }
+
+      // 3. Academic Years (ported from the existing Express controller)
+      if (path === '/api/academic-years' || path.startsWith('/api/academic-years/')) {
+        const authUser = await verifyAuthToken(request.headers.get('Authorization'), env);
+        if (!authUser) return jsonResponse({ success: false, message: 'Unauthorized.' }, 401, corsHeaders);
+        const ownerOnly = ['POST', 'PUT', 'PATCH'].includes(request.method);
+        if (ownerOnly && authUser.role !== 'OWNER') {
+          return jsonResponse({ success: false, message: 'Owner authorization required.' }, 403, corsHeaders);
+        }
+        const safeYear = (row) => row ? ({
+          _id: row.id, id: row.id, academicYearId: row.academic_year_id, name: row.name,
+          startDate: row.start_date, endDate: row.end_date, status: row.status,
+          isCurrent: Boolean(row.is_current), createdBy: row.created_by, updatedBy: row.updated_by,
+          createdAt: row.created_at, updatedAt: row.updated_at
+        }) : null;
+        const getById = async (key) => env.DB.prepare(
+          'SELECT * FROM academic_years WHERE id = ? OR upper(academic_year_id) = upper(?) LIMIT 1'
+        ).bind(key, key).first();
+        const validDate = (value) => typeof value === 'string' && !Number.isNaN(Date.parse(value));
+        const base = '/api/academic-years';
+
+        if (path === base && request.method === 'GET') {
+          const query = new URL(request.url).searchParams;
+          const where = []; const params = [];
+          const status = query.get('status');
+          const current = query.get('isCurrent');
+          const search = query.get('search');
+          if (status && status !== 'ALL') { where.push('status = ?'); params.push(status.toUpperCase()); }
+          if (current !== null && current !== '') { where.push('is_current = ?'); params.push(current === 'true' ? 1 : 0); }
+          if (search && search.trim()) { where.push('lower(name) LIKE ?'); params.push(`%${search.trim().toLowerCase()}%`); }
+          const sql = `SELECT * FROM academic_years ${where.length ? `WHERE ${where.join(' AND ')}` : ''} ORDER BY start_date DESC`;
+          const { results = [] } = await env.DB.prepare(sql).bind(...params).all();
+          return jsonResponse({ success: true, count: results.length, academicYears: results.map(safeYear) }, 200, corsHeaders);
+        }
+
+        if (path === `${base}/stats` && request.method === 'GET') {
+          if (authUser.role !== 'OWNER') return jsonResponse({ success: false, message: 'Owner authorization required.' }, 403, corsHeaders);
+          const stats = await env.DB.prepare(`SELECT count(*) AS total,
+            sum(CASE WHEN status = 'ACTIVE' THEN 1 ELSE 0 END) AS active,
+            sum(CASE WHEN status = 'INACTIVE' THEN 1 ELSE 0 END) AS inactive
+            FROM academic_years`).first();
+          const current = await env.DB.prepare('SELECT * FROM academic_years WHERE is_current = 1 LIMIT 1').first();
+          return jsonResponse({ success: true, stats: { total: stats?.total || 0, active: stats?.active || 0, inactive: stats?.inactive || 0, currentYear: safeYear(current) } }, 200, corsHeaders);
+        }
+
+        if (path === base && request.method === 'POST') {
+          const body = await request.json();
+          const errors = [];
+          if (typeof body.name !== 'string' || !/^\d{4}-\d{2}$/.test(body.name.trim())) errors.push('Academic year name must follow format YYYY-YY (e.g. 2026-27).');
+          if (!validDate(body.startDate)) errors.push('Start date is required and must be valid.');
+          if (!validDate(body.endDate)) errors.push('End date is required and must be valid.');
+          if (validDate(body.startDate) && validDate(body.endDate) && Date.parse(body.startDate) >= Date.parse(body.endDate)) errors.push('End date must be chronologically after start date.');
+          const status = String(body.status || 'ACTIVE').toUpperCase();
+          if (!['ACTIVE', 'INACTIVE'].includes(status)) errors.push('Status must be either ACTIVE or INACTIVE.');
+          if (errors.length) return jsonResponse({ success: false, message: errors[0], errors }, 400, corsHeaders);
+          const name = body.name.trim();
+          const yearId = String(body.academicYearId || `AY-${name.replace(/[^A-Za-z0-9]/g, '-').toUpperCase()}`).trim().toUpperCase();
+          const duplicate = await env.DB.prepare('SELECT id FROM academic_years WHERE lower(name) = lower(?) OR upper(academic_year_id) = upper(?) LIMIT 1').bind(name, yearId).first();
+          if (duplicate) return jsonResponse({ success: false, message: `Academic Year '${name}' or ID '${yearId}' already exists.` }, 409, corsHeaders);
+          const id = crypto.randomUUID(); const now = new Date().toISOString(); const current = body.isCurrent ? 1 : 0;
+          const statements = [];
+          if (current) statements.push(env.DB.prepare('UPDATE academic_years SET is_current = 0, updated_at = ? WHERE is_current = 1').bind(now));
+          statements.push(env.DB.prepare(`INSERT INTO academic_years (id, academic_year_id, name, start_date, end_date, status, is_current, created_by, updated_by, created_at, updated_at, legacy_data_json)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '{}')`).bind(id, yearId, name, body.startDate, body.endDate, status, current, authUser.email || authUser.userId, authUser.email || authUser.userId, now, now));
+          await env.DB.batch(statements);
+          const created = await getById(id);
+          return jsonResponse({ success: true, message: `Academic Year '${name}' created successfully.`, academicYear: safeYear(created) }, 201, corsHeaders);
+        }
+
+        const match = path.match(/^\/api\/academic-years\/([^/]+)(?:\/(status|current))?$/);
+        if (match) {
+          const key = decodeURIComponent(match[1]); const action = match[2] || '';
+          const existing = await getById(key);
+          if (!existing) return jsonResponse({ success: false, message: 'Academic Year not found.' }, 404, corsHeaders);
+          if (request.method === 'GET' && !action) return jsonResponse({ success: true, academicYear: safeYear(existing) }, 200, corsHeaders);
+          if (request.method === 'PUT' && !action) {
+            const body = await request.json(); const errors = [];
+            if (body.name !== undefined && (typeof body.name !== 'string' || !/^\d{4}-\d{2}$/.test(body.name.trim()))) errors.push('Academic year name must follow format YYYY-YY (e.g. 2026-27).');
+            if (body.startDate !== undefined && !validDate(body.startDate)) errors.push('Start date must be valid.');
+            if (body.endDate !== undefined && !validDate(body.endDate)) errors.push('End date must be valid.');
+            const start = body.startDate || existing.start_date; const end = body.endDate || existing.end_date;
+            if (Date.parse(start) >= Date.parse(end)) errors.push('End date must be chronologically after start date.');
+            if (body.status !== undefined && !['ACTIVE','INACTIVE'].includes(String(body.status).toUpperCase())) errors.push('Status must be either ACTIVE or INACTIVE.');
+            if (errors.length) return jsonResponse({ success: false, message: errors[0], errors }, 400, corsHeaders);
+            const name = body.name === undefined ? existing.name : body.name.trim();
+            const duplicate = await env.DB.prepare('SELECT id FROM academic_years WHERE lower(name) = lower(?) AND id != ? LIMIT 1').bind(name, existing.id).first();
+            if (duplicate) return jsonResponse({ success: false, message: `Academic Year '${name}' already exists.` }, 409, corsHeaders);
+            const now = new Date().toISOString(); const setCurrent = body.isCurrent === true;
+            const statements = [];
+            if (setCurrent) statements.push(env.DB.prepare('UPDATE academic_years SET is_current = 0, updated_at = ? WHERE id != ?').bind(now, existing.id));
+            statements.push(env.DB.prepare(`UPDATE academic_years SET name = ?, start_date = ?, end_date = ?, status = ?, is_current = ?, updated_by = ?, updated_at = ? WHERE id = ?`).bind(
+              name, start, end, String(body.status || existing.status).toUpperCase(), body.isCurrent === undefined ? existing.is_current : (body.isCurrent ? 1 : 0), authUser.email || authUser.userId, now, existing.id));
+            await env.DB.batch(statements);
+            return jsonResponse({ success: true, message: `Academic Year '${name}' updated successfully.`, academicYear: safeYear(await getById(existing.id)) }, 200, corsHeaders);
+          }
+          if (request.method === 'PATCH' && action === 'status') {
+            const body = await request.json(); const status = String(body.status || '').toUpperCase();
+            if (!['ACTIVE','INACTIVE'].includes(status)) return jsonResponse({ success: false, message: 'Status must be either ACTIVE or INACTIVE.' }, 400, corsHeaders);
+            await env.DB.prepare('UPDATE academic_years SET status = ?, updated_by = ?, updated_at = ? WHERE id = ?').bind(status, authUser.email || authUser.userId, new Date().toISOString(), existing.id).run();
+            return jsonResponse({ success: true, message: `Academic Year status changed to '${status}'.`, academicYear: safeYear(await getById(existing.id)) }, 200, corsHeaders);
+          }
+          if (request.method === 'PATCH' && action === 'current') {
+            const now = new Date().toISOString();
+            await env.DB.batch([
+              env.DB.prepare('UPDATE academic_years SET is_current = 0, updated_at = ? WHERE is_current = 1').bind(now),
+              env.DB.prepare("UPDATE academic_years SET is_current = 1, status = 'ACTIVE', updated_by = ?, updated_at = ? WHERE id = ?").bind(authUser.email || authUser.userId, now, existing.id)
+            ]);
+            return jsonResponse({ success: true, message: `'${existing.name}' is now set as the Current Academic Year.`, academicYear: safeYear(await getById(existing.id)) }, 200, corsHeaders);
+          }
+        }
+        return jsonResponse({ success: false, message: 'Academic Year route not found.' }, 404, corsHeaders);
+      }
+
+      // Step 4: D1-backed academic catalog APIs. All paths require a valid session;
+      // mutations are Owner-only. Input keys are explicitly mapped to SQL columns.
+      const academicResources = {
+        programs: {table:'d1_program', idField:'programId', prefix:'PRG', fields:{programId:'program_id',name:'name',shortName:'short_name',level:'level',durationYears:'duration_years',totalSemesters:'total_semesters',university:'university',description:'description',status:'status'}, required:['name','shortName','level','durationYears','totalSemesters'], search:['name','short_name','program_id'], stats:true},
+        departments: {table:'d1_department', idField:'departmentId', prefix:'DEPT', fields:{departmentId:'department_id',name:'name',shortName:'short_name',description:'description',programIds:'program_ids',status:'status'}, required:['name','shortName'], search:['name','short_name','department_id'], stats:true},
+        branches: {table:'d1_branch', idField:'branchId', prefix:'BR', fields:{branchId:'branch_id',name:'name',shortName:'short_name',code:'code',programId:'program_id',departmentId:'department_id',description:'description',status:'status'}, required:['name','shortName','code','programId','departmentId'], search:['name','short_name','code','branch_id'], stats:true},
+        semesters: {table:'d1_semester', idField:'semesterId', prefix:'SEM', fields:{semesterId:'semester_id',programId:'program_id',branchId:'branch_id',academicYearId:'academic_year_id',semesterNumber:'semester_number',semesterName:'semester_name',yearNumber:'year_number',status:'status'}, required:['programId','academicYearId','semesterNumber'], search:['semester_name','semester_id'], stats:true},
+        subjects: {table:'d1_subject', idField:'subjectId', prefix:'SUB', fields:{subjectId:'subject_id',subjectCode:'subject_code',subjectName:'subject_name',shortName:'short_name',programId:'program_id',departmentId:'department_id',branchId:'branch_id',semesterId:'semester_id',academicYearId:'academic_year_id',subjectType:'subject_type',credits:'credits',lectureHours:'lecture_hours',tutorialHours:'tutorial_hours',practicalHours:'practical_hours',totalHours:'total_hours',description:'description',status:'status'}, required:['subjectCode','subjectName','programId','branchId','subjectType','credits'], search:['subject_name','subject_code','subject_id'], stats:true},
+        curriculums: {table:'d1_curriculum', idField:'curriculumId', prefix:'CUR', fields:{curriculumId:'curriculum_id',programId:'program_id',branchId:'branch_id',academicYearId:'academic_year_id',semesterId:'semester_id',subjects:'subjects',version:'version',status:'status'}, required:['programId','branchId','academicYearId','semesterId'], search:['curriculum_id'], stats:true},
+        syllabus: {table:'d1_syllabus', idField:'syllabusId', prefix:'SYL', fields:{syllabusId:'syllabus_id',programId:'program_id',departmentId:'department_id',branchId:'branch_id',academicYearId:'academic_year_id',semesterId:'semester_id',subjectId:'subject_id',title:'title',description:'description',units:'units',referenceBooks:'reference_books',status:'status',version:'version'}, required:['programId','branchId','academicYearId','semesterId','subjectId','title'], search:['title','syllabus_id'], stats:true}
+      };
+      const academicMatch = path.match(/^\/api\/(programs|departments|branches|semesters|subjects|curriculums|syllabus)(?:\/([^/]+)(?:\/(status|duplicate))?)?$/);
+      if (academicMatch) {
+        const authUser = await verifyAuthToken(request.headers.get('Authorization') || request.headers.get('x-kist-token'), env);
+        if (!authUser) return jsonResponse({success:false,message:'Unauthorized.'},401,corsHeaders);
+        const singularResourceName = ({programs:'program',departments:'department',branches:'branch',semesters:'semester',subjects:'subject',curriculums:'curriculum',syllabus:'syllabus'})[academicMatch[1]];
+        const resource = academicResources[academicMatch[1]]; const key = academicMatch[2] ? decodeURIComponent(academicMatch[2]) : null;
+        if(academicMatch[1]==='syllabus'){
+          const owner=['POST','PUT','PATCH','DELETE'].includes(request.method);if(owner&&authUser.role!=='OWNER')return jsonResponse({success:false,message:'Owner authorization required.'},403,corsHeaders);
+          const ref=async(table,col,value)=>env.DB.prepare(`SELECT * FROM ${table} WHERE id=? OR upper(${col})=upper(?) LIMIT 1`).bind(String(value||''),String(value||'')).first();
+          const serializeSyllabus=async(r)=>{if(!r)return null;const [program,branch,year,semester,subject]=await Promise.all([env.DB.prepare('SELECT id,program_id,name,short_name,level FROM d1_program WHERE id=?').bind(r.program_id).first(),env.DB.prepare('SELECT id,branch_id,name,short_name,code FROM d1_branch WHERE id=?').bind(r.branch_id).first(),env.DB.prepare('SELECT id,academic_year_id,name,is_current,status FROM d1_academic_year WHERE id=?').bind(r.academic_year_id).first(),env.DB.prepare('SELECT id,semester_id,semester_number,semester_name FROM d1_semester WHERE id=?').bind(r.semester_id).first(),env.DB.prepare('SELECT id,subject_id,subject_code,subject_name,credits,subject_type FROM d1_subject WHERE id=?').bind(r.subject_id).first()]);return {...r,_id:r.id,syllabusId:r.syllabus_id,programId:program,branchId:branch,academicYearId:year,semesterId:semester,subjectId:subject,units:JSON.parse(r.units||'[]'),referenceBooks:JSON.parse(r.reference_books||'[]'),createdAt:r.created_at,updatedAt:r.updated_at};};
+          const findSyllabus=()=>env.DB.prepare('SELECT * FROM d1_syllabus WHERE id=? OR upper(syllabus_id)=upper(?) LIMIT 1').bind(key,key).first();
+          if(request.method==='GET'&&!key){const q=url.searchParams,w=[],a=[];for(const [k,c,t,pc] of [['programId','program_id','d1_program','program_id'],['branchId','branch_id','d1_branch','branch_id'],['academicYearId','academic_year_id','d1_academic_year','academic_year_id'],['semesterId','semester_id','d1_semester','semester_id'],['subjectId','subject_id','d1_subject','subject_id']])if(q.get(k)){const x=await ref(t,pc,q.get(k));if(x){w.push(`${c}=?`);a.push(x.id);}}if(q.get('status')){w.push('status=?');a.push(q.get('status').toUpperCase());}if(q.get('version')){w.push('version=?');a.push(Number(q.get('version')));}if(q.get('search')){w.push('(lower(title) LIKE ? OR lower(syllabus_id) LIKE ?)');a.push(`%${q.get('search').trim().toLowerCase()}%`,`%${q.get('search').trim().toLowerCase()}%`);}const page=Math.max(1,Number(q.get('page')||1)||1),limit=Math.min(100,Math.max(1,Number(q.get('limit')||50)||50)),clause=w.length?` WHERE ${w.join(' AND ')}`:'';const total=await env.DB.prepare(`SELECT count(*) n FROM d1_syllabus${clause}`).bind(...a).first();const {results=[]}=await env.DB.prepare(`SELECT * FROM d1_syllabus${clause} ORDER BY updated_at DESC,version DESC LIMIT ? OFFSET ?`).bind(...a,limit,(page-1)*limit).all();return jsonResponse({success:true,count:results.length,total:total?.n||0,page,totalPages:Math.ceil((total?.n||0)/limit)||1,syllabi:await Promise.all(results.map(serializeSyllabus))},200,corsHeaders);}
+          if(request.method==='GET'&&key){const row=await findSyllabus();if(!row)return jsonResponse({success:false,message:'Syllabus not found.'},404,corsHeaders);const {results:versions=[]}=await env.DB.prepare('SELECT syllabus_id,version,status,title,updated_at FROM d1_syllabus WHERE program_id=? AND branch_id=? AND semester_id=? AND subject_id=? ORDER BY version DESC').bind(row.program_id,row.branch_id,row.semester_id,row.subject_id).all();return jsonResponse({success:true,syllabus:await serializeSyllabus(row),versions:versions.map(v=>({...v,syllabusId:v.syllabus_id,updatedAt:v.updated_at}))},200,corsHeaders);}
+          if(request.method==='POST'&&!key||request.method==='PUT'&&key){const b=await request.json(),old=request.method==='PUT'?await findSyllabus():null;if(request.method==='PUT'&&!old)return jsonResponse({success:false,message:'Syllabus not found.'},404,corsHeaders);const data={programId:b.programId||old?.program_id,branchId:b.branchId||old?.branch_id,academicYearId:b.academicYearId||old?.academic_year_id,semesterId:b.semesterId||old?.semester_id,subjectId:b.subjectId||old?.subject_id,title:b.title===undefined?old?.title:b.title,version:b.version===undefined?(old?.version||1):Number(b.version),status:b.status===undefined?(old?.status||'ACTIVE'):String(b.status).toUpperCase(),units:b.units===undefined?JSON.parse(old?.units||'[]'):b.units,referenceBooks:b.referenceBooks===undefined?JSON.parse(old?.reference_books||'[]'):b.referenceBooks};const errors=[];if(!data.title||typeof data.title!=='string'||data.title.trim().length<2||data.title.trim().length>200)errors.push('Syllabus title is required and must be between 2 and 200 characters.');if(!Number.isInteger(data.version)||data.version<1)errors.push('Syllabus version must be a positive integer.');if(!['ACTIVE','INACTIVE','ARCHIVED'].includes(data.status))errors.push('Status must be ACTIVE, INACTIVE, or ARCHIVED.');if(!Array.isArray(data.units)||data.units.some(u=>!u||!Number.isInteger(Number(u.unitNumber))||Number(u.unitNumber)<1||!String(u.title||'').trim()))errors.push('Each unit must have a positive unitNumber and title.');if(!Array.isArray(data.referenceBooks)||data.referenceBooks.some(x=>!x||!String(x.title||'').trim()))errors.push('Each reference book must have a title.');if(errors.length)return jsonResponse({success:false,message:errors[0],errors},400,corsHeaders);
+            const [pr,br,ay,se,su]=await Promise.all([ref('d1_program','program_id',data.programId),ref('d1_branch','branch_id',data.branchId),ref('d1_academic_year','academic_year_id',data.academicYearId),ref('d1_semester','semester_id',data.semesterId),ref('d1_subject','subject_id',data.subjectId)]);if(!pr||!br||!ay||!se||!su)return jsonResponse({success:false,message:'One or more selected academic references do not exist.'},400,corsHeaders);if(br.program_id&&br.program_id!==pr.id)return jsonResponse({success:false,message:'Selected Branch does not belong to Program.'},400,corsHeaders);if(se.program_id&&se.program_id!==pr.id)return jsonResponse({success:false,message:'Selected Semester does not belong to Program.'},400,corsHeaders);if(ay.status==='INACTIVE')return jsonResponse({success:false,message:'Cannot link syllabus to an inactive Academic Year.'},400,corsHeaders);if(su.semester_id&&su.semester_id!==se.id)return jsonResponse({success:false,message:'Selected Subject belongs to a different semester.'},400,corsHeaders);let branchMatch=su.branch_id===br.id;if(!branchMatch){const cm=await env.DB.prepare("SELECT c.id FROM d1_curriculum c JOIN d1_curriculum_subjects cs ON cs.curriculum_id=c.id WHERE c.branch_id=? AND c.semester_id=? AND c.status='ACTIVE' AND cs.subject_id=? LIMIT 1").bind(br.id,se.id,su.id).first();branchMatch=!!cm;}if(!branchMatch)return jsonResponse({success:false,message:'Selected Subject does not belong to Branch or its active Curriculum.'},400,corsHeaders);const dup=await env.DB.prepare('SELECT id,syllabus_id FROM d1_syllabus WHERE program_id=? AND branch_id=? AND academic_year_id=? AND semester_id=? AND subject_id=? AND version=? AND id<>? LIMIT 1').bind(pr.id,br.id,ay.id,se.id,su.id,data.version,old?.id||'').first();if(dup)return jsonResponse({success:false,message:`A syllabus already exists for this academic structure at Version ${data.version}.`,existingSyllabusId:dup.syllabus_id},409,corsHeaders);const now=new Date().toISOString(),id=old?.id||crypto.randomUUID(),publicId=old?.syllabus_id||`KIST-SYL-${crypto.randomUUID().slice(0,8).toUpperCase()}`,dept=b.departmentId?(await ref('d1_department','department_id',b.departmentId))?.id:br.department_id||null;const vals=[pr.id,dept,br.id,ay.id,se.id,su.id,data.title.trim(),String(b.description===undefined?(old?.description||''):b.description).trim(),JSON.stringify(data.units),JSON.stringify(data.referenceBooks),data.status,data.version,actor,now];if(old){await env.DB.prepare('UPDATE d1_syllabus SET program_id=?,department_id=?,branch_id=?,academic_year_id=?,semester_id=?,subject_id=?,title=?,description=?,units=?,reference_books=?,status=?,version=?,updated_by=?,updated_at=? WHERE id=?').bind(...vals,old.id).run();}else{await env.DB.prepare('INSERT INTO d1_syllabus (id,syllabus_id,program_id,department_id,branch_id,academic_year_id,semester_id,subject_id,title,description,units,reference_books,status,version,created_by,updated_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').bind(id,publicId,...vals.slice(0,12),actor,actor,now,now).run();}const saved=await env.DB.prepare('SELECT * FROM d1_syllabus WHERE id=?').bind(id).first();return jsonResponse({success:true,message:old?'Syllabus updated successfully.':`Syllabus ${publicId} created successfully.`,syllabus:await serializeSyllabus(saved)},old?200:201,corsHeaders);}
+          if(key&&request.method==='PATCH'&&academicMatch[3]==='status'){const b=await request.json(),status=String(b.status||'').toUpperCase();if(!['ACTIVE','INACTIVE','ARCHIVED'].includes(status))return jsonResponse({success:false,message:'Invalid status. Must be ACTIVE, INACTIVE, or ARCHIVED.'},400,corsHeaders);const row=await findSyllabus();if(!row)return jsonResponse({success:false,message:'Syllabus not found.'},404,corsHeaders);await env.DB.prepare('UPDATE d1_syllabus SET status=?,updated_by=?,updated_at=? WHERE id=?').bind(status,actor,new Date().toISOString(),row.id).run();return jsonResponse({success:true,message:`Syllabus status updated to ${status}.`,syllabus:await serializeSyllabus(await env.DB.prepare('SELECT * FROM d1_syllabus WHERE id=?').bind(row.id).first())},200,corsHeaders);}
+          return jsonResponse({success:false,message:'Syllabus endpoint or method not found.'},404,corsHeaders);
+        }
+        const action = academicMatch[3] || ''; const ownerWrite = ['POST','PUT','PATCH','DELETE'].includes(request.method);
+        if (ownerWrite && authUser.role !== 'OWNER') return jsonResponse({success:false,message:'Owner authorization required.'},403,corsHeaders);
+        const actor = authUser.email || authUser.userId || 'OWNER';
+        const camel = (row) => { if (!row) return null; const out={_id:row.id,id:row.id}; for (const [k,v] of Object.entries(resource.fields)) { let value=row[v]; if (['subjects','units','reference_books'].includes(v) && typeof value==='string') { try { value=JSON.parse(value); } catch {} } if (k==='programIds' && typeof value==='string') { try { value=JSON.parse(value); } catch {} } out[k]=value; } out.createdAt=row.created_at; out.updatedAt=row.updated_at; return out; };
+        const findOne = async (id) => env.DB.prepare(`SELECT * FROM ${resource.table} WHERE id=? OR upper(${resource.fields[resource.idField]})=upper(?) LIMIT 1`).bind(id,id).first();
+        const makeId = (body) => String(body[resource.idField] || `${resource.prefix}-${crypto.randomUUID().slice(0,8).toUpperCase()}`).trim();
+        const attachRelations = async (row) => {
+          const out=camel(row); if(!out)return out;
+          if(academicMatch[1]==='curriculums'){const {results=[]}=await env.DB.prepare('SELECT subject_id FROM d1_curriculum_subjects WHERE curriculum_id=? ORDER BY position,subject_id').bind(row.id).all();out.subjects=results.map(x=>x.subject_id);}
+          if(academicMatch[1]==='departments'){const {results=[]}=await env.DB.prepare('SELECT program_id FROM d1_department_programs WHERE department_id=? ORDER BY program_id').bind(row.id).all();out.programIds=results.map(x=>x.program_id);}
+          return out;
+        };
+        const syncRelations = async (rowId,body) => {
+          const configs=[['curriculums','subjects','d1_curriculum_subjects','curriculum_id','d1_subject','subject_id'],['departments','programIds','d1_department_programs','department_id','d1_program','program_id']];
+          for(const [resourceName,field,joinTable,joinKey,refTable,refColumn] of configs){if(academicMatch[1]!==resourceName||!Array.isArray(body[field]))continue;const refs=[...new Set(body[field].map(x=>String(x?._id||x).trim()).filter(Boolean))],valid=[];for(const ref of refs){const found=await env.DB.prepare(`SELECT id FROM ${refTable} WHERE id=? OR upper(${refColumn})=upper(?) LIMIT 1`).bind(ref,ref).first();if(!found)throw new Error(`Invalid ${field} reference: ${ref}`);valid.push(found.id);}await env.DB.prepare(`DELETE FROM ${joinTable} WHERE ${joinKey}=?`).bind(rowId).run();for(let i=0;i<valid.length;i++){if(resourceName==='curriculums')await env.DB.prepare(`INSERT INTO ${joinTable} (${joinKey},subject_id,position) VALUES (?,?,?)`).bind(rowId,valid[i],i).run();else await env.DB.prepare(`INSERT INTO ${joinTable} (${joinKey},program_id) VALUES (?,?)`).bind(rowId,valid[i]).run();}}
+        };
+        if(academicMatch[1]==='curriculums'&&request.method==='POST'&&key&&action==='duplicate'){
+          const source=await findOne(key);if(!source)return jsonResponse({success:false,message:'Source curriculum not found.'},404,corsHeaders);
+          const highest=await env.DB.prepare('SELECT max(version) AS version FROM d1_curriculum WHERE program_id=? AND branch_id=? AND academic_year_id=? AND semester_id=?').bind(source.program_id,source.branch_id,source.academic_year_id,source.semester_id).first();
+          const version=Number(highest?.version||source.version||1)+1,id=crypto.randomUUID(),now=new Date().toISOString(),publicId=`KIST-CURR-${crypto.randomUUID().slice(0,8).toUpperCase()}`;
+          await env.DB.prepare("INSERT INTO d1_curriculum (id,curriculum_id,program_id,branch_id,academic_year_id,semester_id,subjects,version,status,created_by,updated_by,created_at,updated_at) VALUES (?,?,?,?,?,?,NULL,?,'ACTIVE',?,?,?,?)").bind(id,publicId,source.program_id,source.branch_id,source.academic_year_id,source.semester_id,version,actor,actor,now,now).run();
+          const {results=[]}=await env.DB.prepare('SELECT subject_id,position FROM d1_curriculum_subjects WHERE curriculum_id=? ORDER BY position').bind(source.id).all();for(const item of results)await env.DB.prepare('INSERT INTO d1_curriculum_subjects (curriculum_id,subject_id,position) VALUES (?,?,?)').bind(id,item.subject_id,item.position).run();
+          return jsonResponse({success:true,message:`Curriculum duplicated as version ${version}.`,curriculum:await attachRelations(await findOne(id))},201,corsHeaders);
+        }
+        if (request.method==='GET' && key==='stats' && action==='') { const stats=await env.DB.prepare(`SELECT count(*) total,sum(status='ACTIVE') active,sum(status='INACTIVE') inactive FROM ${resource.table}`).first(); return jsonResponse({success:true,stats:{total:stats?.total||0,active:stats?.active||0,inactive:stats?.inactive||0}},200,corsHeaders); }
+        if (request.method==='GET' && !key && action==='') {
+          const q=url.searchParams; const where=[]; const args=[];
+          if (q.get('status') && q.get('status')!=='ALL') {where.push('status=?');args.push(q.get('status').toUpperCase());}
+          for (const filter of ['programId','branchId','departmentId','academicYearId','semesterId','subjectType','level']) { const col=resource.fields[filter]; if(col && q.get(filter)){where.push(`${col}=?`);args.push(q.get(filter).toUpperCase());} }
+          const search=q.get('search'); if(search && resource.search.length){where.push(`(${resource.search.map(c=>`lower(${c}) LIKE ?`).join(' OR ')})`);for(let i=0;i<resource.search.length;i++)args.push(`%${search.trim().toLowerCase()}%`);}
+          const page=Math.max(1,Number.parseInt(q.get('page')||'1',10)||1); const limit=Math.min(200,Math.max(1,Number.parseInt(q.get('limit')||'100',10)||100));
+          const clause=where.length?` WHERE ${where.join(' AND ')}`:'';
+          const total=await env.DB.prepare(`SELECT count(*) AS n FROM ${resource.table}${clause}`).bind(...args).first();
+          const {results=[]}=await env.DB.prepare(`SELECT * FROM ${resource.table}${clause} ORDER BY created_at DESC LIMIT ? OFFSET ?`).bind(...args,limit,(page-1)*limit).all();
+          const plural=academicMatch[1]; return jsonResponse({success:true,count:results.length,total:total?.n||0,page,limit,[plural]:await Promise.all(results.map(attachRelations))},200,corsHeaders);
+        }
+        if (request.method==='GET' && key && !action) { const row=await findOne(key); if(!row)return jsonResponse({success:false,message:'Academic record not found.'},404,corsHeaders); return jsonResponse({success:true,[singularResourceName]:await attachRelations(row)},200,corsHeaders); }
+        if (request.method==='POST' && !key) {
+          const body=await request.json(); const missing=resource.required.filter(k=>body[k]===undefined||body[k]===null||body[k]===''); if(missing.length)return jsonResponse({success:false,message:`Required fields missing: ${missing.join(', ')}.`,errors:missing},400,corsHeaders);
+          const status=String(body.status||'ACTIVE').toUpperCase(); if(!['ACTIVE','INACTIVE','COMPLETED','ARCHIVED'].includes(status))return jsonResponse({success:false,message:'Invalid academic status.'},400,corsHeaders);
+          const id=crypto.randomUUID(), publicId=makeId(body), now=new Date().toISOString(); const cols=['id',...Object.values(resource.fields),'created_by','updated_by','created_at','updated_at'];
+          const vals=[id]; for(const [k,col] of Object.entries(resource.fields)){let v=k===resource.idField?publicId:(body[k]===undefined?null:body[k]); if(k==='status')v=status; if(['units','referenceBooks'].includes(k)&&v!==null)v=JSON.stringify(v); if(['programIds','subjects'].includes(k) && Array.isArray(v)) v=v.length===1?v[0]:null; if(['level','subjectType','component'].includes(k)&&typeof v==='string')v=v.toUpperCase(); vals.push(v);} vals.push(actor,actor,now,now);
+          try { await env.DB.prepare(`INSERT INTO ${resource.table} (${cols.join(',')}) VALUES (${cols.map(()=>'?').join(',')})`).bind(...vals).run(); } catch(e){return jsonResponse({success:false,message:'Could not create academic record. Check related IDs and duplicate codes.',detail:e.message},400,corsHeaders);}
+          try{await syncRelations(id,body);}catch(e){await env.DB.prepare(`DELETE FROM ${resource.table} WHERE id=?`).bind(id).run();return jsonResponse({success:false,message:e.message},400,corsHeaders);}
+          return jsonResponse({success:true,message:'Academic record created successfully.',[singularResourceName]:await attachRelations(await findOne(id))},201,corsHeaders);
+        }
+        if (key && request.method==='PUT' && !action) {
+          const existing=await findOne(key); if(!existing)return jsonResponse({success:false,message:'Academic record not found.'},404,corsHeaders); const body=await request.json();
+          const sets=[],vals=[]; for(const [k,col] of Object.entries(resource.fields)){if(body[k]===undefined||k===resource.idField)continue;let v=body[k];if(k==='status')v=String(v).toUpperCase();if(['units','referenceBooks'].includes(k))v=JSON.stringify(v); if(['programIds','subjects'].includes(k) && Array.isArray(v)) v=v.length===1?v[0]:null;sets.push(`${col}=?`);vals.push(v);} if(!sets.length)return jsonResponse({success:false,message:'No supported fields supplied.'},400,corsHeaders);
+          sets.push('updated_by=?','updated_at=?');vals.push(actor,new Date().toISOString(),existing.id);
+          try{await env.DB.prepare(`UPDATE ${resource.table} SET ${sets.join(',')} WHERE id=?`).bind(...vals).run();await syncRelations(existing.id,body);}catch(e){return jsonResponse({success:false,message:'Could not update academic record. Check values and related IDs.',detail:e.message},400,corsHeaders);}
+          return jsonResponse({success:true,message:'Academic record updated successfully.',[singularResourceName]:await attachRelations(await findOne(existing.id))},200,corsHeaders);
+        }
+        if (key && request.method==='PATCH' && action==='status') { const body=await request.json();const status=String(body.status||'').toUpperCase();if(!['ACTIVE','INACTIVE','COMPLETED','ARCHIVED'].includes(status))return jsonResponse({success:false,message:'Invalid academic status.'},400,corsHeaders);const existing=await findOne(key);if(!existing)return jsonResponse({success:false,message:'Academic record not found.'},404,corsHeaders);await env.DB.prepare(`UPDATE ${resource.table} SET status=?,updated_by=?,updated_at=? WHERE id=?`).bind(status,actor,new Date().toISOString(),existing.id).run();return jsonResponse({success:true,message:'Academic status updated.',record:camel(await findOne(existing.id))},200,corsHeaders); }
+        if (key && request.method==='DELETE') {const existing=await findOne(key);if(!existing)return jsonResponse({success:false,message:'Academic record not found.'},404,corsHeaders);try{await env.DB.prepare(`DELETE FROM ${resource.table} WHERE id=?`).bind(existing.id).run();}catch(e){return jsonResponse({success:false,message:'This record is referenced by other academic records and cannot be deleted.',detail:e.message},409,corsHeaders);}return jsonResponse({success:true,message:'Academic record deleted.'},200,corsHeaders);}
+        return jsonResponse({success:false,message:'Academic endpoint or method not found.'},404,corsHeaders);
+      }
+
+      // Step 4 continuation: Teaching Assignment API and role-scoped syllabus shortcuts.
+      const teachingMatch = path.match(/^\/api\/teaching-assignments(?:\/([^/]+)(?:\/(status))?)?$/);
+      const syllabusMe = path === '/api/syllabus/student/me' || path === '/api/syllabus/faculty/me';
+      if (teachingMatch || syllabusMe) {
+        const authUser = await verifyAuthToken(request.headers.get('Authorization') || request.headers.get('x-kist-token'), env);
+        if (!authUser) return jsonResponse({success:false,message:'Unauthorized.'},401,corsHeaders);
+        const key=teachingMatch?.[1]?decodeURIComponent(teachingMatch[1]):null, action=teachingMatch?.[2]||'';
+        const actor=authUser.email||authUser.userId||'OWNER';
+        const lookup=async(table,col,value)=>env.DB.prepare(`SELECT * FROM ${table} WHERE id=? OR upper(${col})=upper(?) LIMIT 1`).bind(String(value||''),String(value||'')).first();
+        const serialize=async(r)=>{
+          if(!r)return null;
+          const [faculty,program,department,branch,year,semester,subject,curriculum]=await Promise.all([
+            env.DB.prepare('SELECT id,faculty_id,employee_id,name,email,designation,department FROM d1_faculty WHERE id=?').bind(r.faculty_id).first(),
+            env.DB.prepare('SELECT id,program_id,name,short_name FROM d1_program WHERE id=?').bind(r.program_id).first(),
+            r.department_id?env.DB.prepare('SELECT id,department_id,name,short_name FROM d1_department WHERE id=?').bind(r.department_id).first():null,
+            env.DB.prepare('SELECT id,branch_id,name,short_name,code FROM d1_branch WHERE id=?').bind(r.branch_id).first(),
+            env.DB.prepare('SELECT id,academic_year_id,name,is_current FROM d1_academic_year WHERE id=?').bind(r.academic_year_id).first(),
+            env.DB.prepare('SELECT id,semester_id,semester_number,semester_name FROM d1_semester WHERE id=?').bind(r.semester_id).first(),
+            env.DB.prepare('SELECT id,subject_id,subject_code,subject_name,subject_type,credits FROM d1_subject WHERE id=?').bind(r.subject_id).first(),
+            r.curriculum_id?env.DB.prepare('SELECT id,curriculum_id,version FROM d1_curriculum WHERE id=?').bind(r.curriculum_id).first():null
+          ]);
+          return {...r,_id:r.id,assignmentId:r.assignment_id,facultyId:faculty,programId:program,departmentId:department,branchId:branch,academicYearId:year,semesterId:semester,subjectId:subject,curriculumId:curriculum,academicYear:r.academic_year,assignedDate:r.assigned_date,createdAt:r.created_at,updatedAt:r.updated_at};
+        };
+        const syncFacultyAssignments=async(facultyId)=>{
+          const faculty=await env.DB.prepare('SELECT id FROM d1_faculty WHERE id=?').bind(facultyId).first();if(!faculty)return;
+          const {results=[]}=await env.DB.prepare(`SELECT t.section,s.subject_code,s.subject_name,b.short_name branch_short,b.code branch_code,se.semester_number FROM d1_teaching_assignment t JOIN d1_subject s ON s.id=t.subject_id JOIN d1_branch b ON b.id=t.branch_id JOIN d1_semester se ON se.id=t.semester_id WHERE t.faculty_id=? AND t.status='ACTIVE' ORDER BY t.created_at DESC`).bind(facultyId).all();
+          const subjects=[...new Set(results.map(x=>`${x.subject_code||''} - ${x.subject_name||''}`.trim()))];
+          const classes=[...new Set(results.map(x=>`${x.branch_short||x.branch_code||'B.Tech'} Sem ${x.semester_number||''} Sec ${x.section||'A'}`.trim()))];
+          await env.DB.prepare('UPDATE d1_faculty SET assigned_subjects=?,assigned_classes=?,updated_at=? WHERE id=?').bind(JSON.stringify(subjects),JSON.stringify(classes),new Date().toISOString(),facultyId).run();
+        };
+        if(syllabusMe){
+          const role=path.includes('/student/')?'STUDENT':'TEACHER';
+          if(authUser.role!==role)return jsonResponse({success:false,message:'This syllabus view is not available for your account role.'},403,corsHeaders);
+          let sql,args;
+          if(role==='TEACHER'){
+            const f=await env.DB.prepare('SELECT id FROM d1_faculty WHERE user_id=? OR id=? LIMIT 1').bind(authUser.userId,authUser.userId).first();
+            if(!f)return jsonResponse({success:true,count:0,syllabi:[]},200,corsHeaders);
+            sql="SELECT * FROM (SELECT s.*,row_number() OVER (PARTITION BY s.subject_id ORDER BY s.version DESC,s.updated_at DESC) AS version_rank FROM d1_syllabus s JOIN d1_teaching_assignment t ON t.subject_id=s.subject_id AND t.branch_id=s.branch_id AND t.academic_year_id=s.academic_year_id AND t.semester_id=s.semester_id WHERE t.faculty_id=? AND t.status='ACTIVE' AND s.status='ACTIVE') WHERE version_rank=1 ORDER BY subject_id";args=[f.id];
+          }else{
+            const st=await env.DB.prepare('SELECT program_id,branch_id,academic_year_id,semester_id FROM d1_student WHERE user_id=? OR id=? LIMIT 1').bind(authUser.userId,authUser.userId).first();
+            if(!st)return jsonResponse({success:true,count:0,syllabi:[]},200,corsHeaders);
+            sql="SELECT * FROM (SELECT s.*,row_number() OVER (PARTITION BY subject_id ORDER BY version DESC,updated_at DESC) AS version_rank FROM d1_syllabus s WHERE program_id=? AND branch_id=? AND academic_year_id=? AND semester_id=? AND status='ACTIVE') WHERE version_rank=1 ORDER BY subject_id";args=[st.program_id,st.branch_id,st.academic_year_id,st.semester_id];
+          }
+          const {results=[]}=await env.DB.prepare(sql).bind(...args).all();
+          return jsonResponse({success:true,count:results.length,syllabi:results.map(r=>({...r,_id:r.id,syllabusId:r.syllabus_id,programId:r.program_id,departmentId:r.department_id,branchId:r.branch_id,academicYearId:r.academic_year_id,semesterId:r.semester_id,subjectId:r.subject_id,units:JSON.parse(r.units||'[]'),referenceBooks:JSON.parse(r.reference_books||'[]'),createdAt:r.created_at,updatedAt:r.updated_at}))},200,corsHeaders);
+        }
+        const ownerWrite=['POST','PUT','PATCH','DELETE'].includes(request.method)||(request.method==='GET'&&(key==='stats'||key!=='me'));
+        if(ownerWrite&&authUser.role!=='OWNER')return jsonResponse({success:false,message:'Owner authorization required.'},403,corsHeaders);
+        if(request.method==='GET'&&key==='me'){
+          if(authUser.role!=='TEACHER')return jsonResponse({success:false,message:'Teacher authorization required.'},403,corsHeaders);
+          const f=await env.DB.prepare('SELECT id FROM d1_faculty WHERE user_id=? OR id=? LIMIT 1').bind(authUser.userId,authUser.userId).first();
+          if(!f)return jsonResponse({success:true,count:0,assignments:[]},200,corsHeaders);
+          const {results=[]}=await env.DB.prepare("SELECT * FROM d1_teaching_assignment WHERE faculty_id=? AND status='ACTIVE' ORDER BY created_at DESC").bind(f.id).all();
+          return jsonResponse({success:true,count:results.length,assignments:await Promise.all(results.map(serialize))},200,corsHeaders);
+        }
+        if(request.method==='GET'&&key==='stats'){
+          const stats=await env.DB.prepare("SELECT count(*) total,sum(status='ACTIVE') active,sum(status='INACTIVE') inactive,sum(status='COMPLETED') completed,count(DISTINCT CASE WHEN status='ACTIVE' THEN faculty_id END) uniqueFacultyAssigned,count(DISTINCT CASE WHEN status='ACTIVE' THEN subject_id END) uniqueSubjectsAssigned FROM d1_teaching_assignment").first();
+          return jsonResponse({success:true,stats},200,corsHeaders);
+        }
+        if(request.method==='GET'&&!key){
+          const q=url.searchParams,where=[],args=[];
+          for(const [param,col,table,pub] of [['facultyId','faculty_id','d1_faculty','faculty_id'],['programId','program_id','d1_program','program_id'],['branchId','branch_id','d1_branch','branch_id'],['academicYearId','academic_year_id','d1_academic_year','academic_year_id'],['semesterId','semester_id','d1_semester','semester_id'],['subjectId','subject_id','d1_subject','subject_id']])if(q.get(param)){const ref=await lookup(table,pub,q.get(param));if(ref){where.push(`${col}=?`);args.push(ref.id);}}
+          for(const [p,c] of [['section','section'],['component','component'],['status','status']])if(q.get(p)){where.push(`${c}=?`);args.push(q.get(p).toUpperCase());}
+          if(q.get('search')){where.push('(lower(assignment_id) LIKE ? OR lower(section) LIKE ? OR lower(batch) LIKE ?)');const term=`%${q.get('search').toLowerCase()}%`;args.push(term,term,term);}
+          const page=Math.max(1,parseInt(q.get('page')||'1',10)||1),limit=Math.min(100,Math.max(1,parseInt(q.get('limit')||'20',10)||20)),clause=where.length?` WHERE ${where.join(' AND ')}`:'';
+          const total=await env.DB.prepare(`SELECT count(*) n FROM d1_teaching_assignment${clause}`).bind(...args).first();const {results=[]}=await env.DB.prepare(`SELECT * FROM d1_teaching_assignment${clause} ORDER BY created_at DESC LIMIT ? OFFSET ?`).bind(...args,limit,(page-1)*limit).all();
+          return jsonResponse({success:true,count:results.length,total:total?.n||0,page,totalPages:Math.max(1,Math.ceil((total?.n||0)/limit)),assignments:await Promise.all(results.map(serialize))},200,corsHeaders);
+        }
+        if(request.method==='GET'&&key){const row=await lookup('d1_teaching_assignment','assignment_id',key);if(!row)return jsonResponse({success:false,message:'Teaching assignment not found.'},404,corsHeaders);return jsonResponse({success:true,assignment:await serialize(row)},200,corsHeaders);}
+        if(request.method==='POST'&&!key){
+          const b=await request.json(),required=['facultyId','programId','branchId','academicYearId','semesterId','subjectId'],missing=required.filter(k=>!b[k]);if(missing.length)return jsonResponse({success:false,message:'Required teaching assignment fields are missing.',errors:missing},400,corsHeaders);
+          const defs=[['facultyId','d1_faculty','faculty_id'],['programId','d1_program','program_id'],['branchId','d1_branch','branch_id'],['academicYearId','d1_academic_year','academic_year_id'],['semesterId','d1_semester','semester_id'],['subjectId','d1_subject','subject_id']],refs={};
+          for(const [k,t,c] of defs){refs[k]=await lookup(t,c,b[k]);if(!refs[k])return jsonResponse({success:false,message:`Selected ${k} was not found.`},400,corsHeaders);if(refs[k].status&&refs[k].status!=='ACTIVE')return jsonResponse({success:false,message:`Selected ${k} is not active.`},400,corsHeaders);}
+          const br=refs.branchId,pr=refs.programId,se=refs.semesterId,su=refs.subjectId;
+          if(br.program_id&&br.program_id!==pr.id)return jsonResponse({success:false,message:'Selected Branch does not belong to selected Program.'},400,corsHeaders);
+          if(refs.facultyId.branch_id&&refs.facultyId.branch_id!==br.id)return jsonResponse({success:false,message:'Faculty belongs to a different branch and cannot be assigned to this branch.'},400,corsHeaders);
+          if(se.program_id&&se.program_id!==pr.id)return jsonResponse({success:false,message:'Selected Semester does not belong to selected Program.'},400,corsHeaders);
+          if(se.academic_year_id&&se.academic_year_id!==refs.academicYearId.id)return jsonResponse({success:false,message:'Selected Semester does not match Academic Year.'},400,corsHeaders);
+          if(su.semester_id&&su.semester_id!==se.id)return jsonResponse({success:false,message:'Selected Subject belongs to a different semester.'},400,corsHeaders);
+          if(su.branch_id!==br.id){const cm=await env.DB.prepare("SELECT c.id FROM d1_curriculum c JOIN d1_curriculum_subjects cs ON cs.curriculum_id=c.id WHERE c.program_id=? AND c.branch_id=? AND c.academic_year_id=? AND c.semester_id=? AND c.status='ACTIVE' AND cs.subject_id=? LIMIT 1").bind(pr.id,br.id,refs.academicYearId.id,se.id,su.id).first();if(!cm)return jsonResponse({success:false,message:'Subject does not belong to selected Branch or active Curriculum.'},400,corsHeaders);}
+          const section=String(b.section||'A').trim().toUpperCase(),component=String(b.component||su.subject_type||'THEORY').trim().toUpperCase(),assignmentStatus=String(b.status||'ACTIVE').toUpperCase();if(!section||section.length>20||!['THEORY','LAB','PRACTICAL','TUTORIAL','PROJECT','SEMINAR'].includes(component)||!['ACTIVE','INACTIVE','COMPLETED'].includes(assignmentStatus))return jsonResponse({success:false,message:'Invalid section, teaching component or assignment status.'},400,corsHeaders);
+          const dup=await env.DB.prepare("SELECT id FROM d1_teaching_assignment WHERE faculty_id=? AND subject_id=? AND semester_id=? AND academic_year_id=? AND section=? AND component=? AND status='ACTIVE' LIMIT 1").bind(refs.facultyId.id,su.id,se.id,refs.academicYearId.id,section,component).first();if(dup)return jsonResponse({success:false,message:'This faculty already has an active matching assignment.'},409,corsHeaders);
+          const cur=b.curriculumId?await lookup('d1_curriculum','curriculum_id',b.curriculumId):null;if(b.curriculumId&&!cur)return jsonResponse({success:false,message:'Selected Curriculum was not found.'},400,corsHeaders);if(cur&&(cur.program_id!==pr.id||cur.branch_id!==br.id||cur.academic_year_id!==refs.academicYearId.id||cur.semester_id!==se.id))return jsonResponse({success:false,message:'Selected Curriculum does not match the assignment academic structure.'},400,corsHeaders);if(cur){const member=await env.DB.prepare('SELECT 1 FROM d1_curriculum_subjects WHERE curriculum_id=? AND subject_id=?').bind(cur.id,su.id).first();if(!member)return jsonResponse({success:false,message:'Selected Subject is not part of the selected Curriculum.'},400,corsHeaders);}
+          const id=crypto.randomUUID(),publicId=String(b.assignmentId||`KIST-TA-${crypto.randomUUID().slice(0,8).toUpperCase()}`).trim().toUpperCase(),now=new Date().toISOString();
+          await env.DB.prepare('INSERT INTO d1_teaching_assignment (id,assignment_id,faculty_id,program_id,department_id,branch_id,academic_year_id,semester_id,subject_id,curriculum_id,section,batch,component,academic_year,assigned_date,notes,status,created_by,updated_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').bind(id,publicId,refs.facultyId.id,pr.id,br.department_id||refs.facultyId.department_id||null,br.id,refs.academicYearId.id,se.id,su.id,cur?.id||null,section,String(b.batch||'').trim(),component,refs.academicYearId.name||'',b.assignedDate||now,String(b.notes||'').trim(),assignmentStatus,actor,actor,now,now).run();
+          await syncFacultyAssignments(refs.facultyId.id);
+          return jsonResponse({success:true,message:'Teaching assignment created successfully.',assignment:await serialize(await env.DB.prepare('SELECT * FROM d1_teaching_assignment WHERE id=?').bind(id).first())},201,corsHeaders);
+        }
+        if(key&&request.method==='PUT'&&!action){
+          const old=await lookup('d1_teaching_assignment','assignment_id',key);if(!old)return jsonResponse({success:false,message:'Teaching assignment not found.'},404,corsHeaders);
+          const b=await request.json(),merged={facultyId:b.facultyId||old.faculty_id,programId:b.programId||old.program_id,branchId:b.branchId||old.branch_id,academicYearId:b.academicYearId||old.academic_year_id,semesterId:b.semesterId||old.semester_id,subjectId:b.subjectId||old.subject_id};
+          const defs=[['facultyId','d1_faculty','faculty_id'],['programId','d1_program','program_id'],['branchId','d1_branch','branch_id'],['academicYearId','d1_academic_year','academic_year_id'],['semesterId','d1_semester','semester_id'],['subjectId','d1_subject','subject_id']],refs={};
+          for(const [k,t,c] of defs){refs[k]=await lookup(t,c,merged[k]);if(!refs[k])return jsonResponse({success:false,message:`Selected ${k} was not found.`},400,corsHeaders);if(refs[k].status&&refs[k].status!=='ACTIVE')return jsonResponse({success:false,message:`Selected ${k} is not active.`},400,corsHeaders);}
+          const faculty=refs.facultyId,program=refs.programId,branch=refs.branchId,year=refs.academicYearId,semester=refs.semesterId,subject=refs.subjectId;
+          if(branch.program_id&&branch.program_id!==program.id)return jsonResponse({success:false,message:'Selected Branch does not belong to selected Program.'},400,corsHeaders);
+          if(semester.program_id&&semester.program_id!==program.id)return jsonResponse({success:false,message:'Selected Semester does not belong to selected Program.'},400,corsHeaders);
+          if(semester.academic_year_id&&semester.academic_year_id!==year.id)return jsonResponse({success:false,message:'Selected Semester does not match Academic Year.'},400,corsHeaders);
+          if(subject.semester_id&&subject.semester_id!==semester.id)return jsonResponse({success:false,message:'Selected Subject belongs to a different semester.'},400,corsHeaders);
+          if(subject.branch_id!==branch.id){const cm=await env.DB.prepare("SELECT c.id FROM d1_curriculum c JOIN d1_curriculum_subjects cs ON cs.curriculum_id=c.id WHERE c.program_id=? AND c.branch_id=? AND c.academic_year_id=? AND c.semester_id=? AND c.status='ACTIVE' AND cs.subject_id=? LIMIT 1").bind(program.id,branch.id,year.id,semester.id,subject.id).first();if(!cm)return jsonResponse({success:false,message:'Subject does not belong to selected Branch or active Curriculum.'},400,corsHeaders);}
+          if(faculty.branch_id&&faculty.branch_id!==branch.id)return jsonResponse({success:false,message:'Faculty belongs to a different branch and cannot be assigned to this branch.'},400,corsHeaders);
+          const section=String(b.section===undefined?old.section:b.section).trim().toUpperCase(),component=String(b.component===undefined?old.component:b.component).trim().toUpperCase(),status=String(b.status===undefined?old.status:b.status).trim().toUpperCase();
+          if(!section||section.length>20||!['THEORY','LAB','PRACTICAL','TUTORIAL','PROJECT','SEMINAR'].includes(component)||!['ACTIVE','INACTIVE','COMPLETED'].includes(status))return jsonResponse({success:false,message:'Invalid section, component or assignment status.'},400,corsHeaders);
+          const dup=await env.DB.prepare("SELECT id FROM d1_teaching_assignment WHERE id<>? AND faculty_id=? AND subject_id=? AND semester_id=? AND academic_year_id=? AND section=? AND component=? AND status='ACTIVE' LIMIT 1").bind(old.id,faculty.id,subject.id,semester.id,year.id,section,component).first();if(dup&&status==='ACTIVE')return jsonResponse({success:false,message:'This faculty already has an active matching assignment.'},409,corsHeaders);
+          const selectedCurriculum=b.curriculumId===undefined?(old.curriculum_id?await lookup('d1_curriculum','curriculum_id',old.curriculum_id):null):(b.curriculumId?await lookup('d1_curriculum','curriculum_id',b.curriculumId):null);const curriculumId=selectedCurriculum?.id||null;if(b.curriculumId&&!curriculumId)return jsonResponse({success:false,message:'Selected Curriculum was not found.'},400,corsHeaders);if(selectedCurriculum&&(selectedCurriculum.program_id!==program.id||selectedCurriculum.branch_id!==branch.id||selectedCurriculum.academic_year_id!==year.id||selectedCurriculum.semester_id!==semester.id))return jsonResponse({success:false,message:'Selected Curriculum does not match the assignment academic structure.'},400,corsHeaders);if(selectedCurriculum){const member=await env.DB.prepare('SELECT 1 FROM d1_curriculum_subjects WHERE curriculum_id=? AND subject_id=?').bind(selectedCurriculum.id,subject.id).first();if(!member)return jsonResponse({success:false,message:'Selected Subject is not part of the selected Curriculum.'},400,corsHeaders);}
+          const now=new Date().toISOString();await env.DB.prepare('UPDATE d1_teaching_assignment SET faculty_id=?,program_id=?,department_id=?,branch_id=?,academic_year_id=?,semester_id=?,subject_id=?,curriculum_id=?,section=?,batch=?,component=?,academic_year=?,assigned_date=?,notes=?,status=?,updated_by=?,updated_at=? WHERE id=?').bind(faculty.id,program.id,branch.department_id||faculty.department_id||null,branch.id,year.id,semester.id,subject.id,curriculumId,section,b.batch===undefined?old.batch:String(b.batch||'').trim(),component,year.name||old.academic_year,b.assignedDate||old.assigned_date,String(b.notes===undefined?old.notes:b.notes||'').trim(),status,actor,now,old.id).run();
+          await syncFacultyAssignments(old.faculty_id);if(old.faculty_id!==faculty.id)await syncFacultyAssignments(faculty.id);
+          return jsonResponse({success:true,message:'Teaching assignment updated successfully.',assignment:await serialize(await env.DB.prepare('SELECT * FROM d1_teaching_assignment WHERE id=?').bind(old.id).first())},200,corsHeaders);
+        }
+        if(key&&request.method==='PATCH'&&action==='status'){const b=await request.json(),status=String(b.status||'').toUpperCase();if(!['ACTIVE','INACTIVE','COMPLETED'].includes(status))return jsonResponse({success:false,message:'Invalid assignment status.'},400,corsHeaders);const r=await lookup('d1_teaching_assignment','assignment_id',key);if(!r)return jsonResponse({success:false,message:'Teaching assignment not found.'},404,corsHeaders);await env.DB.prepare('UPDATE d1_teaching_assignment SET status=?,updated_by=?,updated_at=? WHERE id=?').bind(status,actor,new Date().toISOString(),r.id).run();await syncFacultyAssignments(r.faculty_id);return jsonResponse({success:true,assignment:await serialize(await env.DB.prepare('SELECT * FROM d1_teaching_assignment WHERE id=?').bind(r.id).first())},200,corsHeaders);}
+        if(key&&request.method==='DELETE'){const r=await lookup('d1_teaching_assignment','assignment_id',key);if(!r)return jsonResponse({success:false,message:'Teaching assignment not found.'},404,corsHeaders);await env.DB.prepare('DELETE FROM d1_teaching_assignment WHERE id=?').bind(r.id).run();await syncFacultyAssignments(r.faculty_id);return jsonResponse({success:true,message:'Teaching assignment deleted.'},200,corsHeaders);}
+        return jsonResponse({success:false,message:'Teaching assignment endpoint or method not found.'},404,corsHeaders);
+      }
+
+      // 4. Admissions Workflow (Public + Admin approval & auto-provisioning)
+      if (path === '/api/admissions' && request.method === 'POST') {
+        const body = await request.json();
+        const { applicantName, email, phone, coursePreference, branchPreference, guardianName, guardianPhone, qualificationDetails } = body;
+
+        if (!applicantName || !email || !phone || !coursePreference) {
+          return jsonResponse({ success: false, message: 'Missing required admission fields.' }, 400, corsHeaders);
+        }
+
+        const admId = 'adm_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7);
+        await env.DB.prepare(
+          `INSERT INTO admissions (id, applicant_name, email, phone, course_preference, branch_preference, guardian_name, guardian_phone, qualification_details, status)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'NEW')`
+        ).bind(
+          admId,
+          applicantName,
+          email.toLowerCase().trim(),
+          phone,
+          coursePreference,
+          branchPreference || 'CSE',
+          guardianName || '',
+          guardianPhone || '',
+          qualificationDetails || ''
+        ).run();
+
+        return jsonResponse({ success: true, message: 'Admission application submitted successfully.', applicationId: admId }, 201, corsHeaders);
+      }
+
+      // 4. Student, admission and backlog management on canonical D1 tables.
+      const parseJsonValue = (value, fallback) => { try { return value ? JSON.parse(value) : fallback; } catch { return fallback; } };
+      const isPortalAdmin = (u) => ['OWNER','ADMIN'].includes(u?.role);
+      const studentSafe = (r) => r ? ({ id:r.id, _id:r.id, userId:r.user_id, studentId:r.student_id, admissionNumber:r.admission_number, universityRegistrationNumber:r.university_registration_number, rollNumber:r.roll_number, name:r.name, email:r.email, phone:r.phone, alternatePhone:r.alternate_phone, profilePhoto:r.profile_photo, dateOfBirth:r.date_of_birth, gender:r.gender, bloodGroup:r.blood_group, nationality:r.nationality, category:r.category, address:parseJsonValue(r.address,{}), city:r.city, district:r.district, state:r.state, pincode:r.pincode, fatherName:r.father_name, motherName:r.mother_name, guardianName:r.guardian_name, guardianPhone:r.guardian_phone, guardianEmail:r.guardian_email, guardianOccupation:r.guardian_occupation, program:r.program, branch:r.branch, department:r.department, programId:r.program_id, departmentId:r.department_id, branchId:r.branch_id, academicYearId:r.academic_year_id, semesterId:r.semester_id, university:r.university, admissionYear:r.admission_year, batch:r.batch, admissionDate:r.admission_date, currentYear:r.current_year, currentSemester:r.current_semester, section:r.section, studentStatus:r.student_status, status:r.status, createdAt:r.created_at, updatedAt:r.updated_at }) : null;
+      const admissionSafe = (r) => r ? ({ id:r.id, applicationId:r.application_id, fullName:r.full_name, email:r.email, phone:r.phone, dateOfBirth:r.date_of_birth, gender:r.gender, program:r.program, branch:r.branch, tenthPercentage:r.tenth_percentage, twelfthPercentage:r.twelfth_percentage, entranceExam:r.entrance_exam, entranceScore:r.entrance_score, guardianName:r.guardian_name, guardianPhone:r.guardian_phone, address:parseJsonValue(r.address,{}), status:r.status, adminNotes:r.admin_notes, reviewedBy:r.reviewed_by, reviewedAt:r.reviewed_at, createdAt:r.created_at, updatedAt:r.updated_at }) : null;
+      const admissionBase = '/api/admissions';
+      if ([admissionBase, `${admissionBase}/apply`, '/api/admission/apply'].includes(path) && request.method === 'POST') {
+        const b=await request.json(); const fullName=String(b.fullName||b.applicantName||'').trim().slice(0,120), email=String(b.email||'').trim().toLowerCase(), phone=String(b.phone||'').trim(), program=String(b.program||b.coursePreference||'').trim(), branch=String(b.branch||b.branchPreference||'').trim();
+        if(!fullName||!/^\S+@\S+\.\S+$/.test(email)||!phone||phone.length>20||!program||!branch||program.length>120||branch.length>120) return jsonResponse({success:false,message:'Valid name, email, phone, program and branch are required.'},400,corsHeaders);
+        const pct=(v)=>v===undefined||v===null||v===''?null:Number(v); const p10=pct(b.tenthPercentage),p12=pct(b.twelfthPercentage);
+        if([p10,p12].some(v=>v!==null&&(!Number.isFinite(v)||v<0||v>100))) return jsonResponse({success:false,message:'10th and 12th percentages must be between 0 and 100.'},400,corsHeaders);
+        const gender=String(b.gender||''); if(!['','Male','Female','Other'].includes(gender)) return jsonResponse({success:false,message:'Invalid gender value.'},400,corsHeaders);
+        const applicationId=`KIST-ADM-${new Date().getUTCFullYear()}-${crypto.randomUUID().slice(0,8).toUpperCase()}`, id=crypto.randomUUID(), now=new Date().toISOString();
+        const address={city:String(b.address?.city||b.city||'').slice(0,100),state:String(b.address?.state||b.state||'').slice(0,100),pincode:String(b.address?.pincode||b.pincode||'').slice(0,12)};
+        await env.DB.prepare(`INSERT INTO d1_admission_application (id,application_id,full_name,email,phone,date_of_birth,gender,program,branch,tenth_percentage,twelfth_percentage,entrance_exam,entrance_score,guardian_name,guardian_phone,address,status,ip_address,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'SUBMITTED',?,?,?)`).bind(id,applicationId,fullName,email,phone,String(b.dateOfBirth||'').slice(0,30),gender,program,branch,p10,p12,String(b.entranceExam||'None').slice(0,80),String(b.entranceScore||'').slice(0,80),String(b.guardianName||'').slice(0,120),String(b.guardianPhone||'').slice(0,20),JSON.stringify(address),request.headers.get('cf-connecting-ip')||'',now,now).run();
+        return jsonResponse({success:true,message:'Admission application submitted successfully.',applicationId,data:{applicationId,fullName,email,program,branch,status:'SUBMITTED',createdAt:now}},201,corsHeaders);
+      }
+      const trackAdmission=path.match(/^\/api\/admissions\/track\/([^/]+)$/);
+      if(trackAdmission && request.method==='GET'){const email=String(url.searchParams.get('email')||'').trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(email))return jsonResponse({success:false,message:'A valid application email is required.'},400,corsHeaders);const row=await env.DB.prepare('SELECT application_id,full_name,program,branch,status,created_at,updated_at,reviewed_at FROM d1_admission_application WHERE upper(application_id)=upper(?) AND lower(email)=? LIMIT 1').bind(trackAdmission[1],email).first();return row?jsonResponse({success:true,application:{applicationId:row.application_id,fullName:row.full_name,program:row.program,branch:row.branch,status:row.status,submittedAt:row.created_at,lastUpdatedAt:row.updated_at,reviewedAt:row.reviewed_at}},200,corsHeaders):jsonResponse({success:false,message:'Application not found. Check the application ID and email.'},404,corsHeaders);}
+      if (path===admissionBase && request.method==='GET') {
+        const u=await verifyAuthToken(request.headers.get('Authorization'),env); if(!u||!isPortalAdmin(u)) return jsonResponse({success:false,message:'Owner/Admin authorization required.'},u?403:401,corsHeaders);
+        const q=url.searchParams, page=Math.max(1,Number(q.get('page')||1)||1), limit=Math.min(100,Math.max(1,Number(q.get('limit')||50)||50)), where=[],args=[];
+        if(q.get('status')){where.push('status=?');args.push(q.get('status').toUpperCase());} if(q.get('program')){where.push('program=?');args.push(q.get('program'));} if(q.get('q')){where.push('(lower(application_id) LIKE ? OR lower(full_name) LIKE ? OR lower(email) LIKE ? OR phone LIKE ?)');const v=`%${q.get('q').trim().toLowerCase()}%`;args.push(v,v,v,v);}
+        const clause=where.length?` WHERE ${where.join(' AND ')}`:''; const total=(await env.DB.prepare(`SELECT count(*) AS n FROM d1_admission_application${clause}`).bind(...args).first())?.n||0;
+        const rows=await env.DB.prepare(`SELECT * FROM d1_admission_application${clause} ORDER BY created_at DESC LIMIT ? OFFSET ?`).bind(...args,limit,(page-1)*limit).all(); return jsonResponse({success:true,count:rows.results.length,total,page,totalPages:Math.ceil(total/limit)||1,applications:rows.results.map(admissionSafe)},200,corsHeaders);
+      }
+      const admMatch=path.match(/^\/api\/admissions\/([^/]+)$/);
+      if(admMatch && ['GET','PATCH','PUT'].includes(request.method)) {
+        const u=await verifyAuthToken(request.headers.get('Authorization'),env); if(!u||!isPortalAdmin(u)) return jsonResponse({success:false,message:'Owner/Admin authorization required.'},u?403:401,corsHeaders);
+        const row=await env.DB.prepare('SELECT * FROM d1_admission_application WHERE id=? OR upper(application_id)=upper(?) LIMIT 1').bind(admMatch[1],admMatch[1]).first(); if(!row)return jsonResponse({success:false,message:'Admission application not found.'},404,corsHeaders);
+        if(request.method==='GET')return jsonResponse({success:true,data:admissionSafe(row)},200,corsHeaders);
+        const b=await request.json(), status=String(b.status||row.status).toUpperCase(); if(!['SUBMITTED','UNDER_REVIEW','APPROVED','REJECTED'].includes(status))return jsonResponse({success:false,message:'Invalid admission status.'},400,corsHeaders);
+        const now=new Date().toISOString(); await env.DB.prepare('UPDATE d1_admission_application SET status=?,admin_notes=?,reviewed_by=?,reviewed_at=?,updated_at=? WHERE id=?').bind(status,String(b.adminNotes===undefined?row.admin_notes:b.adminNotes||'').slice(0,4000),u.email||u.userKey,now,row.id).run(); const updated=await env.DB.prepare('SELECT * FROM d1_admission_application WHERE id=?').bind(row.id).first(); return jsonResponse({success:true,message:'Admission application updated.',data:admissionSafe(updated)},200,corsHeaders);
+      }
+      if(path==='/api/students/me' || path==='/api/students/me/profile' || path==='/api/students') {
+        const u=await verifyAuthToken(request.headers.get('Authorization'),env); if(!u)return jsonResponse({success:false,message:'Unauthorized.'},401,corsHeaders);
+        if(path==='/api/students/me' || path==='/api/students/me/profile') {
+          const row=await env.DB.prepare('SELECT * FROM d1_student WHERE user_id=? OR id=? LIMIT 1').bind(u.userId,u.userId).first(); if(!row)return jsonResponse({success:false,message:'Student profile not found.'},404,corsHeaders);
+          if(request.method==='GET')return jsonResponse({success:true,student:studentSafe(row)},200,corsHeaders);
+          if(request.method==='PATCH' || request.method==='PUT') { if(u.role!=='STUDENT' && !isPortalAdmin(u))return jsonResponse({success:false,message:'Student or Owner/Admin access required.'},403,corsHeaders); const b=await request.json(); const phone=String(b.phone===undefined?row.phone:b.phone).trim(), alt=String(b.alternatePhone===undefined?row.alternate_phone:b.alternatePhone).trim(), city=String(b.city===undefined?row.city:b.city).trim(), district=String(b.district===undefined?row.district:b.district).trim(), state=String(b.state===undefined?row.state:b.state).trim(), pin=String(b.pincode===undefined?row.pincode:b.pincode).trim(); if(!phone||phone.length>20||alt.length>20||pin.length>12)return jsonResponse({success:false,message:'Invalid contact details.'},400,corsHeaders); const now=new Date().toISOString(); await env.DB.prepare('UPDATE d1_student SET phone=?,alternate_phone=?,city=?,district=?,state=?,pincode=?,updated_at=? WHERE id=?').bind(phone,alt,city,district,state,pin,now,row.id).run(); const fresh=await env.DB.prepare('SELECT * FROM d1_student WHERE id=?').bind(row.id).first(); return jsonResponse({success:true,message:'Student profile updated.',student:studentSafe(fresh)},200,corsHeaders); }
+          return jsonResponse({success:false,message:'Method not allowed.'},405,corsHeaders);
+        }
+        if(request.method==='GET') { if(!isPortalAdmin(u))return jsonResponse({success:false,message:'Owner/Admin authorization required.'},403,corsHeaders); const q=url.searchParams,page=Math.max(1,Number(q.get('page')||1)||1),limit=Math.min(100,Math.max(1,Number(q.get('limit')||50)||50)),where=[],args=[]; for(const [key,col] of [['status','student_status'],['branchId','branch_id'],['programId','program_id'],['semesterId','semester_id']])if(q.get(key)){where.push(`${col}=?`);args.push(q.get(key));} if(q.get('q')){where.push('(lower(name) LIKE ? OR lower(email) LIKE ? OR upper(student_id) LIKE ? OR roll_number LIKE ?)');const v=`%${q.get('q').trim().toLowerCase()}%`;args.push(v,v,v,v);} const clause=where.length?` WHERE ${where.join(' AND ')}`:''; const total=(await env.DB.prepare(`SELECT count(*) AS n FROM d1_student${clause}`).bind(...args).first())?.n||0;const rows=await env.DB.prepare(`SELECT * FROM d1_student${clause} ORDER BY created_at DESC LIMIT ? OFFSET ?`).bind(...args,limit,(page-1)*limit).all();return jsonResponse({success:true,count:rows.results.length,total,page,totalPages:Math.ceil(total/limit)||1,students:rows.results.map(studentSafe)},200,corsHeaders); }
+        if(request.method==='POST') { if(!isPortalAdmin(u))return jsonResponse({success:false,message:'Owner/Admin authorization required.'},403,corsHeaders); const b=await request.json(),name=String(b.name||'').trim(),email=String(b.email||'').trim().toLowerCase(),phone=String(b.phone||'').trim(),branch=String(b.branch||'').trim(),program=String(b.program||'B.Tech').trim(),admissionYear=Number(b.admissionYear||new Date().getFullYear()),batch=String(b.batch||admissionYear).trim(); if(!name||name.length>120||!/^\S+@\S+\.\S+$/.test(email)||!phone||!branch||!Number.isInteger(admissionYear)||admissionYear<2000||admissionYear>2100||!batch)return jsonResponse({success:false,message:'Valid name, email, phone, branch, admission year and batch are required.'},400,corsHeaders); if(!b.password||String(b.password).length<8||String(b.password).length>128)return jsonResponse({success:false,message:'An initial password of 8–128 characters is required.'},400,corsHeaders); const duplicate=await env.DB.prepare('SELECT id FROM d1_user WHERE lower(email)=? LIMIT 1').bind(email).first();if(duplicate)return jsonResponse({success:false,message:'An account with this email already exists.'},409,corsHeaders); const sid=String(b.studentId||`KIST${admissionYear}${crypto.randomUUID().slice(0,6).toUpperCase()}`).trim().toUpperCase(),now=new Date().toISOString(),uid=crypto.randomUUID(),pid=crypto.randomUUID(),hash=await bcrypt.hash(String(b.password),12); const existing=await env.DB.prepare('SELECT id FROM d1_student WHERE upper(student_id)=upper(?) OR lower(email)=?').bind(sid,email).first();if(existing)return jsonResponse({success:false,message:'Student ID or email already exists.'},409,corsHeaders); await env.DB.batch([env.DB.prepare("INSERT INTO d1_user (id,user_id,name,email,password_hash,role,status,must_change_password,created_at,updated_at) VALUES (?,?,?,?,?,'STUDENT','ACTIVE',1,?,?)").bind(uid,sid,name,email,hash,now,now),env.DB.prepare("INSERT INTO d1_student (id,user_id,student_id,name,email,phone,program,branch,admission_year,batch,current_year,current_semester,student_status,status,created_by,updated_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,1,1,'ACTIVE','ACTIVE',?,?,?,?)").bind(pid,uid,sid,name,email,phone,program,branch,admissionYear,batch,u.userId,u.userId,now,now)]);const fresh=await env.DB.prepare('SELECT * FROM d1_student WHERE id=?').bind(pid).first();return jsonResponse({success:true,message:'Student account and profile created.',student:studentSafe(fresh),credentials:{userId:sid,mustChangePassword:true}},201,corsHeaders); }
+        return jsonResponse({success:false,message:'Method not allowed.'},405,corsHeaders);
+      }
+      const studentIdMatch=path.match(/^\/api\/students\/([^/]+)$/);
+      if(studentIdMatch && request.method==='GET') { const u=await verifyAuthToken(request.headers.get('Authorization'),env);if(!u)return jsonResponse({success:false,message:'Unauthorized.'},401,corsHeaders);if(!isPortalAdmin(u))return jsonResponse({success:false,message:'Owner/Admin authorization required.'},403,corsHeaders);const r=await env.DB.prepare('SELECT * FROM d1_student WHERE id=? OR upper(student_id)=upper(?) OR admission_number=? OR roll_number=? LIMIT 1').bind(studentIdMatch[1],studentIdMatch[1],studentIdMatch[1],studentIdMatch[1]).first();return r?jsonResponse({success:true,student:studentSafe(r)},200,corsHeaders):jsonResponse({success:false,message:'Student not found.'},404,corsHeaders); }
+      if(path==='/api/students/me/backlogs' || path==='/api/backlogs' || path.startsWith('/api/backlogs/')) {
+        const u=await verifyAuthToken(request.headers.get('Authorization'),env);if(!u)return jsonResponse({success:false,message:'Unauthorized.'},401,corsHeaders);
+        if(path==='/api/backlogs' && request.method==='GET') { const q=url.searchParams,page=Math.max(1,Number(q.get('page')||1)||1),limit=Math.min(100,Math.max(1,Number(q.get('limit')||50)||50)),where=[],args=[];if(u.role==='STUDENT'){const st=await env.DB.prepare('SELECT id FROM d1_student WHERE user_id=? OR id=? LIMIT 1').bind(u.userId,u.userId).first();if(!st)return jsonResponse({success:false,message:'Student profile not found.'},404,corsHeaders);where.push('b.student_id=?');args.push(st.id);}else if(!isPortalAdmin(u))return jsonResponse({success:false,message:'Owner/Admin authorization required.'},403,corsHeaders);else {for(const [k,c] of [['studentId','b.student_id'],['programId','b.program_id'],['branchId','b.branch_id'],['semesterId','b.semester_id'],['status','b.status']])if(q.get(k)){where.push(`${c}=?`);args.push(q.get(k).toUpperCase()===q.get(k)?q.get(k):q.get(k).toUpperCase());}}const clause=where.length?` WHERE ${where.join(' AND ')}`:'';const total=(await env.DB.prepare(`SELECT count(*) AS n FROM d1_backlog b${clause}`).bind(...args).first())?.n||0;const rows=await env.DB.prepare(`SELECT b.*,s.student_id AS student_code,s.name AS student_name,s.roll_number,sub.subject_code,sub.subject_name,sem.semester_number,e.exam_id FROM d1_backlog b JOIN d1_student s ON s.id=b.student_id LEFT JOIN d1_subject sub ON sub.id=b.subject_id LEFT JOIN d1_semester sem ON sem.id=b.semester_id LEFT JOIN d1_examination e ON e.id=b.examination_id${clause} ORDER BY b.updated_at DESC LIMIT ? OFFSET ?`).bind(...args,limit,(page-1)*limit).all();return jsonResponse({success:true,count:rows.results.length,total,page,totalPages:Math.ceil(total/limit)||1,data:rows.results},200,corsHeaders); }
+        if(path==='/api/students/me/backlogs' && request.method==='GET') { const st=await env.DB.prepare('SELECT id FROM d1_student WHERE user_id=? OR id=? LIMIT 1').bind(u.userId,u.userId).first();if(!st)return jsonResponse({success:false,message:'Student profile not found.'},404,corsHeaders);const rows=await env.DB.prepare('SELECT b.*,sub.subject_code,sub.subject_name,sem.semester_number,e.exam_id FROM d1_backlog b LEFT JOIN d1_subject sub ON sub.id=b.subject_id LEFT JOIN d1_semester sem ON sem.id=b.semester_id LEFT JOIN d1_examination e ON e.id=b.examination_id WHERE b.student_id=? ORDER BY b.created_at DESC').bind(st.id).all();return jsonResponse({success:true,count:rows.results.length,data:rows.results},200,corsHeaders); }
+        if(path==='/api/backlogs' && request.method==='POST'){if(!isPortalAdmin(u))return jsonResponse({success:false,message:'Owner/Admin authorization required.'},403,corsHeaders);const b=await request.json(),required=['studentId','programId','branchId','academicYearId','semesterId','subjectId','examinationId'];if(required.some(k=>!String(b[k]||'').trim()))return jsonResponse({success:false,message:'Student, program, branch, academic year, semester, subject and examination are required.'},400,corsHeaders);const student=await env.DB.prepare('SELECT id,program_id,branch_id FROM d1_student WHERE id=? OR student_id=? LIMIT 1').bind(b.studentId,b.studentId).first();if(!student)return jsonResponse({success:false,message:'Student not found.'},400,corsHeaders);const ids={programId:b.programId,branchId:b.branchId,academicYearId:b.academicYearId,semesterId:b.semesterId,subjectId:b.subjectId,examinationId:b.examinationId};const tables={programId:'d1_program',branchId:'d1_branch',academicYearId:'d1_academic_year',semesterId:'d1_semester',subjectId:'d1_subject',examinationId:'d1_examination'};for(const [k,t] of Object.entries(tables)){const ref=await env.DB.prepare(`SELECT id FROM ${t} WHERE id=? OR ${k==='programId'?'program_id':k==='branchId'?'branch_id':k==='academicYearId'?'academic_year_id':k==='semesterId'?'semester_id':k==='subjectId'?'subject_id':'exam_id'}=? LIMIT 1`).bind(ids[k],ids[k]).first();if(!ref)return jsonResponse({success:false,message:`Selected ${k} was not found.`},400,corsHeaders);ids[k]=ref.id;}const duplicate=await env.DB.prepare('SELECT id FROM d1_backlog WHERE student_id=? AND subject_id=? LIMIT 1').bind(student.id,ids.subjectId).first();if(duplicate)return jsonResponse({success:false,message:'A backlog record already exists for this student and subject.'},409,corsHeaders);const id=crypto.randomUUID(),backlogId=`KISTBKL${crypto.randomUUID().slice(0,8).toUpperCase()}`,now=new Date().toISOString(),attempts=Math.max(1,Math.floor(Number(b.attempts||1))),backlogStatus=String(b.status||'ACTIVE').toUpperCase();if(!['ACTIVE','CLEARED','CANCELLED'].includes(backlogStatus))return jsonResponse({success:false,message:'Invalid backlog status.'},400,corsHeaders);await env.DB.prepare(`INSERT INTO d1_backlog (id,backlog_id,student_id,program_id,branch_id,academic_year_id,semester_id,subject_id,examination_id,reason,status,attempts,latest_attempt,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(id,backlogId,student.id,ids.programId,ids.branchId,ids.academicYearId,ids.semesterId,ids.subjectId,ids.examinationId,String(b.reason||'Failed to satisfy minimum passing marks / grade').slice(0,500),backlogStatus,attempts,attempts,now,now).run();return jsonResponse({success:true,message:'Backlog record created.',data:await env.DB.prepare('SELECT * FROM d1_backlog WHERE id=?').bind(id).first()},201,corsHeaders);}
+        const bm=path.match(/^\/api\/backlogs\/([^/]+)$/);if(bm&&request.method==='PATCH'){if(!isPortalAdmin(u))return jsonResponse({success:false,message:'Owner/Admin authorization required.'},403,corsHeaders);const old=await env.DB.prepare('SELECT * FROM d1_backlog WHERE id=? OR backlog_id=? LIMIT 1').bind(bm[1],bm[1]).first();if(!old)return jsonResponse({success:false,message:'Backlog record not found.'},404,corsHeaders);const b=await request.json(),status=String(b.status||old.status||'ACTIVE').toUpperCase();if(!['ACTIVE','CLEARED','CANCELLED'].includes(status))return jsonResponse({success:false,message:'Invalid backlog status.'},400,corsHeaders);const now=new Date().toISOString();await env.DB.prepare('UPDATE d1_backlog SET status=?,cleared_at=?,cleared_in_examination_id=?,updated_at=? WHERE id=?').bind(status,status==='CLEARED'?(b.clearedAt||now):null,status==='CLEARED'?(b.clearedInExaminationId||old.cleared_in_examination_id):null,now,old.id).run();return jsonResponse({success:true,message:'Backlog record updated.',data:await env.DB.prepare('SELECT * FROM d1_backlog WHERE id=?').bind(old.id).first()},200,corsHeaders);}
+        return jsonResponse({success:false,message:'Route or method not found.'},404,corsHeaders);
+      }
+
+      const step6Response = await handleStep6({ request, env, path, url, corsHeaders, verifyAuthToken, jsonResponse });
+      if (step6Response) return step6Response;
+
+      const step7Response = await handleStep7({ request, env, path, url, corsHeaders, verifyAuthToken, jsonResponse });
+      if (step7Response) return step7Response;
+
+      const step8Response = await handleStep8({ request, env, path, url, corsHeaders, verifyAuthToken });
+      if (step8Response) return step8Response;
+
+      const step11Response = await handleStep11({ request, env, path, url, corsHeaders, verifyAuthToken });
+      if (step11Response) return step11Response;
+      const step12Response = await handleStep12({ request, env, path, url, corsHeaders, verifyAuthToken });
+      if (step12Response) return step12Response;
+
+      // 5. Google Drive Academic Files API (real OAuth-backed upload/download)
+      if (path === '/api/drive/upload' && request.method === 'POST') {
+        const authUser = await verifyAuthToken(request.headers.get('Authorization'), env);
+        if (!authUser || !['OWNER', 'ADMIN', 'FACULTY', 'TEACHER'].includes(authUser.role)) {
+          return jsonResponse({ success: false, message: 'Unauthorized.' }, 403, corsHeaders);
+        }
+
+        const form = await request.formData();
+        const file = form.get('file');
+        const title = String(form.get('title') || file?.name || '').trim();
+        const description = String(form.get('description') || '');
+        const subjectId = String(form.get('subjectId') || '');
+        const course = String(form.get('course') || 'B.Tech');
+        const branch = String(form.get('branch') || 'CSE');
+        const semester = Number.parseInt(String(form.get('semester') || '1'), 10);
+
+        if (!file || typeof file.arrayBuffer !== 'function' || !title) {
+          return jsonResponse({ success: false, message: 'A file and title are required.' }, 400, corsHeaders);
+        }
+        if (file.size <= 0 || file.size > 25 * 1024 * 1024) {
+          return jsonResponse({ success: false, message: 'File must be between 1 byte and 25 MB.' }, 413, corsHeaders);
+        }
+        if (!Number.isInteger(semester) || semester < 1 || semester > 12) {
+          return jsonResponse({ success: false, message: 'Invalid semester.' }, 400, corsHeaders);
+        }
+
+        const accessToken = await getGoogleDriveAccessToken(env);
+        const metadata = {
+          name: String(file.name || title).slice(0, 180),
+          mimeType: file.type || 'application/octet-stream',
+        };
+        if (env.GOOGLE_DRIVE_FOLDER_ID) metadata.parents = [env.GOOGLE_DRIVE_FOLDER_ID];
+
+        const multipart = new FormData();
+        multipart.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json; charset=UTF-8' }));
+        multipart.append('file', file, metadata.name);
+
+        const driveResponse = await fetch(
+          'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,mimeType,size,webViewLink',
+          { method: 'POST', headers: { Authorization: `Bearer ${accessToken}` }, body: multipart }
+        );
+        if (!driveResponse.ok) {
+          return jsonResponse({ success: false, message: 'Google Drive upload failed. Check Drive API credentials and folder access.' }, 502, corsHeaders);
+        }
+
+        const driveFile = await driveResponse.json();
+        if (!driveFile.id) {
+          return jsonResponse({ success: false, message: 'Google Drive did not return a file ID.' }, 502, corsHeaders);
+        }
+
+        const materialId = `mat_${crypto.randomUUID()}`;
+        const viewLink = driveFile.webViewLink || `https://drive.google.com/file/d/${driveFile.id}/view`;
+        await env.DB.prepare(
+          `INSERT INTO study_materials
+           (id, title, description, subject_id, course, branch, semester, drive_file_id,
+            drive_web_view_link, file_name, mime_type, file_size, uploaded_by)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        ).bind(
+          materialId, title, description, subjectId || null, course, branch, semester,
+          driveFile.id, viewLink, driveFile.name || file.name,
+          driveFile.mimeType || file.type || 'application/octet-stream',
+          Number(driveFile.size || file.size), authUser.userId
+        ).run();
+
+        return jsonResponse({
+          success: true,
+          message: 'File uploaded to Google Drive and registered in D1.',
+          file: { id: materialId, driveFileId: driveFile.id, name: driveFile.name, mimeType: driveFile.mimeType, size: Number(driveFile.size || file.size), webViewLink: viewLink }
+        }, 201, corsHeaders);
+      }
+
+      const driveDownloadMatch = path.match(/^\/api\/drive\/files\/([A-Za-z0-9_-]+)\/download$/);
+      if (driveDownloadMatch && request.method === 'GET') {
+        const authUser = await verifyAuthToken(request.headers.get('Authorization'), env);
+        if (!authUser) return jsonResponse({ success: false, message: 'Unauthorized.' }, 401, corsHeaders);
+
+        const driveFileId = driveDownloadMatch[1];
+        const material = await env.DB.prepare(
+          'SELECT id, file_name, mime_type, course, branch, semester FROM study_materials WHERE drive_file_id = ? LIMIT 1'
+        ).bind(driveFileId).first();
+        if (!material) return jsonResponse({ success: false, message: 'File not found.' }, 404, corsHeaders);
+        if (authUser.role === 'STUDENT') {
+          const student = await env.DB.prepare(
+            'SELECT course, branch, semester FROM students WHERE user_id = ? LIMIT 1'
+          ).bind(authUser.userId).first();
+          if (!student || (material.course && student.course !== material.course) ||
+              (material.branch && student.branch !== material.branch) ||
+              (material.semester && Number(student.semester) !== Number(material.semester))) {
+            return jsonResponse({ success: false, message: 'You do not have access to this file.' }, 403, corsHeaders);
+          }
+        }
+
+        const accessToken = await getGoogleDriveAccessToken(env);
+        const fileResponse = await fetch(
+          `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(driveFileId)}?alt=media`,
+          { headers: { Authorization: `Bearer ${accessToken}` } }
+        );
+        if (!fileResponse.ok) return jsonResponse({ success: false, message: 'Unable to retrieve file from Google Drive.' }, 502, corsHeaders);
+
+        const headers = new Headers(corsHeaders);
+        headers.set('Content-Type', material.mime_type || 'application/octet-stream');
+        headers.set('Content-Disposition', `attachment; filename*=UTF-8''${encodeURIComponent(material.file_name || 'download')}`);
+        headers.set('Cache-Control', 'private, no-store');
+        return new Response(fileResponse.body, { status: 200, headers });
+      }
+
+      if (path === '/api/drive/files' && request.method === 'GET') {
+        const authUser = await verifyAuthToken(request.headers.get('Authorization'), env);
+        if (!authUser) return jsonResponse({ success: false, message: 'Unauthorized.' }, 401, corsHeaders);
+        if (!['OWNER', 'ADMIN', 'FACULTY', 'TEACHER', 'STUDENT'].includes(authUser.role)) {
+          return jsonResponse({ success: false, message: 'You do not have permission to view files.' }, 403, corsHeaders);
+        }
+
+        let query = 'SELECT id, title, description, subject_id, course, branch, semester, drive_file_id, file_name, mime_type, file_size, uploaded_by, created_at FROM study_materials';
+        let params = [];
+        if (authUser.role === 'STUDENT') {
+          const student = await env.DB.prepare(
+            'SELECT course, branch, semester FROM students WHERE user_id = ? LIMIT 1'
+          ).bind(authUser.userId).first();
+          if (!student) return jsonResponse({ success: false, message: 'Student profile not found.' }, 403, corsHeaders);
+          query += ' WHERE (course IS NULL OR course = ?) AND (branch IS NULL OR branch = ?) AND (semester IS NULL OR semester = ?)';
+          params = [student.course, student.branch, student.semester];
+        }
+        query += ' ORDER BY created_at DESC LIMIT 100';
+        const { results } = await env.DB.prepare(query).bind(...params).all();
+        return jsonResponse({ success: true, files: results || [] }, 200, corsHeaders);
+      }
+
+      if (path === '/api/drive/files' && request.method === 'POST') {
+        const authUser = await verifyAuthToken(request.headers.get('Authorization'), env);
+        if (!authUser || !['OWNER', 'ADMIN'].includes(authUser.role)) {
+          return jsonResponse({ success: false, message: 'Unauthorized (Admin required).' }, 403, corsHeaders);
+        }
+
+        const body = await request.json();
+        const { title, description, subjectId, course, branch, semester, driveUrl, fileName, mimeType, fileSize } = body;
+
+        const fileId = extractGoogleDriveFileId(driveUrl);
+        if (!fileId) {
+          return jsonResponse({ success: false, message: 'Invalid Google Drive link.' }, 400, corsHeaders);
+        }
+
+        if (typeof title !== 'string' || !title.trim()) {
+          return jsonResponse({ success: false, message: 'A title is required.' }, 400, corsHeaders);
+        }
+        const semesterNumber = Number.parseInt(String(semester || '1'), 10);
+        if (!Number.isInteger(semesterNumber) || semesterNumber < 1 || semesterNumber > 12) {
+          return jsonResponse({ success: false, message: 'Invalid semester.' }, 400, corsHeaders);
+        }
+
+        // Confirm the supplied Drive ID belongs to a file the configured OAuth
+        // account can access. Client-provided filename/size/MIME are not trusted.
+        const accessToken = await getGoogleDriveAccessToken(env);
+        const driveMetaResponse = await fetch(
+          `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?fields=id,name,mimeType,size,webViewLink,trashed`,
+          { headers: { Authorization: `Bearer ${accessToken}` } }
+        );
+        if (!driveMetaResponse.ok) {
+          return jsonResponse({ success: false, message: 'Google Drive file could not be verified. Check file ID and OAuth account access.' }, 400, corsHeaders);
+        }
+        const driveMeta = await driveMetaResponse.json();
+        if (driveMeta.trashed || !driveMeta.id) {
+          return jsonResponse({ success: false, message: 'The Google Drive file is unavailable.' }, 404, corsHeaders);
+        }
+
+        const materialId = `mat_${crypto.randomUUID()}`;
+        const webViewLink = driveMeta.webViewLink || `https://drive.google.com/file/d/${driveMeta.id}/view`;
+        await env.DB.prepare(
+          `INSERT INTO study_materials (id, title, description, subject_id, course, branch, semester, drive_file_id, drive_web_view_link, file_name, mime_type, file_size, uploaded_by)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        ).bind(
+          materialId, title.trim(), description || '', subjectId || null,
+          course || 'B.Tech', branch || 'CSE', semesterNumber,
+          driveMeta.id, webViewLink, driveMeta.name || fileName || 'Document',
+          driveMeta.mimeType || mimeType || 'application/octet-stream',
+          Number(driveMeta.size || fileSize || 0), authUser.userId
+        ).run();
+
+        return jsonResponse({ success: true, message: 'Verified Google Drive file registered in D1.', fileId: driveMeta.id, materialId }, 201, corsHeaders);
+      }
+
+      // 5. Safe legacy archive import. This preserves raw source documents in D1;
+      // it does not make an unported module production-ready by itself.
+      if (path === '/api/admin/migration/import' && request.method === 'POST') {
+        const authUser = await verifyAuthToken(request.headers.get('Authorization'), env);
+        if (!authUser || authUser.role !== 'OWNER') {
+          return jsonResponse({ success: false, message: 'Owner authorization required.' }, 403, corsHeaders);
+        }
+        const body = await request.json();
+        const allowedModels = new Set([
+          'AcademicYear','AdmissionApplication','Assignment','AssignmentSubmission','Attendance','AuditLog',
+          'Backlog','Branch','BrandSetting','CampusEvent','ChatMessage','Conversation','CumulativeResult',
+          'Curriculum','Department','DeviceToken','Discussion','DiscussionMessage','EventRegistration','ExamRoom',
+          'ExamSchedule','Examination','Faculty','Internship','LibraryBook','LibraryTransaction','Marks','Message',
+          'Notice','NoticeRead','Notification','PasswordResetToken','PlacementApplication','PlacementDrive','Program',
+          'Project','Scholarship','ScholarshipApplication','Semester','SemesterResult','Student','StudyMaterial',
+          'Subject','Syllabus','TeachingAssignment','User'
+        ]);
+        const modelName = String(body.modelName || '');
+        const records = body.records;
+        if (!allowedModels.has(modelName) || !Array.isArray(records) || records.length < 1 || records.length > 100) {
+          return jsonResponse({ success: false, message: 'Provide a supported modelName and 1–100 records per batch.' }, 400, corsHeaders);
+        }
+        const runId = String(body.runId || crypto.randomUUID());
+        await env.DB.prepare(
+          `INSERT OR IGNORE INTO legacy_import_runs (id, source_system, status, notes) VALUES (?, 'legacy_mongodb_export', 'STARTED', 'Owner-authorized, batched JSON archive import')`
+        ).bind(runId).run();
+        let inserted = 0;
+        let skipped = 0;
+        for (const record of records) {
+          if (!record || typeof record !== 'object' || Array.isArray(record)) { skipped++; continue; }
+          const sourceId = String(record._id ?? record.id ?? '').trim();
+          if (!sourceId || sourceId.length > 256) { skipped++; continue; }
+          const payload = JSON.stringify(record);
+          if (payload.length > 900000) { skipped++; continue; }
+          const result = await env.DB.prepare(
+            `INSERT OR IGNORE INTO legacy_import_records (id, import_run_id, source_model, source_id, payload_json, source_created_at, source_updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?)`
+          ).bind(
+            crypto.randomUUID(), runId, modelName, sourceId, payload,
+            record.createdAt ? String(record.createdAt) : (record.created_at ? String(record.created_at) : null),
+            record.updatedAt ? String(record.updatedAt) : (record.updated_at ? String(record.updated_at) : null)
+          ).run();
+          const changes = Number(result.meta?.changes || 0);
+          if (changes > 0) inserted += changes; else skipped++;
+        }
+        await env.DB.prepare(
+          `UPDATE legacy_import_runs SET source_record_count = source_record_count + ?, imported_record_count = imported_record_count + ?, error_count = error_count + ? WHERE id = ?`
+        ).bind(records.length, inserted, skipped, runId).run();
+        return jsonResponse({ success: true, runId, modelName, received: records.length, inserted, skipped, message: 'Raw legacy records archived in D1. Feature normalization and route cutover remain separate steps.' }, 200, corsHeaders);
+      }
+
+      if (path === '/api/admin/migration/runs' && request.method === 'GET') {
+        const authUser = await verifyAuthToken(request.headers.get('Authorization'), env);
+        if (!authUser || authUser.role !== 'OWNER') return jsonResponse({ success: false, message: 'Owner authorization required.' }, 403, corsHeaders);
+        const { results } = await env.DB.prepare('SELECT * FROM legacy_import_runs ORDER BY started_at DESC LIMIT 100').all();
+        return jsonResponse({ success: true, runs: results || [] }, 200, corsHeaders);
+      }
+
+      // 6. SOC & IT Support Endpoints
+      if (path === '/api/soc/overview' && request.method === 'GET') {
+        const authUser = await verifyAuthToken(request.headers.get('Authorization'), env);
+        if (!authUser || !['OWNER', 'ADMIN', 'SECURITY_ANALYST'].includes(authUser.role)) {
+          return jsonResponse({ success: false, message: 'Unauthorized SOC access.' }, 403, corsHeaders);
+        }
+
+        const failedLogins = await env.DB.prepare("SELECT count(*) as cnt FROM login_attempts WHERE success = 0").first();
+        const alerts = await env.DB.prepare("SELECT * FROM security_alerts ORDER BY first_seen DESC LIMIT 20").all();
+
+        return jsonResponse({ success: true, failedLoginsCount: failedLogins ? failedLogins.cnt : 0, alerts: alerts.results || [] }, 200, corsHeaders);
+      }
+
+      if (path === '/api/support/tickets' && request.method === 'GET') {
+        const authUser = await verifyAuthToken(request.headers.get('Authorization'), env);
+        if (!authUser) return jsonResponse({ success: false, message: 'Unauthorized.' }, 401, corsHeaders);
+
+        let query = 'SELECT * FROM support_tickets';
+        let params = [];
+        if (!['OWNER', 'ADMIN', 'SUPPORT_STAFF'].includes(authUser.role)) {
+          query += ' WHERE user_id = ?';
+          params = [authUser.userId];
+        }
+        query += ' ORDER BY created_at DESC';
+
+        const { results } = await env.DB.prepare(query).bind(...params).all();
+        return jsonResponse({ success: true, tickets: results || [] }, 200, corsHeaders);
+      }
+
+      return jsonResponse({ success: false, error: 'API Endpoint Not Found', path }, 404, corsHeaders);
+    } catch (err) {
+      console.error('[Worker API Error]', err && err.message ? err.message : 'Unknown error');
+      return jsonResponse({ success: false, error: 'Internal Server Error' }, 500, corsHeaders);
+    }
+  },
+};
+
+async function sha256Hex(value) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(value)));
+  return [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2,'0')).join('');
+}
+function constantTimeEqual(a,b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i=0;i<a.length;i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+function maskEmail(email) {
+  const parts = String(email || '').split('@');
+  if (parts.length !== 2) return '***';
+  const local = parts[0];
+  return `${local.slice(0,1)}***${local.length > 1 ? local.slice(-1) : ''}@${parts[1]}`;
+}
+function escapeHtml(value) {
+  return String(value || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+
+function jsonResponse(data, status = 200, headers = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { 'Content-Type': 'application/json', ...headers },
+  });
+}
+
+function extractGoogleDriveFileId(url) {
+  if (!url) return null;
+  const matchD = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+  if (matchD && matchD[1]) return matchD[1];
+  const matchId = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  if (matchId && matchId[1]) return matchId[1];
+  if (/^[a-zA-Z0-9_-]{25,}$/.test(url)) return url;
+  return null;
+}
+
+async function verifyPasswordHash(password, hash) {
+  if (typeof password !== 'string' || typeof hash !== 'string' || !hash) return false;
+  // Existing Node backend hashes passwords with bcryptjs. Do not accept plaintext or partial matches.
+  try {
+    return await bcrypt.compare(password, hash);
+  } catch (error) {
+    return false;
+  }
+}
+
+function base64UrlEncodeBytes(bytes) {
+  let binary = '';
+  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+  return btoa(binary).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
+}
+
+function base64UrlEncodeText(value) {
+  return base64UrlEncodeBytes(new TextEncoder().encode(value));
+}
+
+function base64UrlDecodeBytes(value) {
+  const normalized = value.replace(/-/g, '+').replace(/_/g, '/');
+  const padded = normalized + '='.repeat((4 - normalized.length % 4) % 4);
+  const binary = atob(padded);
+  return Uint8Array.from(binary, character => character.charCodeAt(0));
+}
+
+async function getJwtKey(secret) {
+  if (!secret || secret.length < 32) throw new Error('JWT_SECRET must contain at least 32 characters.');
+  return crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign', 'verify']
+  );
+}
+
+async function generateHmacJwt(payload, secret) {
+  const header = base64UrlEncodeText(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
+  const body = base64UrlEncodeText(JSON.stringify({
+    ...payload,
+    iat: Math.floor(Date.now() / 1000),
+    exp: Math.floor(Date.now() / 1000) + 86400
+  }));
+  const unsigned = `${header}.${body}`;
+  const signature = await crypto.subtle.sign('HMAC', await getJwtKey(secret), new TextEncoder().encode(unsigned));
+  return `${unsigned}.${base64UrlEncodeBytes(new Uint8Array(signature))}`;
+}
+
+async function verifyAuthToken(authHeader, env) {
+  if (!authHeader || !authHeader.startsWith('Bearer ') || !env.JWT_SECRET) return null;
+  const token = authHeader.substring(7);
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return null;
+    const header = JSON.parse(new TextDecoder().decode(base64UrlDecodeBytes(parts[0])));
+    const payload = JSON.parse(new TextDecoder().decode(base64UrlDecodeBytes(parts[1])));
+    if (header.alg !== 'HS256' || !payload.userId || !payload.exp || payload.exp <= Math.floor(Date.now() / 1000)) return null;
+
+    const valid = await crypto.subtle.verify(
+      'HMAC',
+      await getJwtKey(env.JWT_SECRET),
+      base64UrlDecodeBytes(parts[2]),
+      new TextEncoder().encode(`${parts[0]}.${parts[1]}`)
+    );
+    if (!valid) return null;
+
+    // Reload canonical user and persistent session on every request. Role/status
+    // changes and logout/password changes therefore take effect immediately.
+    if (!payload.sessionId || !payload.jti) return null;
+    const user = await env.DB.prepare('SELECT id,user_id,email,name,role,status FROM d1_user WHERE id = ?')
+      .bind(payload.userId).first();
+    if (!user || user.status !== 'ACTIVE') return null;
+    const session = await env.DB.prepare('SELECT id FROM auth_sessions WHERE id = ? AND user_id = ? AND token_id = ? AND revoked_at IS NULL AND expires_at > ?')
+      .bind(payload.sessionId,user.id,payload.jti,new Date().toISOString()).first();
+    if (!session) return null;
+    return { userId:user.id, userKey:user.user_id, sessionId:session.id, email:user.email, name:user.name, role:user.role };
+  } catch (error) {
+    return null;
+  }
+}
+
+async function getGoogleDriveAccessToken(env) {
+  const { GOOGLE_DRIVE_CLIENT_ID, GOOGLE_DRIVE_CLIENT_SECRET, GOOGLE_DRIVE_REFRESH_TOKEN } = env;
+  if (!GOOGLE_DRIVE_CLIENT_ID || !GOOGLE_DRIVE_CLIENT_SECRET || !GOOGLE_DRIVE_REFRESH_TOKEN) {
+    throw new Error('Google Drive OAuth credentials are not configured.');
+  }
+  const body = new URLSearchParams({
+    client_id: GOOGLE_DRIVE_CLIENT_ID,
+    client_secret: GOOGLE_DRIVE_CLIENT_SECRET,
+    refresh_token: GOOGLE_DRIVE_REFRESH_TOKEN,
+    grant_type: 'refresh_token'
+  });
+  const response = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body
+  });
+  if (!response.ok) throw new Error('Google Drive OAuth token refresh failed.');
+  const data = await response.json();
+  if (!data.access_token) throw new Error('Google Drive OAuth response did not include an access token.');
+  return data.access_token;
+}
+
+async function logLoginAttempt(env, email, ip, success, failureReason, ua) {
+  try {
+    await env.DB.prepare(
+      `INSERT INTO login_attempts (id, email, ip_address, success, failure_reason, user_agent) VALUES (?, ?, ?, ?, ?, ?)`
+    ).bind('lat_' + Date.now() + Math.random().toString(36).substring(2, 5), email, ip, success ? 1 : 0, failureReason || null, ua).run();
+  } catch (e) {}
+}
+
+async function checkAndTriggerSecurityAlert(env, email, ip) {
+  try {
+    const recent = await env.DB.prepare(
+      `SELECT count(*) as cnt FROM login_attempts WHERE email = ? AND success = 0 AND created_at >= datetime('now', '-15 minutes')`
+    ).bind(email).first();
+
+    if (recent && recent.cnt >= 5) {
+      const alertId = 'alt_' + Date.now();
+      await env.DB.prepare(
+        `INSERT OR IGNORE INTO security_alerts (id, severity, title, affected_account, source_ip, reason, attempt_count, status)
+         VALUES (?, 'HIGH', 'Repeated Failed Logins / Brute Force Alert', ?, ?, 'Exceeded 5 failed login attempts within 15 minutes', ?, 'NEW')`
+      ).bind(alertId, email, ip, recent.cnt).run();
+    }
+  } catch (e) {}
+}

@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard | KIST Digital College Portal</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <link rel="stylesheet" href="../styles/animations.css">
+  <style>
+    .student-avatar-wrap {
+      width: 72px;
+      height: 72px;
+      border-radius: var(--radius-full);
+      overflow: hidden;
+      background: linear-gradient(135deg, var(--kist-primary) 0%, var(--kist-accent) 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      flex-shrink: 0;
+      border: 3px solid rgba(255, 255, 255, 0.2);
+      box-shadow: var(--shadow-md);
+    }
+    .student-avatar-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .student-badge-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.875rem;
+    }
+    .student-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      padding: 0.25rem 0.625rem;
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      color: var(--text-main);
+      font-weight: 500;
+    }
+    .student-pill strong {
+      color: var(--kist-primary);
+      font-weight: 700;
+    }
+    .progress-bar-wrap {
+      width: 100%;
+      height: 8px;
+      background-color: var(--bg-surface-alt);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+      margin: 0.5rem 0;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--kist-primary) 0%, var(--color-success) 100%);
+      border-radius: var(--radius-full);
+      transition: width 0.5s ease;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar (Phase 6 Architecture) -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img data-kist-brand="logo" src="../assets/images/branding/kist-logo.png" alt="KIST Logo" class="kist-brand-logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Student Portal</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <!-- Active Phase 6 Modules -->
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link active">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="profile.html" class="sidebar-link">
+            <span class="sidebar-icon">👤</span>
+            <span>My Profile</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="academic.html" class="sidebar-link">
+            <span class="sidebar-icon">🏛️</span>
+            <span>Academic Information</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="subjects.html" class="sidebar-link">
+            <span class="sidebar-icon">📚</span>
+            <span>Subjects</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="materials.html" class="sidebar-link">
+            <span class="sidebar-icon">📁</span>
+            <span>Study Materials</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 8</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="syllabus.html" class="sidebar-link">
+            <span class="sidebar-icon">📖</span>
+            <span>Course Syllabus</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 8</span>
+          </a>
+        </li>
+
+        <!-- Active Phase 13 Notices Module -->
+        <li class="sidebar-item">
+          <a href="notices.html" class="sidebar-link">
+            <span class="sidebar-icon">📢</span>
+            <span>Notices</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 13</span>
+          </a>
+        </li>
+        <!-- Active Phase 14 Discussions Module -->
+        <li class="sidebar-item">
+          <a href="discussions.html" class="sidebar-link">
+            <span class="sidebar-icon">💬</span>
+            <span>Discussions</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 14</span>
+          </a>
+        </li>
+        <!-- Active Phase 14 Step 2 Messages Module -->
+        <li class="sidebar-item">
+          <a href="messages.html" class="sidebar-link">
+            <span class="sidebar-icon">✉️</span>
+            <span>Private Messages</span>
+            <span id="sidebar-msg-badge" class="badge badge-danger" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem; display: none;">0</span>
+          </a>
+        </li>
+        <!-- Active Phase 14 Step 3 Communication Hub -->
+        <li class="sidebar-item">
+          <a href="communication.html" class="sidebar-link">
+            <span class="sidebar-icon">📱</span>
+            <span>Communication Hub</span>
+          </a>
+        </li>
+        <!-- Active Phase 20 Campus Live Chat -->
+        <li class="sidebar-item">
+          <a href="live-chat.html" class="sidebar-link">
+            <span class="sidebar-icon">⚡</span>
+            <span>Campus Live Chat</span>
+            <span class="badge badge-success" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Live</span>
+          </a>
+        </li>
+        <!-- Active Phase 13 Notifications Center -->
+        <li class="sidebar-item">
+          <a href="notifications.html" class="sidebar-link">
+            <span class="sidebar-icon">🔔</span>
+            <span>Notifications</span>
+            <span id="sidebar-notif-badge" class="badge badge-danger" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem; display: none;">0</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="assignments.html" class="sidebar-link">
+            <span class="sidebar-icon">📝</span>
+            <span>Assignments</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 12</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="projects.html" class="sidebar-link">
+            <span class="sidebar-icon">💡</span>
+            <span>My Projects</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 12</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="internships.html" class="sidebar-link">
+            <span class="sidebar-icon">💼</span>
+            <span>My Internships</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 12</span>
+          </a>
+        </li>
+        <!-- Phase 9: Attendance Management -->
+        <li class="sidebar-item">
+          <a href="attendance.html" class="sidebar-link">
+            <span class="sidebar-icon">📅</span>
+            <span>Attendance</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 9</span>
+          </a>
+        </li>
+        <!-- Phase 10: Examination Timetable -->
+        <li class="sidebar-item">
+          <a href="exam-schedule.html" class="sidebar-link">
+            <span class="sidebar-icon">✍️</span>
+            <span>Exam Timetable</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 10</span>
+          </a>
+        </li>
+        <!-- Phase 11: Marks, Results, CGPA & Backlogs -->
+        <li class="sidebar-item">
+          <a href="marks.html" class="sidebar-link">
+            <span class="sidebar-icon">📝</span>
+            <span>My Marks</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 11</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="results.html" class="sidebar-link">
+            <span class="sidebar-icon">🏆</span>
+            <span>Semester Results</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 11</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="cgpa.html" class="sidebar-link">
+            <span class="sidebar-icon">📈</span>
+            <span>CGPA Tracking</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 11</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="backlog.html" class="sidebar-link">
+            <span class="sidebar-icon">⚠️</span>
+            <span>Backlogs</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 11</span>
+          </a>
+        </li>
+        <!-- Phase 14: Discussions & Messages -->
+        <li class="sidebar-item">
+          <a href="discussions.html" class="sidebar-link">
+            <span class="sidebar-icon">💬</span>
+            <span>Discussions</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 14</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="messages.html" class="sidebar-link">
+            <span class="sidebar-icon">✉️</span>
+            <span>Messages</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 14</span>
+          </a>
+        </li>
+
+        <!-- Phase 15: Student Services & Campus Life -->
+        <li class="sidebar-item">
+          <a href="library.html" class="sidebar-link">
+            <span class="sidebar-icon">📚</span>
+            <span>Library</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 15</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="placement.html" class="sidebar-link">
+            <span class="sidebar-icon">💼</span>
+            <span>Placements</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 15</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="scholarship.html" class="sidebar-link">
+            <span class="sidebar-icon">🎓</span>
+            <span>Scholarships</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 15</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="events.html" class="sidebar-link">
+            <span class="sidebar-icon">🎪</span>
+            <span>Events</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 15</span>
+          </a>
+        </li>
+
+        <!-- Active Phase 6 Settings -->
+        <li class="sidebar-item">
+          <a href="settings.html" class="sidebar-link">
+            <span class="sidebar-icon">⚙️</span>
+            <span>Settings</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <a href="#" class="sidebar-link" data-action="logout" style="color: #fca5a5;">
+          <span class="sidebar-icon">🚪</span>
+          <span>Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="portal-main">
+      <!-- Topbar -->
+      <header class="portal-topbar">
+        <div class="portal-topbar-left">
+          <button class="mobile-sidebar-toggle" id="btn-toggle-sidebar" aria-label="Toggle sidebar">
+            ☰
+          </button>
+          <h1 class="portal-page-title">Student Dashboard</h1>
+        </div>
+
+        <div class="portal-topbar-right">
+          <button id="theme-toggle" class="btn btn-sm btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">
+            🌙 Dark
+          </button>
+          <a href="notifications.html" class="btn btn-sm btn-outline" title="Notifications" style="position: relative; padding: 0.25rem 0.55rem; text-decoration: none;">
+            <span style="font-size: 1.1rem; line-height: 1;">🔔</span>
+            <span id="topbar-notif-badge" class="badge badge-danger" style="position: absolute; top: -6px; right: -6px; font-size: 0.65rem; padding: 0.15rem 0.35rem; border-radius: 999px; display: none;">0</span>
+          </a>
+          <div class="user-badge-pill">
+            <div class="user-avatar-tiny" id="topbar-avatar-icon">🎓</div>
+            <span class="user-name-text" data-user-name style="font-weight: 600; font-size: 0.8125rem;">Student</span>
+            <span class="badge badge-role">STUDENT</span>
+          </div>
+          <button class="btn btn-sm btn-danger" data-action="logout">Logout</button>
+        </div>
+      </header>
+
+      <!-- Content Body -->
+      <main class="portal-content">
+
+        <!-- Loading State -->
+        <div id="dashboard-loading" style="text-align: center; padding: 3rem 1rem;">
+          <div class="spinner" style="margin: 0 auto 1rem; width: 36px; height: 36px; border: 3px solid var(--border-color); border-top-color: var(--kist-primary); border-radius: 50%; animation: spin 0.8s linear infinite;"></div>
+          <p style="color: var(--text-muted);">Loading your student profile from MongoDB...</p>
+        </div>
+
+        <!-- Dashboard Content (hidden until loaded) -->
+        <div id="dashboard-content" style="display: none;">
+
+          <!-- Welcome Header Card -->
+          <div class="card" style="margin-bottom: 1.75rem; background: linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-surface-alt) 100%);">
+            <div class="card-body" style="padding: 1.75rem;">
+              <div style="display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap;">
+                <!-- Profile Photo with fallback avatar -->
+                <div class="student-avatar-wrap" id="header-avatar-container">
+                  <span id="header-avatar-fallback">🎓</span>
+                  <img id="header-avatar-img" class="student-avatar-img" style="display: none;" alt="Student Photo">
+                </div>
+
+                <div style="flex: 1; min-width: 260px;">
+                  <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+                    <span class="badge badge-active" id="badge-student-status">ACTIVE</span>
+                    <span class="badge badge-role" id="badge-student-university">BPUT Affiliated</span>
+                  </div>
+                  <h2 style="margin: 0; font-size: 1.5rem;">Welcome back, <span id="student-welcome-name">Student</span></h2>
+                  <p style="margin: 0.25rem 0 0; color: var(--text-muted); font-size: 0.875rem;">
+                    Konark Institute of Science and Technology (KIST), Jatni, Bhubaneswar
+                  </p>
+
+                  <!-- Key Identifiers Pills -->
+                  <div class="student-badge-grid">
+                    <span class="student-pill">Student ID: <strong id="hdr-student-id">—</strong></span>
+                    <span class="student-pill">Roll No: <strong id="hdr-roll-number">—</strong></span>
+                    <span class="student-pill">Reg No: <strong id="hdr-reg-number">—</strong></span>
+                    <span class="student-pill">Program: <strong id="hdr-program">B.Tech</strong></span>
+                    <span class="student-pill">Branch: <strong id="hdr-branch">—</strong></span>
+                    <span class="student-pill">Year: <strong id="hdr-year">—</strong></span>
+                    <span class="student-pill">Semester: <strong id="hdr-semester">—</strong></span>
+                    <span class="student-pill">Session: <strong id="hdr-academic-year">—</strong></span>
+                    <span class="student-pill">Batch: <strong id="hdr-batch">—</strong></span>
+                    <span class="student-pill">Section: <strong id="hdr-section">—</strong></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 3: Summary Cards Grid (4 Basic Cards) -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; margin-bottom: 2rem;">
+
+            <!-- Card 1: MY PROFILE -->
+            <div class="card">
+              <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 class="card-title" style="margin: 0;">👤 My Profile</h3>
+                <span class="badge badge-role" id="card-profile-badge">Live Record</span>
+              </div>
+              <div class="card-body">
+                <div style="margin-bottom: 0.75rem;">
+                  <div style="font-weight: 700; font-size: 1.05rem;" id="card1-name">Student Name</div>
+                  <div style="font-size: 0.8125rem; color: var(--text-muted);" id="card1-email">student@kist.ac.in</div>
+                  <div style="font-size: 0.8125rem; color: var(--text-muted); margin-top: 0.25rem;">
+                    Phone: <span id="card1-phone" style="font-weight: 600; color: var(--text-main);">—</span>
+                  </div>
+                </div>
+
+                <!-- Profile Completion Indicator -->
+                <div style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px dashed var(--border-color);">
+                  <div style="display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 600;">
+                    <span>Profile Completion</span>
+                    <span id="profile-pct-text">80%</span>
+                  </div>
+                  <div class="progress-bar-wrap">
+                    <div class="progress-bar-fill" id="profile-pct-bar" style="width: 80%;"></div>
+                  </div>
+                  <div id="profile-complete-hint" style="font-size: 0.75rem; color: var(--kist-secondary); font-weight: 500;">
+                    Complete your profile for faster verification
+                  </div>
+                </div>
+
+                <div style="margin-top: 1.25rem;">
+                  <a href="profile.html" class="btn btn-sm btn-outline" style="width: 100%;">View Full Profile →</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 2: PROGRAM -->
+            <div class="card">
+              <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 class="card-title" style="margin: 0;">🎓 Program & Branch</h3>
+                <span class="badge badge-active">Degree</span>
+              </div>
+              <div class="card-body">
+                <div style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.875rem;">
+                  <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--text-muted);">Program:</span>
+                    <span id="card2-program" style="font-weight: 700;">B.Tech</span>
+                  </div>
+                  <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--text-muted);">Branch:</span>
+                    <span id="card2-branch" style="font-weight: 600; text-align: right; max-width: 65%;">—</span>
+                  </div>
+                  <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--text-muted);">Department:</span>
+                    <span id="card2-department" style="font-weight: 500; text-align: right; max-width: 65%;">—</span>
+                  </div>
+                  <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--text-muted);">Affiliation:</span>
+                    <span style="font-weight: 500;">BPUT Odisha</span>
+                  </div>
+                </div>
+
+                <div style="margin-top: 1.75rem;">
+                  <a href="academic.html" class="btn btn-sm btn-outline" style="width: 100%;">Academic Information →</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 3: CURRENT SEMESTER -->
+            <div class="card">
+              <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 class="card-title" style="margin: 0;">📖 Current Semester</h3>
+                <span class="badge badge-active" id="card3-badge">Enrolled</span>
+              </div>
+              <div class="card-body">
+                <div style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.875rem;">
+                  <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--text-muted);">Semester:</span>
+                    <span id="card3-semester" style="font-weight: 700; color: var(--kist-primary);">Semester 1</span>
+                  </div>
+                  <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--text-muted);">Year:</span>
+                    <span id="card3-year" style="font-weight: 600;">1st Year</span>
+                  </div>
+                  <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--text-muted);">Section:</span>
+                    <span id="card3-section" style="font-weight: 600;">Section A</span>
+                  </div>
+                  <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--text-muted);">Curriculum:</span>
+                    <span id="card3-curriculum-status" style="font-weight: 500; color: var(--color-success);">Scheme Active</span>
+                  </div>
+                </div>
+
+                <div style="margin-top: 1.75rem;">
+                  <a href="subjects.html" class="btn btn-sm btn-outline" style="width: 100%;">Curriculum Subjects →</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 4: ACADEMIC YEAR -->
+            <div class="card">
+              <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 class="card-title" style="margin: 0;">🗓️ Academic Year</h3>
+                <span class="badge badge-role">Session</span>
+              </div>
+              <div class="card-body">
+                <div style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.875rem;">
+                  <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--text-muted);">Session:</span>
+                    <span id="card4-academic-year" style="font-weight: 700; color: var(--kist-primary);">2026-27</span>
+                  </div>
+                  <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--text-muted);">Batch:</span>
+                    <span id="card4-batch" style="font-weight: 600;">2024-2028</span>
+                  </div>
+                  <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--text-muted);">Degree Span:</span>
+                    <span style="font-weight: 500;">4 Years (8 Semesters)</span>
+                  </div>
+                  <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--text-muted);">Session Status:</span>
+                    <span class="badge badge-active" style="font-size: 0.7rem;">Active</span>
+                  </div>
+                </div>
+
+                <div style="margin-top: 1.75rem;">
+                  <a href="academic.html" class="btn btn-sm btn-outline" style="width: 100%;">View Session Details →</a>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Phase 20: Campus Live Chat Real-Time Community Quick Access -->
+          <div class="card kist-slide-up kist-card-hover" style="margin-bottom: 2rem; border-left: 4px solid #10b981; background: linear-gradient(135deg, rgba(16,185,129,0.06) 0%, rgba(2,132,199,0.04) 100%);">
+            <div class="card-body" style="padding: 1.25rem 1.5rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                  <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
+                    <span class="badge badge-success" style="font-weight: 700;">Phase 20 Live</span>
+                    <span class="badge" style="background: rgba(16,185,129,0.15); color: #059669; font-size: 0.75rem; font-weight: 600;">
+                      <span class="kist-pulse" style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #10b981; margin-right: 4px;"></span>
+                      Active Campus Community
+                    </span>
+                  </div>
+                  <h3 style="margin: 0.2rem 0; font-size: 1.15rem; color: var(--text-main);">Campus Live Chat (Real-Time Communication)</h3>
+                  <p style="margin: 0; font-size: 0.85rem; color: var(--text-muted);">
+                    Join fellow students, mentors, and professors in live campus channels. Exchange instant questions, study group updates, and project coordination.
+                  </p>
+                </div>
+                <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+                  <a href="live-chat.html" class="btn btn-primary kist-btn-interactive" style="background: #10b981; border-color: #10b981; display: inline-flex; align-items: center; gap: 0.35rem;">
+                    <span>⚡</span>
+                    <span>Join Campus Chat</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Phase 8: Course Study Materials & Syllabus Quick Access -->
+          <div class="card" style="margin-bottom: 2rem; border-left: 4px solid #0d9488; background: linear-gradient(135deg, rgba(13,148,136,0.06) 0%, rgba(99,102,241,0.04) 100%);">
+            <div class="card-body" style="padding: 1.25rem 1.5rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                  <span class="badge" style="background: rgba(13,148,136,0.12); color: #0d9488; font-weight: 700; margin-bottom: 0.35rem;">Phase 8 Live</span>
+                  <h3 style="margin: 0.2rem 0; font-size: 1.15rem; color: var(--text-main);">Study Materials & Course Syllabi</h3>
+                  <p style="margin: 0; font-size: 0.85rem; color: var(--text-muted);">
+                    Access verified lecture presentations, revision notes, question banks, and course outlines for your semester.
+                  </p>
+                </div>
+                <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+                  <a href="materials.html" class="btn btn-primary" style="background: #0d9488; border-color: #0d9488; display: inline-flex; align-items: center; gap: 0.35rem;">
+                    <span>📁</span>
+                    <span>Browse Materials (<span id="student-materials-count">0</span>)</span>
+                  </a>
+                  <a href="syllabus.html" class="btn btn-outline" style="border-color: #0d9488; color: #0d9488;">
+                    <span>📖</span>
+                    <span>View Syllabus</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Phase 14: Academic Discussions Quick Access -->
+          <div class="card" style="margin-bottom: 2rem; border-left: 4px solid #2563eb; background: linear-gradient(135deg, rgba(37,99,235,0.05) 0%, rgba(99,102,241,0.03) 100%);">
+            <div class="card-body" style="padding: 1.25rem 1.5rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                  <span class="badge" style="background: rgba(37,99,235,0.12); color: #2563eb; font-weight: 700; margin-bottom: 0.35rem;">Phase 14 Live</span>
+                  <h3 style="margin: 0.2rem 0; font-size: 1.15rem; color: var(--text-main);">Academic Discussions (Student ↔ Faculty)</h3>
+                  <p style="margin: 0; font-size: 0.85rem; color: var(--text-muted);">
+                    Connect directly with your course professors to clarify doubts, review concepts, and resolve questions on your enrolled subjects.
+                  </p>
+                </div>
+                <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+                  <a href="discussions.html" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.35rem;">
+                    <span>💬</span>
+                    <span>My Discussions</span>
+                  </a>
+                  <a href="add-discussion.html" class="btn btn-outline" style="border-color: #2563eb; color: #2563eb;">
+                    <span>➕</span>
+                    <span>Ask Question</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Enrolled Curriculum Subjects Overview (Phase 5 + 6 dynamic integration) -->
+          <div class="card" style="margin-bottom: 2rem;">
+            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+              <div>
+                <h3 class="card-title" style="margin: 0;">Enrolled Curriculum Subjects</h3>
+                <small style="color: var(--text-muted);" id="curriculum-meta-sub">Active Semester Scheme</small>
+              </div>
+              <a href="subjects.html" class="btn btn-sm btn-outline">Full Course Directory →</a>
+            </div>
+            <div class="card-body" style="padding: 0;">
+              <div class="table-responsive">
+                <table class="data-table" style="margin: 0;">
+                  <thead>
+                    <tr>
+                      <th>Code</th>
+                      <th>Course Title</th>
+                      <th>Type</th>
+                      <th>Credits</th>
+                      <th>Teaching Scheme (L-T-P)</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="student-courses-tbody">
+                    <tr>
+                      <td colspan="6" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                        Loading semester subjects...
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 23: Phase 13 Live Notices & Circulars -->
+          <div class="card" style="margin-bottom: 2rem;">
+            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+              <div style="display: flex; align-items: center; gap: 0.65rem;">
+                <h3 class="card-title" style="margin: 0;">📢 Official College Notices & Circulars</h3>
+                <span class="badge" id="student-unread-notices-badge" style="background: #2563eb; color: #fff; font-weight: 700; font-size: 0.75rem; padding: 0.2rem 0.5rem;">0 Unread</span>
+              </div>
+              <a href="notices.html" class="btn btn-sm btn-outline">All Notices Portal →</a>
+            </div>
+            <div class="card-body" style="padding: 0;">
+              <div class="table-responsive">
+                <table class="data-table" style="margin: 0;">
+                  <thead>
+                    <tr>
+                      <th>Notice ID</th>
+                      <th>Title & Summary</th>
+                      <th>Type</th>
+                      <th>Priority</th>
+                      <th>Published</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="student-notices-tbody">
+                    <tr>
+                      <td colspan="7" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                        Loading published circulars... (No notices available yet)
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="../scripts/api.js"></script>
+  <script src="../scripts/auth.js"></script>
+  <script src="../scripts/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      // 1. Enforce STUDENT role
+      if (!window.auth.protectPage('STUDENT')) return;
+      window.auth.populateDashboardUI();
+
+      const loadingEl = document.getElementById('dashboard-loading');
+      const contentEl = document.getElementById('dashboard-content');
+
+      try {
+        // Fetch Live Student Profile from /api/students/me
+        const res = await api.get('/api/students/me');
+        if (res.success && res.student) {
+          const s = res.student;
+          const ctx = res.academicContext || {};
+          const comp = res.profileCompletion || {};
+
+          // Welcome Header
+          document.getElementById('student-welcome-name').textContent = s.name || 'Student';
+          document.getElementById('badge-student-status').textContent = s.status || s.studentStatus || 'ACTIVE';
+
+          // Profile Photo
+          const photoUrl = s.profilePhoto || s.photo;
+          if (photoUrl) {
+            const avatarImg = document.getElementById('header-avatar-img');
+            avatarImg.src = photoUrl;
+            avatarImg.onload = () => {
+              avatarImg.style.display = 'block';
+              document.getElementById('header-avatar-fallback').style.display = 'none';
+            };
+            avatarImg.onerror = () => {
+              avatarImg.style.display = 'none';
+              document.getElementById('header-avatar-fallback').style.display = 'block';
+            };
+          }
+
+          // Header Badges
+          document.getElementById('hdr-student-id').textContent = s.studentId || '—';
+          document.getElementById('hdr-roll-number').textContent = s.rollNumber || 'Not Assigned';
+          document.getElementById('hdr-reg-number').textContent = s.universityRegistrationNumber || 'Not Registered';
+          document.getElementById('hdr-program').textContent = ctx.program || s.program || 'B.Tech';
+          document.getElementById('hdr-branch').textContent = ctx.branch || s.branch || '—';
+          document.getElementById('hdr-year').textContent = `${ctx.currentYear || s.currentYear || 1}${getOrdinal(ctx.currentYear || s.currentYear || 1)} Year`;
+          document.getElementById('hdr-semester').textContent = `Semester ${ctx.currentSemester || s.currentSemester || 1}`;
+          document.getElementById('hdr-academic-year').textContent = ctx.academicYear || '2026-27';
+          document.getElementById('hdr-batch').textContent = s.batch || '—';
+          document.getElementById('hdr-section').textContent = s.section || 'A';
+
+          // Card 1: My Profile
+          document.getElementById('card1-name').textContent = s.name;
+          document.getElementById('card1-email').textContent = s.email;
+          document.getElementById('card1-phone').textContent = s.phone || '—';
+          if (comp && comp.percentage !== undefined) {
+            document.getElementById('profile-pct-text').textContent = `${comp.percentage}%`;
+            document.getElementById('profile-pct-bar').style.width = `${comp.percentage}%`;
+            if (comp.percentage >= 100) {
+              document.getElementById('profile-complete-hint').textContent = 'Profile is 100% complete';
+              document.getElementById('profile-complete-hint').style.color = 'var(--color-success)';
+            } else {
+              document.getElementById('profile-complete-hint').textContent = 'Complete your profile for verified records';
+            }
+          }
+
+          // Card 2: Program
+          document.getElementById('card2-program').textContent = ctx.program || s.program || 'B.Tech';
+          document.getElementById('card2-branch').textContent = ctx.branch || s.branch || '—';
+          document.getElementById('card2-department').textContent = ctx.department || (s.departmentId && s.departmentId.name) || 'Engineering';
+
+          // Card 3: Semester
+          document.getElementById('card3-semester').textContent = `Semester ${ctx.currentSemester || s.currentSemester || 1}`;
+          document.getElementById('card3-year').textContent = `${ctx.currentYear || s.currentYear || 1}${getOrdinal(ctx.currentYear || s.currentYear || 1)} Year`;
+          document.getElementById('card3-section').textContent = `Section ${s.section || 'A'}`;
+
+          // Card 4: Academic Year
+          document.getElementById('card4-academic-year').textContent = ctx.academicYear || '2026-27';
+          document.getElementById('card4-batch').textContent = s.batch || '2024-2028';
+
+          // Fetch subjects via /api/students/me/subjects
+          loadSubjects(ctx);
+
+          // Fetch materials count for student (Phase 8)
+          api.get('/api/students/me/materials')
+            .then((res) => {
+              if (res && res.materials) {
+                const el = document.getElementById('student-materials-count');
+                if (el) el.textContent = res.materials.length;
+              }
+            })
+            .catch(() => {});
+
+          // Fetch latest notices for student (Phase 13)
+          loadNotices();
+        } else {
+          showError('Unable to load student profile. Please contact KIST admin.');
+        }
+      } catch (err) {
+        showError(err.message || 'Error connecting to student portal service.');
+      } finally {
+        loadingEl.style.display = 'none';
+        contentEl.style.display = 'block';
+      }
+
+      async function loadNotices() {
+        const tbody = document.getElementById('student-notices-tbody');
+        const badge = document.getElementById('student-unread-notices-badge');
+        try {
+          const res = await api.get('/api/notices/my?limit=5');
+          if (res && res.success) {
+            const unreadCount = res.unreadCount || 0;
+            if (badge) {
+              badge.textContent = `${unreadCount} Unread`;
+              badge.style.background = unreadCount > 0 ? '#2563eb' : '#64748b';
+            }
+
+            if (res.data && res.data.length > 0) {
+              tbody.innerHTML = res.data.map(notice => {
+                const pubDate = notice.publishAt
+                  ? new Date(notice.publishAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+                  : '—';
+                const isRead = notice.isRead === true;
+                const statusBadge = isRead
+                  ? `<span class="badge" style="background: #f1f5f9; color: #475569;">Read</span>`
+                  : `<span class="badge" style="background: #2563eb; color: #fff; font-weight: 700;">New</span>`;
+
+                return `
+                  <tr>
+                    <td><strong style="font-family: monospace; color: var(--kist-primary);">${notice.noticeId}</strong></td>
+                    <td>
+                      <div style="font-weight: 600;"><a href="notice-details.html?id=${notice.noticeId || notice._id}" style="color: inherit; text-decoration: none;">${notice.title}</a></div>
+                      ${notice.summary ? `<small style="color: var(--text-muted);">${notice.summary}</small>` : ''}
+                    </td>
+                    <td><span class="badge badge-role">${notice.noticeType || 'GENERAL'}</span></td>
+                    <td><span class="badge badge-active">${notice.priority || 'NORMAL'}</span></td>
+                    <td><small style="color: var(--text-muted);">${pubDate}</small></td>
+                    <td>${statusBadge}</td>
+                    <td>
+                      <a href="notice-details.html?id=${notice.noticeId || notice._id}" class="btn btn-sm btn-outline">View →</a>
+                    </td>
+                  </tr>
+                `;
+              }).join('');
+            } else {
+              tbody.innerHTML = `
+                <tr>
+                  <td colspan="7" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                    No notices available yet.
+                  </td>
+                </tr>
+              `;
+            }
+          }
+        } catch (err) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="7" style="text-align: center; padding: 2rem; color: var(--color-danger);">
+                Unable to load notices at this time.
+              </td>
+            </tr>
+          `;
+        }
+      }
+
+      async function loadSubjects(ctx) {
+        const tbody = document.getElementById('student-courses-tbody');
+        try {
+          const subRes = await api.get('/api/students/me/subjects');
+          if (subRes.success && subRes.subjects && subRes.subjects.length > 0) {
+            const subs = subRes.subjects;
+            const subCtx = subRes.academicContext || ctx || {};
+            document.getElementById('curriculum-meta-sub').textContent =
+              `Academic Session: ${subCtx.academicYear || '2026-27'} | ${subCtx.branch || ''} | Semester ${subCtx.currentSemester || 1} ${subCtx.curriculumVersion ? `(v${subCtx.curriculumVersion})` : ''}`;
+
+            tbody.innerHTML = subs.map(sub => `
+              <tr>
+                <td><strong style="font-family: monospace; color: var(--kist-primary);">${sub.subjectCode}</strong></td>
+                <td>
+                  <div style="font-weight: 600;">${sub.subjectName}</div>
+                  ${sub.shortName ? `<small style="color: var(--text-muted);">${sub.shortName}</small>` : ''}
+                </td>
+                <td><span class="badge ${sub.subjectType === 'THEORY' ? 'badge-active' : 'badge-role'}">${sub.subjectType}</span></td>
+                <td><strong>${sub.credits}</strong></td>
+                <td><code>${sub.lectureHours || 0}L - ${sub.tutorialHours || 0}T - ${sub.practicalHours || 0}P (${sub.totalHours || (sub.lectureHours + sub.tutorialHours + sub.practicalHours) || 0} hrs)</code></td>
+                <td><span class="badge badge-active">${sub.status || 'ACTIVE'}</span></td>
+              </tr>
+            `).join('');
+          } else {
+            tbody.innerHTML = `
+              <tr>
+                <td colspan="6" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                  No subjects found for your current semester (${ctx.currentSemester || 1}). Please contact KIST Academics.
+                </td>
+              </tr>
+            `;
+          }
+        } catch (err) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="6" style="text-align: center; padding: 2rem; color: var(--color-danger);">
+                Unable to load semester subjects.
+              </td>
+            </tr>
+          `;
+        }
+      }
+
+      function getOrdinal(n) {
+        const s = ['th', 'st', 'nd', 'rd'];
+        const v = n % 100;
+        return s[(v - 20) % 10] || s[v] || s[0];
+      }
+
+      function showError(msg) {
+        loadingEl.innerHTML = `
+          <div style="padding: 2rem; background-color: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: var(--radius-md); max-width: 480px; margin: 2rem auto;">
+            <div style="font-size: 2rem; margin-bottom: 0.5rem;">⚠️</div>
+            <h4 style="margin: 0 0 0.5rem; color: var(--color-danger);">Unable to Load Student Dashboard</h4>
+            <p style="margin: 0; color: var(--text-muted); font-size: 0.875rem;">${msg}</p>
+          </div>
+        `;
+      }
+
+      // Fetch unread notification count
+      async function checkUnreadNotifications() {
+        try {
+          const res = await fetch('/api/notifications/unread-count', {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          const data = await res.json();
+          if (data.success) {
+            const count = data.unreadCount || data.count || 0;
+            const topbarBadge = document.getElementById('topbar-notif-badge');
+            const sidebarBadge = document.getElementById('sidebar-notif-badge');
+            if (count > 0) {
+              if (topbarBadge) {
+                topbarBadge.textContent = count;
+                topbarBadge.style.display = 'inline-block';
+              }
+              if (sidebarBadge) {
+                sidebarBadge.textContent = count;
+                sidebarBadge.style.display = 'inline-block';
+              }
+            }
+          }
+        } catch (e) {
+          console.error('Error fetching unread notifications:', e);
+        }
+      }
+      checkUnreadNotifications();
+
+      // Fetch unread messages count
+      async function checkUnreadMessages() {
+        try {
+          const res = await fetch('/api/messages/unread-count', {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          const data = await res.json();
+          if (data.success && data.unreadCount > 0) {
+            const sidebarMsgBadge = document.getElementById('sidebar-msg-badge');
+            if (sidebarMsgBadge) {
+              sidebarMsgBadge.textContent = data.unreadCount;
+              sidebarMsgBadge.style.display = 'inline-block';
+            }
+          }
+        } catch (e) {
+          console.error('Error fetching unread messages:', e);
+        }
+      }
+      checkUnreadMessages();
+
+      // Mobile sidebar drawer toggler
+      const sidebar = document.getElementById('portal-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      const toggleBtn = document.getElementById('btn-toggle-sidebar');
+
+      if (toggleBtn && sidebar && backdrop) {
+        toggleBtn.addEventListener('click', () => {
+          sidebar.classList.toggle('show');
+          backdrop.classList.toggle('show');
+        });
+        backdrop.addEventListener('click', () => {
+          sidebar.classList.remove('show');
+          backdrop.classList.remove('show');
+        });
+      }
+    });
+  </script>
+  <script src="../config/brand.js"></script>
+  <script src="../scripts/brand.js"></script>
+  <script src="../scripts/animations.js"></script>
+</body>
+</html>

@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Subject | KIST Digital College Portal</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+</head>
+<body>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Owner / Admin</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="students.html" class="sidebar-link">
+            <span class="sidebar-icon">🎓</span>
+            <span>Student Management</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="faculty.html" class="sidebar-link">
+            <span class="sidebar-icon">👨‍🏫</span>
+            <span>Faculty Management</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="programs.html" class="sidebar-link">
+            <span class="sidebar-icon">🏛️</span>
+            <span>Programs</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="departments.html" class="sidebar-link">
+            <span class="sidebar-icon">🏢</span>
+            <span>Departments</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="branches.html" class="sidebar-link">
+            <span class="sidebar-icon">🌿</span>
+            <span>Branches</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="academic-years.html" class="sidebar-link">
+            <span class="sidebar-icon">📅</span>
+            <span>Academic Years</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="semesters.html" class="sidebar-link">
+            <span class="sidebar-icon">🗓️</span>
+            <span>Semesters</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="subjects.html" class="sidebar-link active">
+            <span class="sidebar-icon">📚</span>
+            <span>Subject Repository</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="curriculum.html" class="sidebar-link">
+            <span class="sidebar-icon">📑</span>
+            <span>Curriculum</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <a href="#" class="sidebar-link" data-action="logout" style="color: #fca5a5;">
+          <span class="sidebar-icon">🚪</span>
+          <span>Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="portal-main">
+      <!-- Topbar -->
+      <header class="portal-topbar">
+        <div class="portal-topbar-left">
+          <button class="mobile-sidebar-toggle" id="btn-toggle-sidebar" aria-label="Toggle sidebar">
+            ☰
+          </button>
+          <div class="portal-breadcrumb">
+            <a href="subjects.html" style="color: inherit; text-decoration: none;">Subject Repository</a>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-active">Add Subject</span>
+          </div>
+        </div>
+
+        <div class="portal-topbar-right">
+          <div class="user-chip">
+            <div class="user-chip-avatar">👑</div>
+            <div class="user-chip-info">
+              <span class="user-chip-name" id="user-display-name">Owner / Admin</span>
+              <span class="user-chip-role">INSTITUTION OWNER</span>
+            </div>
+          </div>
+          <button class="btn btn-outline btn-sm" data-action="logout" title="Sign Out">Logout</button>
+        </div>
+      </header>
+
+      <!-- Content Canvas -->
+      <main class="portal-content">
+        <div class="page-header" style="margin-bottom: 1.5rem;">
+          <div>
+            <h1 class="page-title">Create Central Subject</h1>
+            <p class="page-subtitle">Register a course once into the institutional repository for attachment to curriculums across batches.</p>
+          </div>
+          <div class="page-header-actions">
+            <a href="subjects.html" class="btn btn-outline">
+              <span>←</span> Back to Directory
+            </a>
+          </div>
+        </div>
+
+        <div id="alert-container"></div>
+
+        <div class="card" style="max-width: 860px; margin: 0 auto; padding: 2rem;">
+          <form id="add-subject-form">
+            <!-- Academic Hierarchy Association -->
+            <h3 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem; color: var(--color-primary); border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+              1. Program & Branch Association
+            </h3>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem;">
+              <div class="form-group">
+                <label class="form-label" for="sub-program">Program <span style="color: red;">*</span></label>
+                <select id="sub-program" class="form-control" required></select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="sub-branch">Branch <span style="color: red;">*</span></label>
+                <select id="sub-branch" class="form-control" required></select>
+              </div>
+            </div>
+
+            <!-- Subject Identity -->
+            <h3 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem; color: var(--color-primary); border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+              2. Subject Identification
+            </h3>
+
+            <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1.25rem; margin-bottom: 1.25rem;">
+              <div class="form-group">
+                <label class="form-label" for="sub-code">Subject Code <span style="color: red;">*</span></label>
+                <input type="text" id="sub-code" class="form-control" placeholder="e.g. CS501" required style="text-transform: uppercase;">
+                <small class="form-hint">Unique code per branch</small>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="sub-name">Subject Name / Title <span style="color: red;">*</span></label>
+                <input type="text" id="sub-name" class="form-control" placeholder="e.g. Operating Systems" required>
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.5rem;">
+              <div class="form-group">
+                <label class="form-label" for="sub-short">Short Name</label>
+                <input type="text" id="sub-short" class="form-control" placeholder="e.g. OS">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="sub-type">Subject Classification <span style="color: red;">*</span></label>
+                <select id="sub-type" class="form-control" required>
+                  <option value="THEORY" selected>THEORY</option>
+                  <option value="PRACTICAL">PRACTICAL</option>
+                  <option value="LAB">LAB</option>
+                  <option value="PROJECT">PROJECT</option>
+                  <option value="SEMINAR">SEMINAR</option>
+                  <option value="ELECTIVE">ELECTIVE</option>
+                  <option value="OPEN_ELECTIVE">OPEN_ELECTIVE</option>
+                  <option value="OTHER">OTHER</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Credits and Teaching Scheme -->
+            <h3 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem; color: var(--color-primary); border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+              3. Credits & Contact Hours Scheme
+            </h3>
+
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem;">
+              <div class="form-group">
+                <label class="form-label" for="sub-credits">Credits <span style="color: red;">*</span></label>
+                <input type="number" step="0.5" id="sub-credits" class="form-control" value="4" min="0" required>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="sub-lecture">Lecture (L) Hrs</label>
+                <input type="number" id="sub-lecture" class="form-control" value="3" min="0">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="sub-tutorial">Tutorial (T) Hrs</label>
+                <input type="number" id="sub-tutorial" class="form-control" value="1" min="0">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="sub-practical">Practical (P) Hrs</label>
+                <input type="number" id="sub-practical" class="form-control" value="0" min="0">
+              </div>
+            </div>
+
+            <div style="background: #f8fafc; padding: 0.75rem 1rem; border-radius: var(--radius-md); margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-size: 0.9rem; color: var(--text-muted);">Calculated Weekly Contact Hours:</span>
+              <strong id="display-total-hours" style="font-size: 1.1rem; color: var(--color-primary);">4 hrs / week</strong>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 2rem;">
+              <label class="form-label" for="sub-description">Course Description & Syllabus Overview</label>
+              <textarea id="sub-description" class="form-control" rows="3" placeholder="Brief outline of syllabus modules, prerequisite concepts, or educational objectives..."></textarea>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 1rem;">
+              <a href="subjects.html" class="btn btn-outline">Cancel</a>
+              <button type="submit" class="btn btn-primary" id="btn-submit">Save to Repository</button>
+            </div>
+          </form>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../scripts/auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const auth = window.AuthService;
+      if (!auth || !auth.isAuthenticated()) {
+        window.location.href = '../login.html';
+        return;
+      }
+      const user = auth.getUser();
+      if (user && user.role !== 'OWNER' && user.role !== 'ADMIN') {
+        window.location.href = '../login.html';
+        return;
+      }
+
+      const alertBox = document.getElementById('alert-container');
+      const showAlert = (msg, type = 'success') => {
+        alertBox.innerHTML = `
+          <div class="alert alert-${type}" style="padding: 0.75rem 1rem; border-radius: var(--radius-md); margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; background: ${type === 'success' ? '#ecfdf5' : '#fef2f2'}; color: ${type === 'success' ? '#065f46' : '#991b1b'}; border: 1px solid ${type === 'success' ? '#a7f3d0' : '#fecaca'};">
+            <span>${msg}</span>
+            <button type="button" onclick="this.parentElement.remove()" style="background: none; border: none; cursor: pointer; font-size: 1.1rem; color: inherit;">&times;</button>
+          </div>
+        `;
+      };
+
+      // Load Programs and Branches
+      try {
+        const [pRes, bRes] = await Promise.all([
+          fetch('/api/programs', { headers: { Authorization: `Bearer ${auth.getToken()}` } }),
+          fetch('/api/branches', { headers: { Authorization: `Bearer ${auth.getToken()}` } }),
+        ]);
+        const [pData, bData] = await Promise.all([pRes.json(), bRes.json()]);
+
+        if (pData.success) {
+          document.getElementById('sub-program').innerHTML = pData.programs
+            .map(p => `<option value="${p._id}">${p.name} (${p.shortName})</option>`).join('');
+        }
+
+        if (bData.success) {
+          document.getElementById('sub-branch').innerHTML = bData.branches
+            .map(b => `<option value="${b._id}">${b.name} (${b.code})</option>`).join('');
+        }
+      } catch (err) {
+        showAlert('Error loading program/branch metadata', 'danger');
+      }
+
+      // Hour calculator
+      const calcHours = () => {
+        const l = parseFloat(document.getElementById('sub-lecture').value) || 0;
+        const t = parseFloat(document.getElementById('sub-tutorial').value) || 0;
+        const p = parseFloat(document.getElementById('sub-practical').value) || 0;
+        const total = l + t + p;
+        document.getElementById('display-total-hours').textContent = `${total} hrs / week`;
+      };
+
+      document.getElementById('sub-lecture').addEventListener('input', calcHours);
+      document.getElementById('sub-tutorial').addEventListener('input', calcHours);
+      document.getElementById('sub-practical').addEventListener('input', calcHours);
+
+      // Form submission
+      document.getElementById('add-subject-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('btn-submit');
+        btn.disabled = true;
+        btn.textContent = 'Saving...';
+
+        const payload = {
+          programId: document.getElementById('sub-program').value,
+          branchId: document.getElementById('sub-branch').value,
+          subjectCode: document.getElementById('sub-code').value.trim(),
+          subjectName: document.getElementById('sub-name').value.trim(),
+          shortName: document.getElementById('sub-short').value.trim(),
+          subjectType: document.getElementById('sub-type').value,
+          credits: document.getElementById('sub-credits').value,
+          lectureHours: document.getElementById('sub-lecture').value,
+          tutorialHours: document.getElementById('sub-tutorial').value,
+          practicalHours: document.getElementById('sub-practical').value,
+          description: document.getElementById('sub-description').value.trim(),
+        };
+
+        try {
+          const res = await fetch('/api/subjects', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${auth.getToken()}`,
+            },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+
+          if (data.success) {
+            showAlert(`Subject ${payload.subjectCode} created successfully. Redirecting...`, 'success');
+            setTimeout(() => {
+              window.location.href = 'subjects.html';
+            }, 1200);
+          } else {
+            showAlert(data.message || 'Failed to create subject.', 'danger');
+            btn.disabled = false;
+            btn.textContent = 'Save to Repository';
+          }
+        } catch (err) {
+          showAlert('Network error: ' + err.message, 'danger');
+          btn.disabled = false;
+          btn.textContent = 'Save to Repository';
+        }
+      });
+    });
+  </script>
+  <script src="../scripts/app.js"></script>
+</body>
+</html>

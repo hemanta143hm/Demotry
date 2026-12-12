@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Start Academic Discussion | Student Portal | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .form-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 1.5rem 2rem;
+      max-width: 800px;
+    }
+    .readonly-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 0.75rem 1rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 0.75rem;
+      font-size: 0.875rem;
+      margin-bottom: 1.5rem;
+    }
+    .readonly-item strong {
+      display: block;
+      color: #64748b;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      margin-bottom: 0.2rem;
+    }
+    .readonly-item span {
+      color: #0f172a;
+      font-weight: 600;
+    }
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+    .form-label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 0.35rem;
+    }
+    .form-control {
+      width: 100%;
+      padding: 0.6rem 0.85rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.925rem;
+      box-sizing: border-box;
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+    }
+  </style>
+</head>
+<body>
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">🎓</div>
+        <div>
+          <div class="brand-title">KIST PORTAL</div>
+          <div class="brand-sub">Student Dashboard</div>
+        </div>
+      </div>
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="discussions.html" class="sidebar-link active">
+            <span class="sidebar-icon">💬</span>
+            <span>Discussions</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="subjects.html" class="sidebar-link">
+            <span class="sidebar-icon">📚</span>
+            <span>Subjects</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="materials.html" class="sidebar-link">
+            <span class="sidebar-icon">📁</span>
+            <span>Study Materials</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="notices.html" class="sidebar-link">
+            <span class="sidebar-icon">📢</span>
+            <span>Notices</span>
+          </a>
+        </li>
+      </ul>
+      <div class="sidebar-footer">
+        <button id="logoutBtn" class="btn btn-outline btn-sm w-full">Logout</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="topbar" style="margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #e2e8f0;">
+        <div style="display: flex; align-items: center; gap: 0.75rem;">
+          <a href="discussions.html" class="btn btn-outline btn-sm">← Back to Discussions</a>
+          <div>
+            <h1 style="font-size: 1.5rem; font-weight: 700; margin: 0;">Start Academic Discussion</h1>
+            <p style="color: #64748b; margin: 0.25rem 0 0; font-size: 0.875rem;">Submit queries to assigned faculty for your enrolled coursework.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-card">
+        <!-- Read-Only Academic Identity Banner -->
+        <h3 style="font-size: 0.875rem; font-weight: 700; color: #475569; text-transform: uppercase; margin-bottom: 0.5rem;">
+          Verified Academic Enrollment Context (Locked)
+        </h3>
+        <div class="readonly-box" id="academicContextBox">
+          <div class="readonly-item">
+            <strong>Program</strong>
+            <span id="txtProgram">Loading...</span>
+          </div>
+          <div class="readonly-item">
+            <strong>Branch</strong>
+            <span id="txtBranch">Loading...</span>
+          </div>
+          <div class="readonly-item">
+            <strong>Current Semester</strong>
+            <span id="txtSemester">Loading...</span>
+          </div>
+          <div class="readonly-item">
+            <strong>Section</strong>
+            <span id="txtSection">Loading...</span>
+          </div>
+        </div>
+
+        <div id="alertBox" style="display: none; padding: 0.75rem 1rem; border-radius: 6px; margin-bottom: 1rem;"></div>
+
+        <form id="discussionForm">
+          <div class="form-group">
+            <label class="form-label" for="discussionTitle">Discussion Title / Question Summary *</label>
+            <input type="text" id="discussionTitle" class="form-control" placeholder="e.g., Clarification regarding Unit 3 Dynamic Programming algorithm" required maxlength="200">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="subjectSelect">Academic Subject *</label>
+            <select id="subjectSelect" class="form-control" required>
+              <option value="">-- Select Enrolled Subject --</option>
+            </select>
+            <small style="color: #64748b; font-size: 0.8rem; margin-top: 0.25rem; display: block;">
+              Discussions can only be started for subjects corresponding to your enrolled semester.
+            </small>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="prioritySelect">Priority Level</label>
+            <select id="prioritySelect" class="form-control">
+              <option value="NORMAL" selected>Normal</option>
+              <option value="LOW">Low</option>
+              <option value="HIGH">High (Urgent academic inquiry)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="discussionContent">Detailed Question / Content *</label>
+            <textarea id="discussionContent" class="form-control" rows="6" placeholder="Provide full context, question details, reference slide/page number, or code snippets..." required maxlength="5000"></textarea>
+          </div>
+
+          <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 1.5rem;">
+            <a href="discussions.html" class="btn btn-outline">Cancel</a>
+            <button type="submit" id="submitBtn" class="btn btn-primary" style="padding: 0.6rem 1.5rem;">
+              Submit Discussion
+            </button>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const token = localStorage.getItem('token');
+    if (!token) window.location.href = '../login.html';
+
+    let currentStudent = null;
+
+    async function initialize() {
+      try {
+        // Fetch student profile to populate read-only academic context
+        const profileRes = await fetch('/api/students/me', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const profileData = await profileRes.json();
+        
+        if (profileRes.ok && profileData.data) {
+          currentStudent = profileData.data;
+          document.getElementById('txtProgram').innerText = currentStudent.program || 'B.Tech';
+          document.getElementById('txtBranch').innerText = currentStudent.branch || '-';
+          document.getElementById('txtSemester').innerText = `Semester ${currentStudent.currentSemester || 1}`;
+          document.getElementById('txtSection').innerText = currentStudent.section || 'A';
+        }
+
+        // Fetch subjects
+        const subjectsRes = await fetch('/api/subjects', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const subjectsData = await subjectsRes.json();
+        
+        const select = document.getElementById('subjectSelect');
+        if (subjectsRes.ok && Array.isArray(subjectsData.data)) {
+          let list = subjectsData.data;
+          if (currentStudent && currentStudent.branchId) {
+            // Filter by branch if matching
+            const branchMatches = list.filter(s => s.branchId === currentStudent.branchId || (s.branch && s.branch === currentStudent.branch));
+            if (branchMatches.length > 0) list = branchMatches;
+          }
+
+          list.forEach(s => {
+            const opt = document.createElement('option');
+            opt.value = s._id || s.subjectId;
+            opt.text = `${s.subjectCode ? '[' + s.subjectCode + '] ' : ''}${s.subjectName || s.name}`;
+            select.appendChild(opt);
+          });
+        }
+      } catch (err) {
+        console.error('Initialization error:', err);
+      }
+    }
+
+    document.getElementById('discussionForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const submitBtn = document.getElementById('submitBtn');
+      const alertBox = document.getElementById('alertBox');
+      
+      alertBox.style.display = 'none';
+      submitBtn.disabled = true;
+      submitBtn.innerText = 'Submitting...';
+
+      const payload = {
+        title: document.getElementById('discussionTitle').value.trim(),
+        subjectId: document.getElementById('subjectSelect').value,
+        priority: document.getElementById('prioritySelect').value,
+        content: document.getElementById('discussionContent').value.trim(),
+      };
+
+      try {
+        const response = await fetch('/api/discussions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+        if (!response.ok) {
+          throw new Error(result.message || (result.errors ? result.errors.join(', ') : 'Failed to submit discussion'));
+        }
+
+        alertBox.className = '';
+        alertBox.style.display = 'block';
+        alertBox.style.background = '#dcfce7';
+        alertBox.style.color = '#166534';
+        alertBox.innerText = 'Discussion submitted successfully! Redirecting...';
+
+        setTimeout(() => {
+          window.location.href = `discussion-details.html?id=${result.data.discussionId || result.data._id}`;
+        }, 1200);
+
+      } catch (err) {
+        alertBox.style.display = 'block';
+        alertBox.style.background = '#fef2f2';
+        alertBox.style.color = '#991b1b';
+        alertBox.innerText = err.message;
+        submitBtn.disabled = false;
+        submitBtn.innerText = 'Submit Discussion';
+      }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.removeItem('token');
+      window.location.href = '../login.html';
+    });
+
+    initialize();
+  </script>
+  <script src="../scripts/app.js"></script>
+</body>
+</html>

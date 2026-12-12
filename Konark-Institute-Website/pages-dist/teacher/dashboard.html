@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Faculty Dashboard | KIST Digital College Portal</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <link rel="stylesheet" href="../styles/animations.css">
+</head>
+<body>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img data-kist-brand="logo" src="../assets/images/branding/kist-logo.png" alt="KIST Logo" class="kist-brand-logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Faculty Portal</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link active">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="profile.html" class="sidebar-link">
+            <span class="sidebar-icon">👤</span>
+            <span>My Profile</span>
+          </a>
+        </li>
+
+        <!-- Phase 7: Teaching Assignments & Academic Allocation -->
+        <li class="sidebar-item">
+          <a href="subjects.html" class="sidebar-link">
+            <span class="sidebar-icon">📚</span>
+            <span>My Subjects</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 7</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="classes.html" class="sidebar-link">
+            <span class="sidebar-icon">🏫</span>
+            <span>My Classes</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 7</span>
+          </a>
+        </li>
+
+        <!-- Phase 8: Study Materials & Syllabus -->
+        <li class="sidebar-item">
+          <a href="materials.html" class="sidebar-link">
+            <span class="sidebar-icon">📁</span>
+            <span>Study Materials</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 8</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="syllabus.html" class="sidebar-link">
+            <span class="sidebar-icon">📖</span>
+            <span>Course Syllabus</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 8</span>
+          </a>
+        </li>
+
+        <!-- Phase 9: Attendance Management -->
+        <li class="sidebar-item">
+          <a href="attendance.html" class="sidebar-link">
+            <span class="sidebar-icon">📝</span>
+            <span>Mark Attendance</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 9</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="attendance-history.html" class="sidebar-link">
+            <span class="sidebar-icon">📅</span>
+            <span>Attendance History</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 9</span>
+          </a>
+        </li>
+
+        <!-- Phase 10: Faculty Exam Timetable -->
+        <li class="sidebar-item">
+          <a href="exam-schedule.html" class="sidebar-link">
+            <span class="sidebar-icon">⏱️</span>
+            <span>Exam Timetable</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 10</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="settings.html" class="sidebar-link">
+            <span class="sidebar-icon">⚙️</span>
+            <span>Settings</span>
+          </a>
+        </li>
+
+        <!-- Future Modules Cleanly Badged -->
+
+        <li class="sidebar-item">
+          <a href="assignments.html" class="sidebar-link">
+            <span class="sidebar-icon">📝</span>
+            <span>Assignments</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 12</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="submissions.html" class="sidebar-link">
+            <span class="sidebar-icon">📥</span>
+            <span>Submissions</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 12</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="projects.html" class="sidebar-link">
+            <span class="sidebar-icon">💡</span>
+            <span>Mentored Projects</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 12</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="internships.html" class="sidebar-link">
+            <span class="sidebar-icon">💼</span>
+            <span>Mentored Internships</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 12</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="marks.html" class="sidebar-link">
+            <span class="sidebar-icon">✍️</span>
+            <span>Marks Entry</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 11</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="notices.html" class="sidebar-link">
+            <span class="sidebar-icon">📢</span>
+            <span>Notices</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 13</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="discussions.html" class="sidebar-link">
+            <span class="sidebar-icon">💬</span>
+            <span>Discussions</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 14</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="messages.html" class="sidebar-link">
+            <span class="sidebar-icon">✉️</span>
+            <span>Student Messages</span>
+            <span id="sidebar-msg-badge" class="badge badge-danger" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem; display: none;">0</span>
+          </a>
+        </li>
+
+        <!-- Active Phase 14 Step 3 Communication Hub -->
+        <li class="sidebar-item">
+          <a href="communication.html" class="sidebar-link">
+            <span class="sidebar-icon">📱</span>
+            <span>Communication Hub</span>
+          </a>
+        </li>
+
+        <!-- Active Phase 20 Campus Live Chat -->
+        <li class="sidebar-item">
+          <a href="live-chat.html" class="sidebar-link">
+            <span class="sidebar-icon">⚡</span>
+            <span>Campus Live Chat</span>
+            <span class="badge badge-success" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Live</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="notifications.html" class="sidebar-link">
+            <span class="sidebar-icon">🔔</span>
+            <span>Notifications</span>
+            <span id="sidebar-notif-badge" class="badge badge-danger" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem; display: none;">0</span>
+          </a>
+        </li>
+
+        <!-- Phase 15: Library & Events -->
+        <li class="sidebar-item">
+          <a href="library.html" class="sidebar-link">
+            <span class="sidebar-icon">📚</span>
+            <span>Library</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 15</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="events.html" class="sidebar-link">
+            <span class="sidebar-icon">🎪</span>
+            <span>Events</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 15</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <a href="#" class="sidebar-link" data-action="logout" style="color: #fca5a5;">
+          <span class="sidebar-icon">🚪</span>
+          <span>Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="portal-main">
+      <!-- Topbar -->
+      <header class="portal-topbar">
+        <div class="portal-topbar-left">
+          <button class="mobile-sidebar-toggle" id="btn-toggle-sidebar" aria-label="Toggle sidebar">
+            ☰
+          </button>
+          <div class="portal-breadcrumb">
+            <span>Faculty Portal</span>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-active">Dashboard</span>
+          </div>
+        </div>
+
+        <div class="portal-topbar-right">
+          <button id="theme-toggle" class="btn btn-sm btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">
+            🌙 Dark
+          </button>
+          <a href="notifications.html" class="btn btn-sm btn-outline" title="Notifications" style="position: relative; padding: 0.25rem 0.55rem; text-decoration: none;">
+            <span style="font-size: 1.1rem; line-height: 1;">🔔</span>
+            <span id="topbar-notif-badge" class="badge badge-danger" style="position: absolute; top: -6px; right: -6px; font-size: 0.65rem; padding: 0.15rem 0.35rem; border-radius: 999px; display: none;">0</span>
+          </a>
+          <div class="user-chip">
+            <div class="user-chip-avatar" id="topbar-avatar">👨‍🏫</div>
+            <div class="user-chip-info">
+              <span class="user-chip-name" id="user-display-name">Faculty</span>
+              <span class="user-chip-role">TEACHER</span>
+            </div>
+          </div>
+          <button class="btn btn-sm btn-danger" data-action="logout">Logout</button>
+        </div>
+      </header>
+
+      <!-- Content Body -->
+      <main class="portal-content">
+        <!-- Welcome Banner -->
+        <div class="card" style="margin-bottom: 1.5rem; background: linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-surface-alt) 100%);">
+          <div class="card-body" style="padding: 1.75rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+              <div>
+                <div style="display: inline-flex; align-items: center; gap: 0.5rem; background-color: rgba(99,102,241,0.12); color: var(--kist-primary); padding: 0.2rem 0.6rem; border-radius: var(--radius-full); font-size: 0.75rem; font-weight: 700; margin-bottom: 0.5rem;">
+                  ● Phase 7 Active • Teaching Assignment & Subject Allocation Live
+                </div>
+                <h2>Welcome, <span id="faculty-name-banner">Professor</span></h2>
+                <p style="margin-top: 0.25rem; font-size: 0.9375rem; color: var(--text-muted);">
+                  Konark Institute of Science and Technology (KIST), Department of <span id="banner-dept">—</span>
+                </p>
+              </div>
+              <div style="display: flex; gap: 0.75rem; align-items: center;">
+                <span id="faculty-status-pill" class="badge badge-active">ACTIVE FACULTY</span>
+                <a href="profile.html" class="btn btn-outline" style="font-size: 0.8125rem;">View Profile</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Phase 8 Quick Actions Banner -->
+        <div class="card" style="margin-bottom: 1.5rem; border-left: 4px solid #0d9488; background: linear-gradient(135deg, rgba(13,148,136,0.06) 0%, rgba(99,102,241,0.04) 100%);">
+          <div class="card-body" style="padding: 1.25rem 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+              <div>
+                <span class="badge" style="background: rgba(13,148,136,0.12); color: #0d9488; font-weight: 700; margin-bottom: 0.35rem;">Phase 8 Live</span>
+                <h3 style="margin: 0.2rem 0; font-size: 1.15rem; color: var(--text-primary);">Course Study Materials & Syllabus Management</h3>
+                <p style="margin: 0; font-size: 0.85rem; color: var(--text-muted);">
+                  Upload and publish lecture slides, notes, and question banks for your assigned classes.
+                </p>
+              </div>
+              <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                <a href="add-material.html" class="btn btn-primary" style="background: #0d9488; border-color: #0d9488; display: inline-flex; align-items: center; gap: 0.35rem;">
+                  <span>➕</span>
+                  <span>Upload Material</span>
+                </a>
+                <a href="materials.html" class="btn btn-outline" style="border-color: #0d9488; color: #0d9488;">
+                  My Materials
+                </a>
+                <a href="syllabus.html" class="btn btn-secondary">
+                  Course Syllabus
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Metric Stat Cards -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+          <a href="subjects.html" class="card" style="text-decoration: none; color: inherit; transition: transform 0.2s;">
+            <div class="card-body" style="padding: 1.25rem;">
+              <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">ASSIGNED SUBJECTS</div>
+              <div style="font-size: 2rem; font-weight: 800; color: var(--kist-primary); margin-top: 0.25rem;" id="stat-subjects">—</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">Subjects currently assigned</div>
+            </div>
+          </a>
+
+          <a href="classes.html" class="card" style="text-decoration: none; color: inherit; transition: transform 0.2s;">
+            <div class="card-body" style="padding: 1.25rem;">
+              <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">ASSIGNED CLASSES / SECTIONS</div>
+              <div style="font-size: 2rem; font-weight: 800; color: #059669; margin-top: 0.25rem;" id="stat-classes">—</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">Class sections allocated</div>
+            </div>
+          </a>
+
+          <a href="materials.html" class="card" style="text-decoration: none; color: inherit; transition: transform 0.2s;">
+            <div class="card-body" style="padding: 1.25rem;">
+              <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">MY STUDY MATERIALS</div>
+              <div style="font-size: 2rem; font-weight: 800; color: #0d9488; margin-top: 0.25rem;" id="stat-materials">0</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">Course docs uploaded</div>
+            </div>
+          </a>
+
+          <a href="discussions.html" class="card" style="text-decoration: none; color: inherit; transition: transform 0.2s; border-left: 3px solid #2563eb;">
+            <div class="card-body" style="padding: 1.25rem;">
+              <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">STUDENT DISCUSSIONS</div>
+              <div style="font-size: 2rem; font-weight: 800; color: #2563eb; margin-top: 0.25rem;" id="stat-discussions">💬 Active</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">Course queries & replies</div>
+            </div>
+          </a>
+
+          <div class="card">
+            <div class="card-body" style="padding: 1.25rem;">
+              <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">TOTAL TEACHING CREDITS</div>
+              <div style="font-size: 2rem; font-weight: 800; color: #2563eb; margin-top: 0.25rem;" id="stat-credits">—</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">Curriculum credit load</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-body" style="padding: 1.25rem;">
+              <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">ACADEMIC YEAR</div>
+              <div style="font-size: 1.35rem; font-weight: 800; color: #d97706; margin-top: 0.5rem;" id="stat-academic-year">—</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">Active Academic Session</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main Dashboard Split: Active Assignments Table & Faculty Identity Card -->
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; margin-bottom: 2rem;" id="dashboard-grid">
+          
+          <!-- Active Teaching Assignments Table -->
+          <div class="card">
+            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+              <h3 class="card-title">📚 My Active Teaching Assignments</h3>
+              <a href="classes.html" class="btn btn-sm btn-outline">View All Classes →</a>
+            </div>
+            <div class="card-body" style="padding: 0;">
+              <div class="table-responsive">
+                <table class="table" style="margin: 0;">
+                  <thead>
+                    <tr>
+                      <th>Subject</th>
+                      <th>Branch & Sem</th>
+                      <th>Section</th>
+                      <th>Component</th>
+                      <th>Credits</th>
+                    </tr>
+                  </thead>
+                  <tbody id="assignments-table-body">
+                    <tr>
+                      <td colspan="5" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                        Loading active teaching assignments...
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Faculty Quick Profile Card -->
+          <div class="card">
+            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+              <h3 class="card-title">👨‍🏫 Faculty Identity</h3>
+              <a href="profile.html" class="btn btn-sm btn-outline">Edit Info</a>
+            </div>
+            <div class="card-body" style="padding: 1.5rem;">
+              <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem;">
+                <div id="faculty-avatar-box" style="width: 56px; height: 56px; border-radius: var(--radius-md); background-color: var(--kist-primary); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.75rem; overflow: hidden; flex-shrink: 0;">
+                  👨‍🏫
+                </div>
+                <div>
+                  <h4 id="profile-name" style="margin: 0; font-size: 1rem; font-weight: 800;">—</h4>
+                  <div style="font-size: 0.8125rem; color: var(--text-muted);" id="profile-email">—</div>
+                  <div style="font-size: 0.75rem; color: var(--kist-primary); font-weight: 700; margin-top: 0.25rem;" id="profile-id">—</div>
+                </div>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 0.65rem; font-size: 0.8125rem;">
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border-color); padding-bottom: 0.4rem;">
+                  <span style="color: var(--text-muted);">Designation:</span>
+                  <strong id="profile-designation">—</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border-color); padding-bottom: 0.4rem;">
+                  <span style="color: var(--text-muted);">Department:</span>
+                  <strong id="profile-dept" style="text-align: right; max-width: 60%;">—</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border-color); padding-bottom: 0.4rem;">
+                  <span style="color: var(--text-muted);">Branch:</span>
+                  <strong id="profile-branch">—</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border-color); padding-bottom: 0.4rem;">
+                  <span style="color: var(--text-muted);">Employee ID:</span>
+                  <strong id="profile-empid">—</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border-color); padding-bottom: 0.4rem;">
+                  <span style="color: var(--text-muted);">Highest Qual.:</span>
+                  <strong id="profile-qual">—</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border-color); padding-bottom: 0.4rem;">
+                  <span style="color: var(--text-muted);">Specialization:</span>
+                  <strong id="profile-specialization" style="text-align: right; max-width: 60%;">—</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding-top: 0.25rem;">
+                  <span style="color: var(--text-muted);">Joining Date:</span>
+                  <strong id="profile-joining">—</strong>
+                </div>
+              </div>
+
+              <div style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border-color); display: flex; gap: 0.5rem;">
+                <a href="subjects.html" class="btn btn-sm btn-primary" style="flex: 1; text-align: center;">My Subjects</a>
+                <a href="classes.html" class="btn btn-sm btn-outline" style="flex: 1; text-align: center;">My Classes</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Phase 13 Faculty Notices & Circulars -->
+        <div class="card" style="margin-bottom: 2rem;">
+          <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+            <div style="display: flex; align-items: center; gap: 0.65rem;">
+              <h3 class="card-title" style="margin: 0;">📢 Faculty Notices & Administrative Circulars</h3>
+              <span class="badge" id="faculty-unread-notices-badge" style="background: #2563eb; color: #fff; font-weight: 700; font-size: 0.75rem; padding: 0.2rem 0.5rem;">0 Unread</span>
+            </div>
+            <a href="notices.html" class="btn btn-sm btn-outline">All Notices Portal →</a>
+          </div>
+          <div class="card-body" style="padding: 0;">
+            <div class="table-responsive">
+              <table class="data-table" style="margin: 0;">
+                <thead>
+                  <tr>
+                    <th>Notice ID</th>
+                    <th>Title & Summary</th>
+                    <th>Type</th>
+                    <th>Priority</th>
+                    <th>Published</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="faculty-notices-tbody">
+                  <tr>
+                    <td colspan="7" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                      Loading faculty notices...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Guidance Note -->
+        <div class="card" style="background-color: var(--bg-surface-alt); border-left: 4px solid var(--kist-primary);">
+          <div class="card-body" style="padding: 1.25rem;">
+            <h4 style="margin: 0 0 0.5rem; font-size: 0.9375rem;">🔒 Academic Allocation Notice</h4>
+            <p style="margin: 0; font-size: 0.8125rem; color: var(--text-muted); line-height: 1.5;">
+              Teaching assignments are centrally allocated by the College Administration / HOD. Faculty can view all assigned subjects and classes, and update personal contact information under Profile. Attendance recording, student marks entry, and assignment submissions will be unlocked in upcoming academic phases.
+            </p>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <style>
+    @media (max-width: 900px) {
+      #dashboard-grid {
+        grid-template-columns: 1fr !important;
+      }
+    }
+  </style>
+
+  <script src="../scripts/api.js"></script>
+  <script src="../scripts/auth.js"></script>
+  <script src="../scripts/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (!window.auth.protectPage('TEACHER')) return;
+      window.auth.populateDashboardUI();
+
+      // Mobile sidebar
+      const sidebar = document.getElementById('portal-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      const toggleBtn = document.getElementById('btn-toggle-sidebar');
+      if (toggleBtn && sidebar && backdrop) {
+        toggleBtn.addEventListener('click', () => {
+          sidebar.classList.toggle('show');
+          backdrop.classList.toggle('show');
+        });
+        backdrop.addEventListener('click', () => {
+          sidebar.classList.remove('show');
+          backdrop.classList.remove('show');
+        });
+      }
+
+      // Load Profile & Stats
+      loadFacultyDashboardData();
+      loadFacultyNotices();
+      loadFacultyNotificationsUnread();
+    });
+
+    async function loadFacultyNotificationsUnread() {
+      try {
+        const token = localStorage.getItem('token') || localStorage.getItem('jwt');
+        if (!token) return;
+        const res = await fetch('/api/notifications/unread-count', {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (data.success) {
+          const count = data.unreadCount || data.count || 0;
+          const topbarBadge = document.getElementById('topbar-notif-badge');
+          const sidebarBadge = document.getElementById('sidebar-notif-badge');
+          if (count > 0) {
+            if (topbarBadge) {
+              topbarBadge.textContent = count;
+              topbarBadge.style.display = 'inline-block';
+            }
+            if (sidebarBadge) {
+              sidebarBadge.textContent = count;
+              sidebarBadge.style.display = 'inline-block';
+            }
+          }
+        }
+      } catch (err) {
+        console.warn('Could not load faculty unread notifications count:', err.message);
+      }
+    }
+
+    async function loadFacultyNotices() {
+      const tbody = document.getElementById('faculty-notices-tbody');
+      const badge = document.getElementById('faculty-unread-notices-badge');
+      try {
+        const res = await api.get('/api/notices/my?limit=5');
+        if (res && res.success) {
+          const unreadCount = res.unreadCount || 0;
+          if (badge) {
+            badge.textContent = `${unreadCount} Unread`;
+            badge.style.background = unreadCount > 0 ? '#2563eb' : '#64748b';
+          }
+
+          if (res.data && res.data.length > 0) {
+            tbody.innerHTML = res.data.map(notice => {
+              const pubDate = notice.publishAt
+                ? new Date(notice.publishAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+                : '—';
+              const isRead = notice.isRead === true;
+              const statusBadge = isRead
+                ? `<span class="badge" style="background: #f1f5f9; color: #475569;">Read</span>`
+                : `<span class="badge" style="background: #2563eb; color: #fff; font-weight: 700;">New</span>`;
+
+              return `
+                <tr>
+                  <td><strong style="font-family: monospace; color: var(--kist-primary);">${notice.noticeId}</strong></td>
+                  <td>
+                    <div style="font-weight: 600;"><a href="notice-details.html?id=${notice.noticeId || notice._id}" style="color: inherit; text-decoration: none;">${notice.title}</a></div>
+                    ${notice.summary ? `<small style="color: var(--text-muted);">${notice.summary}</small>` : ''}
+                  </td>
+                  <td><span class="badge badge-role">${notice.noticeType || 'GENERAL'}</span></td>
+                  <td><span class="badge badge-active">${notice.priority || 'NORMAL'}</span></td>
+                  <td><small style="color: var(--text-muted);">${pubDate}</small></td>
+                  <td>${statusBadge}</td>
+                  <td>
+                    <a href="notice-details.html?id=${notice.noticeId || notice._id}" class="btn btn-sm btn-outline">View →</a>
+                  </td>
+                </tr>
+              `;
+            }).join('');
+          } else {
+            tbody.innerHTML = `
+              <tr>
+                <td colspan="7" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                  No published notices currently available for faculty.
+                </td>
+              </tr>
+            `;
+          }
+        }
+      } catch (err) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" style="text-align: center; padding: 2rem; color: var(--color-danger);">
+              Unable to load faculty notices.
+            </td>
+          </tr>
+        `;
+      }
+    }
+
+    async function loadFacultyDashboardData() {
+      try {
+        const [profileRes, statsRes, classesRes] = await Promise.all([
+          api.get('/api/faculty/me'),
+          api.get('/api/faculty/me/stats'),
+          api.get('/api/faculty/me/classes'),
+        ]);
+
+        if (profileRes.success && profileRes.faculty) {
+          const f = profileRes.faculty;
+          document.getElementById('faculty-name-banner').textContent = f.name;
+          document.getElementById('banner-dept').textContent = f.department || f.branch || 'Engineering';
+          document.getElementById('user-display-name').textContent = f.name;
+
+          document.getElementById('profile-name').textContent = f.name;
+          document.getElementById('profile-email').textContent = f.email;
+          document.getElementById('profile-id').textContent = f.facultyId;
+          document.getElementById('profile-designation').textContent = f.designation || 'Faculty';
+          document.getElementById('profile-dept').textContent = f.department || '—';
+          document.getElementById('profile-branch').textContent = f.branch || '—';
+          document.getElementById('profile-empid').textContent = f.employeeId || f.facultyId;
+          document.getElementById('profile-qual').textContent = f.qualification || '—';
+          document.getElementById('profile-specialization').textContent = f.specialization || '—';
+          document.getElementById('profile-joining').textContent = f.joiningDate ? new Date(f.joiningDate).toLocaleDateString('en-IN') : '—';
+
+          if (f.profilePhoto) {
+            const img = document.createElement('img');
+            img.src = f.profilePhoto;
+            img.alt = f.name;
+            img.style.width = '100%';
+            img.style.height = '100%';
+            img.style.objectFit = 'cover';
+            const box = document.getElementById('faculty-avatar-box');
+            box.innerHTML = '';
+            box.appendChild(img);
+
+            const topbar = document.getElementById('topbar-avatar');
+            topbar.innerHTML = `<img src="${f.profilePhoto}" style="width:100%;height:100%;object-fit:cover;border-radius:var(--radius-full);">`;
+          }
+
+          if (profileRes.teachingSummary) {
+            document.getElementById('stat-academic-year').textContent = profileRes.teachingSummary.academicYear || '2026-2027';
+          }
+        }
+
+        if (statsRes.success && statsRes.stats) {
+          document.getElementById('stat-subjects').textContent = statsRes.stats.totalAssignedSubjects ?? 0;
+          document.getElementById('stat-classes').textContent = statsRes.stats.totalAssignedClasses ?? 0;
+          document.getElementById('stat-credits').textContent = statsRes.stats.totalCredits ?? 0;
+        }
+
+        // Fetch Phase 8 Study Materials Count for Faculty
+        api.get('/api/faculty/me/materials')
+          .then((res) => {
+            if (res && res.materials) {
+              const el = document.getElementById('stat-materials');
+              if (el) el.textContent = res.materials.length;
+            }
+          })
+          .catch(() => {});
+
+        // Populate Active Assignments Table
+        const tbody = document.getElementById('assignments-table-body');
+        if (classesRes.success && classesRes.classes) {
+          const list = classesRes.classes;
+          if (list.length === 0) {
+            tbody.innerHTML = `
+              <tr>
+                <td colspan="5" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                  No active teaching assignments found. Contact Institution Administration for subject allocation.
+                </td>
+              </tr>
+            `;
+          } else {
+            tbody.innerHTML = '';
+            list.slice(0, 5).forEach(c => {
+              const tr = document.createElement('tr');
+              tr.innerHTML = `
+                <td>
+                  <strong>${c.subjectCode}</strong>
+                  <div style="font-size: 0.8125rem; color: var(--text-muted);">${c.subjectName}</div>
+                </td>
+                <td>
+                  <span class="badge" style="background-color: var(--bg-surface-alt); border: 1px solid var(--border-color);">
+                    ${c.branch} • Sem ${c.semester}
+                  </span>
+                </td>
+                <td>
+                  <strong>Sec ${c.section}</strong>
+                  ${c.batch && c.batch !== 'All' ? `<span style="font-size: 0.75rem; color: var(--text-muted); display: block;">${c.batch}</span>` : ''}
+                </td>
+                <td>
+                  <span class="badge ${c.component === 'LAB' || c.component === 'PRACTICAL' ? 'badge-primary' : 'badge-active'}">
+                    ${c.component}
+                  </span>
+                </td>
+                <td>
+                  <strong>${c.credits}</strong>
+                </td>
+              `;
+              tbody.appendChild(tr);
+            });
+          }
+        }
+      } catch (err) {
+        console.warn('Could not load faculty dashboard:', err.message);
+      }
+
+      // Fetch unread messages count for faculty
+      try {
+        const msgRes = await fetch('/api/messages/unread-count', {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        const msgData = await msgRes.json();
+        if (msgData.success && msgData.unreadCount > 0) {
+          const badge = document.getElementById('sidebar-msg-badge');
+          if (badge) {
+            badge.textContent = msgData.unreadCount;
+            badge.style.display = 'inline-block';
+          }
+        }
+      } catch (e) {
+        console.warn('Could not fetch message count:', e.message);
+      }
+
+      // Fetch unread notifications count for faculty
+      try {
+        const notifRes = await fetch('/api/notifications/unread-count', {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        const notifData = await notifRes.json();
+        if (notifData.success && notifData.unreadCount > 0) {
+          const badge = document.getElementById('sidebar-notif-badge');
+          if (badge) {
+            badge.textContent = notifData.unreadCount;
+            badge.style.display = 'inline-block';
+          }
+        }
+      } catch (e) {
+        console.warn('Could not fetch notif count:', e.message);
+      }
+    }
+  </script>
+  <script src="../config/brand.js"></script>
+  <script src="../scripts/brand.js"></script>
+  <script src="../scripts/animations.js"></script>
+</body>
+</html>

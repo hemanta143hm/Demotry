@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Academic Discussions | Student Portal | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .disc-card {
+      background: var(--bg-card, #ffffff);
+      border: 1px solid var(--border-color, #e2e8f0);
+      border-radius: var(--radius-md, 8px);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1rem;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .disc-card:hover {
+      box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+    }
+    .disc-card.status-OPEN { border-left: 4px solid #2563eb; }
+    .disc-card.status-ANSWERED { border-left: 4px solid #16a34a; }
+    .disc-card.status-CLOSED { border-left: 4px solid #64748b; }
+    .disc-card.status-ARCHIVED { border-left: 4px solid #94a3b8; opacity: 0.85; }
+
+    .disc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.5rem;
+    }
+    .disc-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main, #0f172a);
+      margin: 0 0 0.35rem;
+      line-height: 1.4;
+    }
+    .disc-title a {
+      color: inherit;
+      text-decoration: none;
+    }
+    .disc-title a:hover {
+      color: var(--kist-primary, #1e40af);
+      text-decoration: underline;
+    }
+    .disc-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 0.75rem;
+      background: #f8fafc;
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      font-size: 0.8125rem;
+      margin-top: 0.75rem;
+    }
+    .badge-status-OPEN { background: #dbeafe; color: #1e40af; font-weight: 700; }
+    .badge-status-ANSWERED { background: #dcfce7; color: #166534; font-weight: 700; }
+    .badge-status-CLOSED { background: #f1f5f9; color: #475569; }
+    .badge-status-ARCHIVED { background: #e2e8f0; color: #334155; }
+
+    .badge-prio-HIGH { background: #fee2e2; color: #991b1b; font-weight: 700; }
+    .badge-prio-NORMAL { background: #e0f2fe; color: #075985; }
+    .badge-prio-LOW { background: #f1f5f9; color: #475569; }
+
+    .filters-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+    }
+    .filters-card .form-control {
+      padding: 0.45rem 0.75rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.875rem;
+    }
+    .chat-bubble-count {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-size: 0.8125rem;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">🎓</div>
+        <div>
+          <div class="brand-title">KIST PORTAL</div>
+          <div class="brand-sub">Student Dashboard</div>
+        </div>
+      </div>
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="profile.html" class="sidebar-link">
+            <span class="sidebar-icon">👤</span>
+            <span>My Profile</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="subjects.html" class="sidebar-link">
+            <span class="sidebar-icon">📚</span>
+            <span>Subjects</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="materials.html" class="sidebar-link">
+            <span class="sidebar-icon">📁</span>
+            <span>Study Materials</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="notices.html" class="sidebar-link">
+            <span class="sidebar-icon">📢</span>
+            <span>Notices</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="discussions.html" class="sidebar-link active">
+            <span class="sidebar-icon">💬</span>
+            <span>Discussions</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="messages.html" class="sidebar-link">
+            <span class="sidebar-icon">✉️</span>
+            <span>Messages</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="communication.html" class="sidebar-link">
+            <span class="sidebar-icon">📱</span>
+            <span>Communication Hub</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="assignments.html" class="sidebar-link">
+            <span class="sidebar-icon">📝</span>
+            <span>Assignments</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="projects.html" class="sidebar-link">
+            <span class="sidebar-icon">💡</span>
+            <span>Projects</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="internships.html" class="sidebar-link">
+            <span class="sidebar-icon">💼</span>
+            <span>Internships</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="notifications.html" class="sidebar-link">
+            <span class="sidebar-icon">🔔</span>
+            <span>Alerts</span>
+          </a>
+        </li>
+      </ul>
+      <div class="sidebar-footer">
+        <button id="logoutBtn" class="btn btn-outline btn-sm w-full">Logout</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Topbar -->
+      <div class="topbar" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #e2e8f0;">
+        <div>
+          <h1 style="font-size: 1.5rem; font-weight: 700; margin: 0;">Academic Discussions</h1>
+          <p style="color: #64748b; margin: 0.25rem 0 0; font-size: 0.875rem;">Interact directly with faculty mentors regarding your enrolled subjects.</p>
+        </div>
+        <div>
+          <a href="add-discussion.html" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; text-decoration: none;">
+            <span>➕</span>
+            <span>New Discussion</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Communication Subnav -->
+      <div style="display: flex; gap: 0.5rem; margin-bottom: 1.25rem; flex-wrap: wrap;">
+        <a href="discussions.html" class="btn btn-sm btn-primary" style="text-decoration: none;">💬 Discussions</a>
+        <a href="messages.html" class="btn btn-sm btn-outline" style="text-decoration: none;">✉️ Private Messages</a>
+        <a href="communication.html" class="btn btn-sm btn-outline" style="text-decoration: none;">📱 Communication Hub</a>
+      </div>
+
+      <!-- Filters & Search Bar -->
+      <div class="filters-card">
+        <div style="flex: 1; min-width: 220px;">
+          <input type="text" id="searchInput" class="form-control w-full" placeholder="Search discussion title or content...">
+        </div>
+        <div>
+          <select id="statusFilter" class="form-control">
+            <option value="">All Statuses</option>
+            <option value="OPEN">Open</option>
+            <option value="ANSWERED">Answered</option>
+            <option value="CLOSED">Closed</option>
+            <option value="ARCHIVED">Archived</option>
+          </select>
+        </div>
+        <div>
+          <select id="priorityFilter" class="form-control">
+            <option value="">All Priorities</option>
+            <option value="LOW">Low</option>
+            <option value="NORMAL">Normal</option>
+            <option value="HIGH">High</option>
+          </select>
+        </div>
+        <div>
+          <button id="resetFiltersBtn" class="btn btn-outline btn-sm">Reset</button>
+        </div>
+      </div>
+
+      <!-- Discussions Stream Container -->
+      <div id="discussionsContainer">
+        <div style="text-align: center; padding: 2.5rem; color: #64748b;">
+          <div style="font-size: 1.75rem; margin-bottom: 0.5rem;">⏳</div>
+          <p>Loading your discussions...</p>
+        </div>
+      </div>
+
+      <!-- Pagination Container -->
+      <div id="paginationContainer" style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; display: none;">
+        <span id="pageInfo" style="font-size: 0.875rem; color: #64748b;"></span>
+        <div style="display: flex; gap: 0.5rem;">
+          <button id="prevPageBtn" class="btn btn-outline btn-sm">Previous</button>
+          <button id="nextPageBtn" class="btn btn-outline btn-sm">Next</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const token = localStorage.getItem('token');
+    if (!token) {
+      window.location.href = '../login.html';
+    }
+
+    let currentPage = 1;
+
+    async function loadDiscussions() {
+      const search = document.getElementById('searchInput').value;
+      const status = document.getElementById('statusFilter').value;
+      const priority = document.getElementById('priorityFilter').value;
+
+      const params = new URLSearchParams({
+        page: currentPage,
+        limit: 15,
+      });
+      if (search) params.append('search', search);
+      if (status) params.append('status', status);
+      if (priority) params.append('priority', priority);
+
+      const container = document.getElementById('discussionsContainer');
+
+      try {
+        const response = await fetch(`/api/discussions/my?${params.toString()}`, {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        const result = await response.json();
+        if (!response.ok) {
+          throw new Error(result.message || 'Failed to load discussions');
+        }
+
+        const items = result.data || [];
+        if (items.length === 0) {
+          container.innerHTML = `
+            <div style="text-align: center; padding: 3rem; background: #fff; border: 1px dashed #cbd5e1; border-radius: 8px;">
+              <div style="font-size: 2.5rem; margin-bottom: 0.75rem;">💬</div>
+              <h3 style="font-size: 1.1rem; color: #334155; margin-bottom: 0.25rem;">No academic discussions found</h3>
+              <p style="color: #64748b; font-size: 0.875rem; margin-bottom: 1rem;">Have questions about your coursework or syllabus? Start a discussion with your faculty mentors.</p>
+              <a href="add-discussion.html" class="btn btn-primary btn-sm">➕ Start Discussion</a>
+            </div>
+          `;
+          document.getElementById('paginationContainer').style.display = 'none';
+          return;
+        }
+
+        container.innerHTML = items.map(d => {
+          const subjectName = d.subjectId ? (d.subjectId.subjectName || d.subjectId.subjectCode || 'General') : 'Academic Subject';
+          const subjectCode = d.subjectId && d.subjectId.subjectCode ? `[${d.subjectId.subjectCode}]` : '';
+          const facultyName = d.facultyId ? d.facultyId.name : 'Assigned Faculty';
+          const createdDate = new Date(d.createdAt).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+          const lastActivity = new Date(d.lastMessageAt || d.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+          return `
+            <div class="disc-card status-${d.status}">
+              <div class="disc-header">
+                <div>
+                  <div style="font-size: 0.75rem; font-weight: 700; color: #64748b; text-transform: uppercase; margin-bottom: 0.25rem;">
+                    ${d.discussionId} • ${subjectCode} ${subjectName}
+                  </div>
+                  <h2 class="disc-title">
+                    <a href="discussion-details.html?id=${d.discussionId || d._id}">${escapeHtml(d.title)}</a>
+                  </h2>
+                </div>
+                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                  <span class="badge badge-prio-${d.priority}">${d.priority}</span>
+                  <span class="badge badge-status-${d.status}">${d.status}</span>
+                </div>
+              </div>
+
+              <div style="color: #475569; font-size: 0.9rem; line-height: 1.5; margin: 0.5rem 0;">
+                ${escapeHtml(d.content.slice(0, 180))}${d.content.length > 180 ? '...' : ''}
+              </div>
+
+              <div class="disc-meta-grid">
+                <div><strong>Subject:</strong> ${subjectName}</div>
+                <div><strong>Faculty Mentor:</strong> ${facultyName}</div>
+                <div><strong>Started:</strong> ${createdDate}</div>
+                <div><strong>Last Activity:</strong> ${lastActivity}</div>
+              </div>
+
+              <div style="display: flex; justify-content: flex-end; margin-top: 0.75rem;">
+                <a href="discussion-details.html?id=${d.discussionId || d._id}" class="btn btn-outline btn-sm">
+                  View Thread & Reply →
+                </a>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Update pagination
+        const pag = result.pagination;
+        if (pag && pag.totalPages > 1) {
+          document.getElementById('paginationContainer').style.display = 'flex';
+          document.getElementById('pageInfo').innerText = `Page ${pag.page} of ${pag.totalPages} (${pag.total} discussions)`;
+          document.getElementById('prevPageBtn').disabled = pag.page <= 1;
+          document.getElementById('nextPageBtn').disabled = pag.page >= pag.totalPages;
+        } else {
+          document.getElementById('paginationContainer').style.display = 'none';
+        }
+
+      } catch (err) {
+        container.innerHTML = `
+          <div style="padding: 1.5rem; background: #fef2f2; color: #991b1b; border-radius: 8px;">
+            Error loading discussions: ${err.message}
+          </div>
+        `;
+      }
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    document.getElementById('searchInput').addEventListener('input', () => { currentPage = 1; loadDiscussions(); });
+    document.getElementById('statusFilter').addEventListener('change', () => { currentPage = 1; loadDiscussions(); });
+    document.getElementById('priorityFilter').addEventListener('change', () => { currentPage = 1; loadDiscussions(); });
+    document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('statusFilter').value = '';
+      document.getElementById('priorityFilter').value = '';
+      currentPage = 1;
+      loadDiscussions();
+    });
+
+    document.getElementById('prevPageBtn').addEventListener('click', () => {
+      if (currentPage > 1) {
+        currentPage--;
+        loadDiscussions();
+      }
+    });
+    document.getElementById('nextPageBtn').addEventListener('click', () => {
+      currentPage++;
+      loadDiscussions();
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      window.location.href = '../login.html';
+    });
+
+    loadDiscussions();
+  </script>
+</body>
+</html>

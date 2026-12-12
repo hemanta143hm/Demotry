@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notice Management | Owner Portal | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .filter-card {
+      background: #ffffff;
+      border: 1px solid var(--border-color, #e2e8f0);
+      border-radius: var(--radius-md, 8px);
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .grid-filter {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+    }
+    .badge-status {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .status-DRAFT { background: #f1f5f9; color: #475569; }
+    .status-SCHEDULED { background: #e0e7ff; color: #3730a3; }
+    .status-PUBLISHED { background: #dcfce7; color: #166534; }
+    .status-EXPIRED { background: #fee2e2; color: #991b1b; }
+    .status-ARCHIVED { background: #e2e8f0; color: #334155; }
+
+    .badge-priority {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .priority-LOW { background: #f1f5f9; color: #64748b; }
+    .priority-NORMAL { background: #e0f2fe; color: #0369a1; }
+    .priority-HIGH { background: #ffedd5; color: #c2410c; }
+    .priority-URGENT {
+      background: #ef4444;
+      color: #ffffff;
+      font-weight: 800;
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.4);
+      animation: pulseUrgent 2s infinite ease-in-out;
+    }
+    @keyframes pulseUrgent {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.9; transform: scale(1.03); }
+    }
+
+    .badge-type {
+      background: #f3f4f6;
+      color: #1f2937;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+
+    .action-btn-group {
+      display: flex;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+
+    .table-container {
+      background: #ffffff;
+      border: 1px solid var(--border-color, #e2e8f0);
+      border-radius: var(--radius-md, 8px);
+      overflow-x: auto;
+    }
+
+    .stats-card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-mini-card {
+      background: #ffffff;
+      border: 1px solid var(--border-color, #e2e8f0);
+      border-radius: var(--radius-md, 8px);
+      padding: 1rem;
+      text-align: center;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .stat-mini-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+    .stat-mini-val {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 0.25rem;
+    }
+    .stat-mini-label {
+      font-size: 0.75rem;
+      color: var(--text-muted, #64748b);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Owner / Admin</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="notices.html" class="sidebar-link active">
+            <span class="sidebar-icon">📢</span>
+            <span>Notice Management</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 13</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="add-notice.html" class="sidebar-link">
+            <span class="sidebar-icon">➕</span>
+            <span>Create Notice</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="students.html" class="sidebar-link">
+            <span class="sidebar-icon">🎓</span>
+            <span>Students</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="faculty.html" class="sidebar-link">
+            <span class="sidebar-icon">👨‍🏫</span>
+            <span>Faculty</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="programs.html" class="sidebar-link">
+            <span class="sidebar-icon">🏛️</span>
+            <span>Programs</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="academic-years.html" class="sidebar-link">
+            <span class="sidebar-icon">📅</span>
+            <span>Academic Structure</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="examinations.html" class="sidebar-link">
+            <span class="sidebar-icon">📝</span>
+            <span>Examinations</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="assignment-submissions.html" class="sidebar-link">
+            <span class="sidebar-icon">📥</span>
+            <span>Assignments Audit</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="projects.html" class="sidebar-link">
+            <span class="sidebar-icon">💡</span>
+            <span>Projects Ledger</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="internships.html" class="sidebar-link">
+            <span class="sidebar-icon">💼</span>
+            <span>Internships Ledger</span>
+          </a>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="portal-main">
+      <header class="portal-topbar">
+        <div class="portal-topbar-left">
+          <button class="mobile-sidebar-toggle" id="btn-toggle-sidebar" aria-label="Toggle sidebar">☰</button>
+          <h1 class="portal-page-title">Notice Management</h1>
+        </div>
+        <div class="portal-topbar-right">
+          <button id="theme-toggle" class="btn btn-sm btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">🌙 Dark</button>
+          <div class="user-badge-pill">
+            <div class="user-avatar-tiny">🛡️</div>
+            <span class="user-name-text" data-user-name style="font-weight: 600; font-size: 0.8125rem;">Owner</span>
+            <span class="badge badge-role">OWNER</span>
+          </div>
+          <button class="btn btn-sm btn-danger" data-action="logout">Logout</button>
+        </div>
+      </header>
+
+      <main class="portal-content">
+        <!-- Notice Statistics Cards -->
+        <div class="stats-card-grid">
+          <div class="stat-mini-card">
+            <div class="stat-mini-val" id="stat-total" style="color: var(--kist-primary, #0f172a);">0</div>
+            <div class="stat-mini-label">Total Notices</div>
+          </div>
+          <div class="stat-mini-card">
+            <div class="stat-mini-val" id="stat-published" style="color: #166534;">0</div>
+            <div class="stat-mini-label">Published</div>
+          </div>
+          <div class="stat-mini-card">
+            <div class="stat-mini-val" id="stat-scheduled" style="color: #3730a3;">0</div>
+            <div class="stat-mini-label">Scheduled</div>
+          </div>
+          <div class="stat-mini-card">
+            <div class="stat-mini-val" id="stat-draft" style="color: #475569;">0</div>
+            <div class="stat-mini-label">Drafts</div>
+          </div>
+          <div class="stat-mini-card">
+            <div class="stat-mini-val" id="stat-expired" style="color: #991b1b;">0</div>
+            <div class="stat-mini-label">Expired</div>
+          </div>
+          <div class="stat-mini-card">
+            <div class="stat-mini-val" id="stat-archived" style="color: #64748b;">0</div>
+            <div class="stat-mini-label">Archived</div>
+          </div>
+        </div>
+
+        <!-- Filter & Search Card -->
+        <div class="filter-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <div>
+              <h3 style="margin: 0; font-size: 1.1rem; font-weight: 700;">Filter Notices</h3>
+              <p style="margin: 0.2rem 0 0 0; font-size: 0.85rem; color: var(--text-muted);">Search across titles, content, IDs and audience targeting</p>
+            </div>
+            <div style="display: flex; gap: 0.5rem;">
+              <a href="add-notice.html" class="btn btn-primary btn-sm" style="display: inline-flex; align-items: center; gap: 0.35rem;">
+                <span>+</span> <span>Create Notice</span>
+              </a>
+              <button id="btn-refresh" class="btn btn-outline btn-sm">🔄 Refresh</button>
+            </div>
+          </div>
+
+          <div class="grid-filter">
+            <input type="text" id="filter-search" class="form-input" placeholder="Search keyword or ID...">
+            <select id="filter-type" class="form-select">
+              <option value="">All Notice Types</option>
+              <option value="GENERAL">General</option>
+              <option value="ACADEMIC">Academic</option>
+              <option value="EXAMINATION">Examination</option>
+              <option value="RESULT">Result</option>
+              <option value="ATTENDANCE">Attendance</option>
+              <option value="ASSIGNMENT">Assignment</option>
+              <option value="PROJECT">Project</option>
+              <option value="INTERNSHIP">Internship</option>
+              <option value="ADMISSION">Admission</option>
+              <option value="PLACEMENT">Placement</option>
+              <option value="EVENT">Event</option>
+              <option value="HOLIDAY">Holiday</option>
+              <option value="EMERGENCY">Emergency</option>
+              <option value="OTHER">Other</option>
+            </select>
+            <select id="filter-priority" class="form-select">
+              <option value="">All Priorities</option>
+              <option value="LOW">Low</option>
+              <option value="NORMAL">Normal</option>
+              <option value="HIGH">High</option>
+              <option value="URGENT">Urgent</option>
+            </select>
+            <select id="filter-status" class="form-select">
+              <option value="">All Statuses</option>
+              <option value="PUBLISHED">Published</option>
+              <option value="SCHEDULED">Scheduled</option>
+              <option value="DRAFT">Draft</option>
+              <option value="EXPIRED">Expired</option>
+              <option value="ARCHIVED">Archived</option>
+            </select>
+            <select id="filter-target" class="form-select">
+              <option value="">All Audiences</option>
+              <option value="ALL">All (Campus-Wide)</option>
+              <option value="STUDENTS">All Students</option>
+              <option value="FACULTY">All Faculty</option>
+              <option value="PROGRAM">Specific Program</option>
+              <option value="BRANCH">Specific Branch</option>
+              <option value="SEMESTER">Specific Semester</option>
+              <option value="SECTION">Specific Section</option>
+              <option value="STUDENT_SPECIFIC">Individual Student</option>
+              <option value="FACULTY_SPECIFIC">Individual Faculty</option>
+            </select>
+            <button id="btn-reset-filters" class="btn btn-outline btn-sm">Clear Filters</button>
+          </div>
+        </div>
+
+        <!-- Notices Table -->
+        <div class="table-container">
+          <table class="table" style="width: 100%; border-collapse: collapse;">
+            <thead>
+              <tr style="background: var(--bg-surface-alt, #f8fafc); text-align: left; border-bottom: 2px solid var(--border-color, #e2e8f0);">
+                <th style="padding: 0.75rem 1rem;">Notice ID</th>
+                <th style="padding: 0.75rem 1rem;">Title & Summary</th>
+                <th style="padding: 0.75rem 1rem;">Type</th>
+                <th style="padding: 0.75rem 1rem;">Priority</th>
+                <th style="padding: 0.75rem 1rem;">Target Audience</th>
+                <th style="padding: 0.75rem 1rem;">Publish / Expiry</th>
+                <th style="padding: 0.75rem 1rem;">Status</th>
+                <th style="padding: 0.75rem 1rem;">Created By</th>
+                <th style="padding: 0.75rem 1rem; text-align: center;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="notices-tbody">
+              <tr>
+                <td colspan="9" style="text-align: center; padding: 2.5rem; color: var(--text-muted);">
+                  Loading notices from database...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination Controls -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+          <div id="pagination-info" style="font-size: 0.85rem; color: var(--text-muted);">Showing 0 of 0 notices</div>
+          <div style="display: flex; gap: 0.5rem;">
+            <button id="btn-prev-page" class="btn btn-sm btn-outline" disabled>Previous</button>
+            <button id="btn-next-page" class="btn btn-sm btn-outline" disabled>Next</button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../scripts/api.js"></script>
+  <script src="../scripts/auth.js"></script>
+  <script src="../scripts/app.js"></script>
+  <script>
+    let currentPage = 1;
+    const limit = 20;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!window.auth.protectPage('OWNER')) return;
+      window.auth.populateDashboardUI();
+
+      loadStats();
+      loadNotices();
+
+      document.getElementById('btn-refresh').addEventListener('click', () => {
+        loadStats();
+        loadNotices();
+      });
+
+      document.getElementById('btn-reset-filters').addEventListener('click', () => {
+        document.getElementById('filter-search').value = '';
+        document.getElementById('filter-type').value = '';
+        document.getElementById('filter-priority').value = '';
+        document.getElementById('filter-status').value = '';
+        document.getElementById('filter-target').value = '';
+        currentPage = 1;
+        loadNotices();
+      });
+
+      ['filter-search', 'filter-type', 'filter-priority', 'filter-status', 'filter-target'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('change', () => { currentPage = 1; loadNotices(); });
+          if (id === 'filter-search') {
+            let timeout;
+            el.addEventListener('input', () => {
+              clearTimeout(timeout);
+              timeout = setTimeout(() => { currentPage = 1; loadNotices(); }, 350);
+            });
+          }
+        }
+      });
+
+      document.getElementById('btn-prev-page').addEventListener('click', () => {
+        if (currentPage > 1) {
+          currentPage--;
+          loadNotices();
+        }
+      });
+
+      document.getElementById('btn-next-page').addEventListener('click', () => {
+        currentPage++;
+        loadNotices();
+      });
+
+      // Mobile sidebar toggle
+      const sidebar = document.getElementById('portal-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      const toggleBtn = document.getElementById('btn-toggle-sidebar');
+      if (toggleBtn && sidebar && backdrop) {
+        toggleBtn.addEventListener('click', () => {
+          sidebar.classList.toggle('show');
+          backdrop.classList.toggle('show');
+        });
+        backdrop.addEventListener('click', () => {
+          sidebar.classList.remove('show');
+          backdrop.classList.remove('show');
+        });
+      }
+    });
+
+    async function loadStats() {
+      try {
+        const res = await api.get('/api/notices/stats');
+        if (res.success && res.stats) {
+          document.getElementById('stat-total').textContent = res.stats.total || 0;
+          document.getElementById('stat-published').textContent = res.stats.published || 0;
+          document.getElementById('stat-scheduled').textContent = res.stats.scheduled || 0;
+          document.getElementById('stat-draft').textContent = res.stats.draft || 0;
+          document.getElementById('stat-expired').textContent = res.stats.expired || 0;
+          document.getElementById('stat-archived').textContent = res.stats.archived || 0;
+        }
+      } catch (err) {
+        console.warn('Could not load notice statistics:', err.message);
+      }
+    }
+
+    async function loadNotices() {
+      const tbody = document.getElementById('notices-tbody');
+      tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; padding: 2rem; color: var(--text-muted);">Loading notices...</td></tr>`;
+
+      const search = document.getElementById('filter-search').value.trim();
+      const noticeType = document.getElementById('filter-type').value;
+      const priority = document.getElementById('filter-priority').value;
+      const status = document.getElementById('filter-status').value;
+      const targetType = document.getElementById('filter-target').value;
+
+      let query = `?page=${currentPage}&limit=${limit}`;
+      if (search) query += `&search=${encodeURIComponent(search)}`;
+      if (noticeType) query += `&noticeType=${encodeURIComponent(noticeType)}`;
+      if (priority) query += `&priority=${encodeURIComponent(priority)}`;
+      if (status) query += `&status=${encodeURIComponent(status)}`;
+      if (targetType) query += `&targetType=${encodeURIComponent(targetType)}`;
+
+      try {
+        const res = await api.get(`/api/notices${query}`);
+        if (!res.success || !res.data || res.data.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="9" style="text-align: center; padding: 2.5rem; color: var(--text-muted);">
+                No notices found matching the criteria.
+                <div style="margin-top: 0.75rem;">
+                  <a href="add-notice.html" class="btn btn-primary btn-sm">+ Create First Notice</a>
+                </div>
+              </td>
+            </tr>
+          `;
+          document.getElementById('pagination-info').textContent = 'Showing 0 of 0 notices';
+          document.getElementById('btn-prev-page').disabled = true;
+          document.getElementById('btn-next-page').disabled = true;
+          return;
+        }
+
+        document.getElementById('pagination-info').textContent = `Showing ${(currentPage - 1) * limit + 1} to ${(currentPage - 1) * limit + res.data.length} of ${res.total} notices (Page ${res.page} of ${res.totalPages})`;
+        document.getElementById('btn-prev-page').disabled = currentPage <= 1;
+        document.getElementById('btn-next-page').disabled = currentPage >= res.totalPages;
+
+        tbody.innerHTML = res.data.map(item => {
+          const pubDate = item.publishAt ? new Date(item.publishAt).toLocaleDateString() : '—';
+          const expDate = item.expiryAt ? new Date(item.expiryAt).toLocaleDateString() : 'No expiry';
+          const creator = item.createdBy ? (item.createdBy.name || item.createdBy.userId || 'Owner') : '—';
+
+          let audienceLabel = item.targetType;
+          if (item.targetType === 'PROGRAM' && item.targetProgramId) {
+            audienceLabel = `Program: ${item.targetProgramId.programCode || item.targetProgramId.name}`;
+          } else if (item.targetType === 'BRANCH' && item.targetBranchId) {
+            audienceLabel = `Branch: ${item.targetBranchId.branchCode || item.targetBranchId.name}`;
+          } else if (item.targetType === 'SEMESTER' && item.targetSemesterId) {
+            audienceLabel = `Sem ${item.targetSemesterId.semesterNumber || ''}`;
+          } else if (item.targetType === 'SECTION') {
+            audienceLabel = `Sec: ${item.targetSection}`;
+          } else if (item.targetType === 'STUDENT_SPECIFIC' && item.targetStudentId) {
+            audienceLabel = `Student: ${item.targetStudentId.firstName || item.targetStudentId.studentId}`;
+          } else if (item.targetType === 'FACULTY_SPECIFIC' && item.targetFacultyId) {
+            audienceLabel = `Faculty: ${item.targetFacultyId.firstName || item.targetFacultyId.facultyId}`;
+          }
+
+          return `
+            <tr style="border-bottom: 1px solid var(--border-color, #e2e8f0);">
+              <td style="padding: 0.75rem 1rem; font-weight: 700; font-family: monospace; color: var(--kist-primary);">
+                ${item.noticeId || '—'}
+              </td>
+              <td style="padding: 0.75rem 1rem;">
+                <div style="font-weight: 700; color: var(--text-main);">${escapeHtml(item.title)}</div>
+                ${item.summary ? `<div style="font-size: 0.8rem; color: var(--text-muted);">${escapeHtml(item.summary)}</div>` : ''}
+              </td>
+              <td style="padding: 0.75rem 1rem;">
+                <span class="badge-type">${item.noticeType}</span>
+              </td>
+              <td style="padding: 0.75rem 1rem;">
+                <span class="badge-priority priority-${item.priority}">${item.priority}</span>
+              </td>
+              <td style="padding: 0.75rem 1rem; font-size: 0.85rem;">
+                <span style="display: inline-block; background: #e2e8f0; padding: 2px 6px; border-radius: 4px; font-weight: 600;">
+                  ${audienceLabel}
+                </span>
+              </td>
+              <td style="padding: 0.75rem 1rem; font-size: 0.8rem;">
+                <div><strong>Pub:</strong> ${pubDate}</div>
+                <div style="color: var(--text-muted);"><strong>Exp:</strong> ${expDate}</div>
+              </td>
+              <td style="padding: 0.75rem 1rem;">
+                <span class="badge-status status-${item.status}">${item.status}</span>
+              </td>
+              <td style="padding: 0.75rem 1rem; font-size: 0.85rem;">
+                ${escapeHtml(creator)}
+              </td>
+              <td style="padding: 0.75rem 1rem; text-align: center;">
+                <div class="action-btn-group" style="justify-content: center;">
+                  <a href="notice-details.html?id=${item._id}" class="btn btn-sm btn-outline" title="View Notice Details">👁️</a>
+                  <a href="add-notice.html?id=${item._id}" class="btn btn-sm btn-outline" title="Edit Notice">✏️</a>
+                  ${item.status !== 'PUBLISHED' && item.status !== 'ARCHIVED' ? `
+                    <button onclick="changeStatus('${item._id}', 'PUBLISHED')" class="btn btn-sm btn-outline" style="color: #166534;" title="Publish Now">🚀</button>
+                  ` : ''}
+                  ${item.status !== 'ARCHIVED' ? `
+                    <button onclick="changeStatus('${item._id}', 'ARCHIVED')" class="btn btn-sm btn-outline" style="color: #64748b;" title="Archive Notice">📁</button>
+                  ` : ''}
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; padding: 2rem; color: #dc2626;">Error loading notices: ${escapeHtml(err.message)}</td></tr>`;
+      }
+    }
+
+    async function changeStatus(id, newStatus) {
+      if (!confirm(`Are you sure you want to set this notice status to ${newStatus}?`)) return;
+      try {
+        const res = await api.patch(`/api/notices/${id}/status`, { status: newStatus });
+        if (res.success) {
+          alert(`Notice status updated to ${newStatus}.`);
+          loadStats();
+          loadNotices();
+        } else {
+          alert(`Failed to update status: ${res.message || 'Unknown error'}`);
+        }
+      } catch (err) {
+        alert(`Error updating status: ${err.message}`);
+      }
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>

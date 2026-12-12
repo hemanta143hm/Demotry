@@ -1,0 +1,80 @@
+================================================================================
+KIST DIGITAL COLLEGE PORTAL — PHASE 18 STEP 3 GITHUB UPDATE
+PATCH INFORMATION & INSTRUCTIONS
+================================================================================
+
+1. SOURCE WORKSPACE:
+   AI Studio Applet ID : b38fcc5c-b958-4c20-aa53-411aeab8bdaf
+   Development URL     : https://ais-dev-d4l3sgogp56lre3s2pdunj-881167835417.asia-southeast1.run.app
+   Shared URL          : https://ais-pre-d4l3sgogp56lre3s2pdunj-881167835417.asia-southeast1.run.app
+
+2. TARGET REPOSITORY:
+   Repository Owner    : hemanta143hm
+   Repository Name     : KIST-Digital-College-Portal-PRO
+   Repository URL      : https://github.com/hemanta143hm/KIST-Digital-College-Portal-PRO.git
+   Target Branch       : main
+
+3. LIST OF CHANGED / ADDED FILES (EXACT RELATIVE PATHS):
+   [1] Konark-Institute-Website/scripts/api.js
+       - Configured PRODUCTION_API_URL ('https://kist-digital-college-portal-pro.onrender.com') as default.
+       - Preserved local dev and AI Studio preview environments.
+       - Implemented 45-second timeout with friendly cold-start error handling for Render free tier.
+       - Added multi-key token compatibility (kist_portal_token, token, kist_token, jwt).
+       - Removed plaintext offline seed passwords.
+       - Replaced http://localhost fallbacks in URL constructors with PRODUCTION_API_URL.
+   [2] Konark-Institute-Website/scripts/auth.js
+       - Added multi-key authentication check in isAuthenticated().
+       - Cleaned all session and token keys on logout.
+   [3] Konark-Institute-Website/package.json
+       - Added "test:phase18:step3" script.
+       - Included phase18.step3.test.js in default npm test suite.
+   [4] Konark-Institute-Website/test/phase18.step3.test.js
+       - 14 automated verification tests for Phase 18 Step 3 (all passing).
+   [5] app/src/main/assets/scripts/api.js
+       - Android WebView synchronization of api.js (identical to web).
+   [6] app/src/main/assets/scripts/auth.js
+       - Android WebView synchronization of auth.js (identical to web).
+
+4. SECURITY SCAN RESULT:
+   STATUS: 100% CLEAN (PASSED)
+   - Zero .env files included in patch.
+   - Zero real MONGODB_URI connection strings.
+   - Zero database passwords or admin secrets.
+   - Zero JWT_SECRET values.
+   - Zero OWNER_RECOVERY_TOKEN secret assignments.
+   - Zero plaintext demo or production passwords.
+   - Zero API keys or bearer session tokens.
+
+5. EXACT COMMAND TO APPLY THE PATCH TO AN EXISTING REPOSITORY CLONE:
+   # Step 5a. Navigate to your local clone root:
+   cd KIST-Digital-College-Portal-PRO
+
+   # Step 5b. Ensure you are on branch main with clean working tree:
+   git checkout main
+
+   # Step 5c. Test the patch before applying (dry run check):
+   git apply --check PHASE18_STEP3_GITHUB_UPDATE.patch
+
+   # Step 5d. Apply the patch:
+   git apply PHASE18_STEP3_GITHUB_UPDATE.patch
+
+6. EXACT GIT DIFF VERIFICATION COMMAND:
+   git status
+   git diff
+
+7. EXACT COMMIT COMMAND:
+   git add Konark-Institute-Website/scripts/api.js \
+           Konark-Institute-Website/scripts/auth.js \
+           Konark-Institute-Website/package.json \
+           Konark-Institute-Website/test/phase18.step3.test.js \
+           app/src/main/assets/scripts/api.js \
+           app/src/main/assets/scripts/auth.js
+
+   git commit -m "feat: sync phase 18 production integration"
+
+8. EXACT PUSH COMMAND:
+   git push origin main
+
+================================================================================
+STATUS: NO GITHUB REPOSITORY WAS CREATED OR MODIFIED BY AI STUDIO
+================================================================================

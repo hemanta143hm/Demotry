@@ -1,0 +1,15 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const worker=fs.readFileSync('src/index.js','utf8');
+const handler=fs.readFileSync('src/step6.js','utf8');
+const migration=fs.readFileSync('migrations/0012_attendance_exam_results.sql','utf8');
+assert(worker.includes('handleStep6'),'Step 6 handler must be wired into Worker');
+for(const route of ['/api/attendance/me','/api/attendance','/api/attendance/lock','/api/examinations','/api/exam-schedules','/api/marks/me','/api/marks/bulk','/api/results/me'])assert(handler.includes(route),`Missing route ${route}`);
+for(const status of ['PRESENT','ABSENT','LATE','LEAVE','EXCUSED','PUBLISHED','VERIFIED','DRAFT'])assert(handler.includes(status),`Missing lifecycle/status ${status}`);
+assert(handler.includes('assignment.faculty_id!==faculty?.id'),'Faculty assignment ownership check missing');
+assert(handler.includes('row.is_locked'),'Attendance lock enforcement missing');
+assert(handler.includes('correctionReason'),'Attendance correction reason missing');
+assert(handler.includes("m.status='PUBLISHED'"),'Student results must be publication-gated');
+assert(handler.includes('total>maximum'),'Marks maximum validation missing');
+for(const idx of ['ux_d1_attendance_student_subject_section_year_sem_date','ux_d1_marks_student_exam_subject_attempt','ix_d1_exam_schedule_room_date_status'])assert(migration.includes(idx),`Missing index ${idx}`);
+console.log('Step 6 attendance, examination, timetable and results contract checks passed.');

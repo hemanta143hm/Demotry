@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Internship Administration & Verification | Owner Portal | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .filter-card {
+      background: #ffffff;
+      border: 1px solid var(--border-color, #e2e8f0);
+      border-radius: var(--radius-md, 8px);
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .grid-filter {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+    }
+    .badge-status {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .status-PLANNED { background: #e0e7ff; color: #3730a3; }
+    .status-ONGOING { background: #fef3c7; color: #92400e; }
+    .status-COMPLETED { background: #dcfce7; color: #166534; }
+    .status-ARCHIVED { background: #f1f5f9; color: #475569; }
+
+    .verify-PENDING { background: #fef3c7; color: #92400e; }
+    .verify-VERIFIED { background: #dcfce7; color: #166534; }
+    .verify-REJECTED { background: #fee2e2; color: #991b1b; }
+
+    /* Modal for verification */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal-content {
+      background: #ffffff;
+      border-radius: 8px;
+      max-width: 550px;
+      width: 100%;
+      padding: 1.5rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Owner / Admin</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="projects.html" class="sidebar-link">
+            <span class="sidebar-icon">💡</span>
+            <span>Projects Ledger</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="internships.html" class="sidebar-link active">
+            <span class="sidebar-icon">💼</span>
+            <span>Internships</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 12</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="assignments.html" class="sidebar-link">
+            <span class="sidebar-icon">📝</span>
+            <span>Assignments Audit</span>
+          </a>
+        </li>
+        <li class="sidebar-item" style="margin-top: 2rem;">
+          <a href="#" class="sidebar-link" id="logout-btn" style="color: var(--kist-danger, #ef4444);">
+            <span class="sidebar-icon">🚪</span>
+            <span>Logout</span>
+          </a>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="portal-main">
+      <header class="portal-header">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; width: 100%;">
+          <div style="display: flex; align-items: center; gap: 1rem;">
+            <button class="mobile-nav-toggle" id="mobile-sidebar-toggle" aria-label="Toggle Sidebar">☰</button>
+            <div>
+              <h1 class="page-title" style="margin-bottom: 0.25rem;">Institutional Internships & Verification</h1>
+              <p class="text-muted" style="font-size: 0.875rem;">Audit student industrial trainings, inspect credentials, and verify records</p>
+            </div>
+          </div>
+          <div id="stat-summary" style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+            <span id="stat-total" class="badge" style="background: #e2e8f0; color: #1e293b; padding: 6px 12px; font-size: 0.85rem;">Total: 0</span>
+            <span id="stat-pending" class="badge" style="background: #fef3c7; color: #92400e; padding: 6px 12px; font-size: 0.85rem;">Pending: 0</span>
+            <span id="stat-verified" class="badge" style="background: #dcfce7; color: #166534; padding: 6px 12px; font-size: 0.85rem;">Verified: 0</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="portal-content">
+        <!-- Filter Controls -->
+        <div class="filter-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+            <strong style="font-size: 0.95rem; color: #1e293b;">Filters & Search</strong>
+            <button id="reset-filters" class="btn btn-outline btn-sm">Reset Filters</button>
+          </div>
+          <div class="grid-filter">
+            <input type="text" id="filter-search" class="form-control" placeholder="Search Company, Role, ID...">
+            <select id="filter-type" class="form-control">
+              <option value="">All Types</option>
+              <option value="SUMMER">Summer</option>
+              <option value="WINTER">Winter</option>
+              <option value="ACADEMIC">Academic</option>
+              <option value="INDUSTRIAL">Industrial</option>
+              <option value="RESEARCH">Research</option>
+              <option value="OTHER">Other</option>
+            </select>
+            <select id="filter-status" class="form-control">
+              <option value="">All Statuses</option>
+              <option value="PLANNED">Planned</option>
+              <option value="ONGOING">Ongoing</option>
+              <option value="COMPLETED">Completed</option>
+              <option value="ARCHIVED">Archived</option>
+            </select>
+            <select id="filter-verify" class="form-control">
+              <option value="">All Verification</option>
+              <option value="PENDING">Pending</option>
+              <option value="VERIFIED">Verified</option>
+              <option value="REJECTED">Rejected</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Table Card -->
+        <div class="card" style="padding: 0; overflow-x: auto;">
+          <table class="table" style="width: 100%; border-collapse: collapse; min-width: 800px;">
+            <thead>
+              <tr style="background: #f8fafc; border-bottom: 2px solid #e2e8f0;">
+                <th style="padding: 0.75rem 1rem; text-align: left; font-size: 0.85rem;">Internship ID</th>
+                <th style="padding: 0.75rem 1rem; text-align: left; font-size: 0.85rem;">Student</th>
+                <th style="padding: 0.75rem 1rem; text-align: left; font-size: 0.85rem;">Company & Role</th>
+                <th style="padding: 0.75rem 1rem; text-align: left; font-size: 0.85rem;">Timeline</th>
+                <th style="padding: 0.75rem 1rem; text-align: left; font-size: 0.85rem;">Status</th>
+                <th style="padding: 0.75rem 1rem; text-align: left; font-size: 0.85rem;">Verification</th>
+                <th style="padding: 0.75rem 1rem; text-align: right; font-size: 0.85rem;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="internship-table-body">
+              <tr>
+                <td colspan="7" style="text-align: center; padding: 2rem; color: #64748b;">Loading internships...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Verification Action Modal -->
+  <div class="modal-overlay" id="verify-modal">
+    <div class="modal-content">
+      <h3 style="margin-top: 0; margin-bottom: 0.5rem; color: #1e293b;">Institutional Verification</h3>
+      <p id="modal-subtext" style="font-size: 0.85rem; color: #64748b; margin-bottom: 1rem;"></p>
+
+      <div style="margin-bottom: 1rem;">
+        <label style="font-weight: 600; font-size: 0.85rem;">Verification Decision *</label>
+        <select id="modal-verify-status" class="form-control" style="margin-top: 0.25rem;">
+          <option value="VERIFIED">VERIFIED (Approved)</option>
+          <option value="REJECTED">REJECTED (Declined)</option>
+          <option value="PENDING">PENDING (Hold)</option>
+        </select>
+      </div>
+
+      <div style="margin-bottom: 1.5rem;">
+        <label style="font-weight: 600; font-size: 0.85rem;">Verification Remarks / Feedback</label>
+        <textarea id="modal-verify-remarks" class="form-control" rows="3" placeholder="Add institutional remarks or reasons for decision..." style="margin-top: 0.25rem;"></textarea>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+        <button id="modal-cancel-btn" class="btn btn-outline btn-sm">Cancel</button>
+        <button id="modal-save-btn" class="btn btn-primary btn-sm">Save Decision</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../scripts/auth.js"></script>
+  <script src="../scripts/step9-cloudflare-compat.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const token = localStorage.getItem('token');
+      const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+      if (!token || user.role !== 'OWNER') {
+        window.location.href = '../login.html';
+        return;
+      }
+
+      // Sidebar mobile toggle
+      const sidebarToggle = document.getElementById('mobile-sidebar-toggle');
+      const sidebar = document.getElementById('portal-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (sidebarToggle && sidebar && backdrop) {
+        sidebarToggle.addEventListener('click', () => {
+          sidebar.classList.toggle('open');
+          backdrop.classList.toggle('open');
+        });
+        backdrop.addEventListener('click', () => {
+          sidebar.classList.remove('open');
+          backdrop.classList.remove('open');
+        });
+      }
+
+      let allData = [];
+      let activeItemId = null;
+
+      async function loadInternships() {
+        const tbody = document.getElementById('internship-table-body');
+        const q = document.getElementById('filter-search').value.trim();
+        const type = document.getElementById('filter-type').value;
+        const status = document.getElementById('filter-status').value;
+        const verify = document.getElementById('filter-verify').value;
+
+        const params = new URLSearchParams();
+        if (q) params.append('search', q);
+        if (type) params.append('internshipType', type);
+        if (status) params.append('status', status);
+        if (verify) params.append('verificationStatus', verify);
+
+        try {
+          const res = await fetch(`/api/internships?${params.toString()}`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.message || 'Failed to fetch internships');
+
+          allData = data.internships || [];
+
+          // Calculate stats
+          const total = allData.length;
+          const pending = allData.filter(i => i.verificationStatus === 'PENDING').length;
+          const verified = allData.filter(i => i.verificationStatus === 'VERIFIED').length;
+
+          document.getElementById('stat-total').textContent = `Total: ${total}`;
+          document.getElementById('stat-pending').textContent = `Pending: ${pending}`;
+          document.getElementById('stat-verified').textContent = `Verified: ${verified}`;
+
+          if (allData.length === 0) {
+            tbody.innerHTML = `
+              <tr>
+                <td colspan="7" style="text-align: center; padding: 2rem; color: #64748b;">
+                  No internships found matching specified filters.
+                </td>
+              </tr>
+            `;
+            return;
+          }
+
+          tbody.innerHTML = allData.map(item => {
+            const studentInfo = item.studentId ? `<strong>${escapeHtml(item.studentId.name)}</strong><br><span style="font-size: 0.75rem; color: #64748b;">${escapeHtml(item.studentId.studentId || item.studentId.rollNumber || '')}</span>` : 'N/A';
+            const timeline = `${item.startDate ? new Date(item.startDate).toLocaleDateString() : ''} - ${item.endDate ? new Date(item.endDate).toLocaleDateString() : ''}`;
+
+            return `
+              <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 0.75rem 1rem; font-weight: 700; color: #4338ca; font-size: 0.85rem;">${escapeHtml(item.internshipId)}</td>
+                <td style="padding: 0.75rem 1rem; font-size: 0.85rem;">${studentInfo}</td>
+                <td style="padding: 0.75rem 1rem; font-size: 0.85rem;">
+                  <strong>${escapeHtml(item.companyName)}</strong><br>
+                  <span style="color: #64748b; font-size: 0.75rem;">${escapeHtml(item.role)} (${escapeHtml(item.internshipType)})</span>
+                </td>
+                <td style="padding: 0.75rem 1rem; font-size: 0.8rem; color: #475569;">${timeline}</td>
+                <td style="padding: 0.75rem 1rem;">
+                  <span class="badge-status status-${item.status}">${escapeHtml(item.status)}</span>
+                </td>
+                <td style="padding: 0.75rem 1rem;">
+                  <span class="badge-status verify-${item.verificationStatus}">${escapeHtml(item.verificationStatus)}</span>
+                </td>
+                <td style="padding: 0.75rem 1rem; text-align: right;">
+                  <button onclick="openVerifyModal('${item._id}')" class="btn btn-outline btn-sm" style="font-size: 0.75rem; padding: 2px 8px;">Verify</button>
+                  <a href="internship-details.html?id=${item._id}" class="btn btn-primary btn-sm" style="font-size: 0.75rem; padding: 2px 8px; margin-left: 4px;">Details</a>
+                </td>
+              </tr>
+            `;
+          }).join('');
+
+        } catch (err) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="7" style="text-align: center; padding: 2rem; color: #ef4444;">
+                Error: ${escapeHtml(err.message)}
+              </td>
+            </tr>
+          `;
+        }
+      }
+
+      window.openVerifyModal = function(id) {
+        activeItemId = id;
+        const item = allData.find(x => x._id === id);
+        if (!item) return;
+
+        document.getElementById('modal-subtext').textContent = `Evaluating ${item.internshipId} (${item.role} at ${item.companyName}) submitted by ${item.studentId ? item.studentId.name : 'Student'}`;
+        document.getElementById('modal-verify-status').value = item.verificationStatus || 'VERIFIED';
+        document.getElementById('modal-verify-remarks').value = item.verificationRemarks || '';
+
+        const modal = document.getElementById('verify-modal');
+        modal.style.display = 'flex';
+      };
+
+      document.getElementById('modal-cancel-btn').addEventListener('click', () => {
+        document.getElementById('verify-modal').style.display = 'none';
+        activeItemId = null;
+      });
+
+      document.getElementById('modal-save-btn').addEventListener('click', async () => {
+        if (!activeItemId) return;
+        const status = document.getElementById('modal-verify-status').value;
+        const remarks = document.getElementById('modal-verify-remarks').value;
+
+        const btn = document.getElementById('modal-save-btn');
+        btn.disabled = true;
+        btn.textContent = 'Saving...';
+
+        try {
+          const res = await fetch(`/api/internships/${activeItemId}/verification`, {
+            method: 'PATCH',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({
+              verificationStatus: status,
+              verificationRemarks: remarks
+            })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.message || 'Verification update failed');
+
+          document.getElementById('verify-modal').style.display = 'none';
+          loadInternships();
+        } catch (err) {
+          alert('Error: ' + err.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Save Decision';
+        }
+      });
+
+      function escapeHtml(str) {
+        if (!str) return '';
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      // Filter events
+      ['filter-search', 'filter-type', 'filter-status', 'filter-verify'].forEach(id => {
+        document.getElementById(id).addEventListener('change', loadInternships);
+      });
+      document.getElementById('filter-search').addEventListener('keyup', (e) => {
+        if (e.key === 'Enter') loadInternships();
+      });
+
+      document.getElementById('reset-filters').addEventListener('click', () => {
+        document.getElementById('filter-search').value = '';
+        document.getElementById('filter-type').value = '';
+        document.getElementById('filter-status').value = '';
+        document.getElementById('filter-verify').value = '';
+        loadInternships();
+      });
+
+      loadInternships();
+    });
+  </script>
+  <script src="../scripts/app.js"></script>
+</body>
+</html>

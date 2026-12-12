@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Academic Backlogs | Student Portal | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+</head>
+<body>
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+  <div class="portal-layout">
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Student Portal</div>
+        </div>
+      </div>
+      <ul class="sidebar-nav">
+        <li class="sidebar-item"><a href="dashboard.html" class="sidebar-link"><span class="sidebar-icon">📊</span><span>Dashboard</span></a></li>
+        <li class="sidebar-item"><a href="attendance.html" class="sidebar-link"><span class="sidebar-icon">📋</span><span>Attendance</span></a></li>
+        <li class="sidebar-item"><a href="marks.html" class="sidebar-link"><span class="sidebar-icon">📝</span><span>My Marks</span></a></li>
+        <li class="sidebar-item"><a href="results.html" class="sidebar-link"><span class="sidebar-icon">🏆</span><span>Semester Results</span></a></li>
+        <li class="sidebar-item"><a href="cgpa.html" class="sidebar-link"><span class="sidebar-icon">📈</span><span>CGPA Tracking</span></a></li>
+        <li class="sidebar-item"><a href="backlog.html" class="sidebar-link active"><span class="sidebar-icon">⚠️</span><span>Backlogs</span></a></li>
+      </ul>
+    </aside>
+
+    <div class="portal-main">
+      <header class="portal-header">
+        <div>
+          <h1 class="page-title">My Academic Backlog Ledger</h1>
+          <p class="text-muted" style="font-size: 0.875rem;">Track active course deficiencies and clearance history</p>
+        </div>
+      </header>
+
+      <main class="portal-content">
+        <div class="card">
+          <div style="overflow-x: auto;">
+            <table class="table" style="width: 100%;">
+              <thead>
+                <tr style="border-bottom: 2px solid var(--border-color); text-align: left;">
+                  <th style="padding: 10px;">Subject Code</th>
+                  <th style="padding: 10px;">Subject Title</th>
+                  <th style="padding: 10px;">Original Semester</th>
+                  <th style="padding: 10px; text-align: center;">Attempt Count</th>
+                  <th style="padding: 10px;">Originating Exam</th>
+                  <th style="padding: 10px; text-align: center;">Status</th>
+                  <th style="padding: 10px;">Cleared Date</th>
+                </tr>
+              </thead>
+              <tbody id="backlog-tbody">
+                <tr><td colspan="7" style="text-align: center; padding: 2rem;">Loading backlog records...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../scripts/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const token = localStorage.getItem('kist_portal_token') || sessionStorage.getItem('kist_portal_token');
+      if (!token) { window.location.href = '../login.html'; return; }
+
+      try {
+        const res = await fetch('/api/students/me/backlogs', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        const tbody = document.getElementById('backlog-tbody');
+        tbody.innerHTML = '';
+
+        if (data.success && data.data && data.data.length > 0) {
+          data.data.forEach(b => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td style="padding: 10px; font-weight: 700;">${b.subjectId?.subjectCode || 'N/A'}</td>
+              <td style="padding: 10px;">${b.subjectId?.subjectName || 'Subject'}</td>
+              <td style="padding: 10px;">Semester ${b.semesterId?.semesterNumber || ''}</td>
+              <td style="padding: 10px; text-align: center; font-weight: 700;">${b.attempts || 1}</td>
+              <td style="padding: 10px;">${b.examinationId?.title || 'Examination'}</td>
+              <td style="padding: 10px; text-align: center;">
+                <span class="badge" style="background: ${b.status === 'CLEARED' ? '#dcfce7; color: #166534' : '#fee2e2; color: #991b1b'};">${b.status}</span>
+              </td>
+              <td style="padding: 10px; font-size: 0.8125rem;">${b.clearedAt ? new Date(b.clearedAt).toLocaleDateString() : '-'}</td>
+            `;
+            tbody.appendChild(tr);
+          });
+        } else {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 2rem; color: #166534; font-weight: 600;">🎉 No backlogs! You have cleared all enrolled subjects.</td></tr>';
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    });
+  </script>
+</body>
+</html>

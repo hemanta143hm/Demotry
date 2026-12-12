@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Discussion Thread | Student Portal | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .thread-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .academic-banner {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 0.75rem 1rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 0.5rem 1rem;
+      font-size: 0.8125rem;
+      margin: 1rem 0;
+    }
+    .message-timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .chat-bubble {
+      max-width: 85%;
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      position: relative;
+      line-height: 1.5;
+      font-size: 0.925rem;
+    }
+    .chat-bubble.student {
+      align-self: flex-start;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      color: #0f172a;
+    }
+    .chat-bubble.faculty {
+      align-self: flex-end;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+    }
+    .chat-bubble.owner {
+      align-self: center;
+      background: #fdf4ff;
+      border: 1px solid #f5d0fe;
+      color: #701a75;
+      max-width: 90%;
+    }
+    .chat-bubble-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .composer-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 1.25rem 1.5rem;
+    }
+    .badge-status-OPEN { background: #dbeafe; color: #1e40af; font-weight: 700; }
+    .badge-status-ANSWERED { background: #dcfce7; color: #166534; font-weight: 700; }
+    .badge-status-CLOSED { background: #f1f5f9; color: #475569; }
+    .badge-status-ARCHIVED { background: #e2e8f0; color: #334155; }
+  </style>
+</head>
+<body>
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">🎓</div>
+        <div>
+          <div class="brand-title">KIST PORTAL</div>
+          <div class="brand-sub">Student Dashboard</div>
+        </div>
+      </div>
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="discussions.html" class="sidebar-link active">
+            <span class="sidebar-icon">💬</span>
+            <span>Discussions</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="subjects.html" class="sidebar-link">
+            <span class="sidebar-icon">📚</span>
+            <span>Subjects</span>
+          </a>
+        </li>
+      </ul>
+      <div class="sidebar-footer">
+        <button id="logoutBtn" class="btn btn-outline btn-sm w-full">Logout</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="topbar" style="margin-bottom: 1.5rem; padding-bottom: 0.75rem; border-bottom: 1px solid #e2e8f0;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+          <a href="discussions.html" class="btn btn-outline btn-sm">← Back to Discussions</a>
+          <div id="threadActions" style="display: flex; gap: 0.5rem;"></div>
+        </div>
+      </div>
+
+      <!-- Discussion Metadata Header Card -->
+      <div id="threadDetailsContainer">
+        <div style="text-align: center; padding: 2rem;">Loading discussion thread...</div>
+      </div>
+
+      <!-- Message History Timeline -->
+      <div style="margin-top: 1.5rem;">
+        <h3 style="font-size: 1rem; font-weight: 700; color: #334155; margin-bottom: 1rem;">Conversation Timeline</h3>
+        <div id="messagesTimeline" class="message-timeline">
+          <!-- Dynamically populated messages -->
+        </div>
+      </div>
+
+      <!-- Message Composer -->
+      <div class="composer-card" id="composerSection">
+        <h4 style="font-size: 0.9rem; font-weight: 700; color: #334155; margin: 0 0 0.5rem;">Write Message</h4>
+        <form id="replyForm">
+          <textarea id="replyMessageInput" class="form-control w-full" rows="4" placeholder="Type your question or response here..." required maxlength="4000"></textarea>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.75rem;">
+            <span id="charCount" style="font-size: 0.75rem; color: #94a3b8;">Max 4,000 characters</span>
+            <button type="submit" id="sendBtn" class="btn btn-primary" style="padding: 0.5rem 1.25rem;">
+              Send Message
+            </button>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const token = localStorage.getItem('token');
+    if (!token) window.location.href = '../login.html';
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const discussionId = urlParams.get('id');
+
+    if (!discussionId) {
+      window.location.href = 'discussions.html';
+    }
+
+    let currentDiscussion = null;
+
+    async function loadThread() {
+      try {
+        const response = await fetch(`/api/discussions/${discussionId}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.message || 'Could not load discussion');
+        }
+
+        currentDiscussion = result.data;
+        const messages = result.messages || [];
+
+        renderHeader(currentDiscussion);
+        renderMessages(messages);
+        renderControls(currentDiscussion);
+
+      } catch (err) {
+        document.getElementById('threadDetailsContainer').innerHTML = `
+          <div style="padding: 1.5rem; background: #fef2f2; color: #991b1b; border-radius: 8px;">
+            ${err.message}
+          </div>
+        `;
+        document.getElementById('composerSection').style.display = 'none';
+      }
+    }
+
+    function renderHeader(d) {
+      const subjectName = d.subjectId ? (d.subjectId.subjectName || d.subjectId.subjectCode) : 'General';
+      const facultyName = d.facultyId ? d.facultyId.name : 'Assigned Faculty';
+      const createdDate = new Date(d.createdAt).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+      document.getElementById('threadDetailsContainer').innerHTML = `
+        <div class="thread-card">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap;">
+            <div>
+              <div style="font-size: 0.75rem; font-weight: 700; color: #64748b; text-transform: uppercase;">
+                ${d.discussionId} • Subject Query
+              </div>
+              <h1 style="font-size: 1.4rem; font-weight: 700; color: #0f172a; margin: 0.25rem 0;">
+                ${escapeHtml(d.title)}
+              </h1>
+            </div>
+            <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+              <span class="badge badge-status-${d.status}">${d.status}</span>
+              ${d.facultyId ? `
+                <a href="new-message.html?facultyId=${d.facultyId._id || d.facultyId}&subjectId=${d.subjectId ? (d.subjectId._id || d.subjectId) : ''}" class="btn btn-primary btn-sm" style="display: inline-flex; align-items: center; gap: 0.35rem; text-decoration: none;">
+                  <span>✉️</span>
+                  <span>Message Mentor</span>
+                </a>
+              ` : ''}
+            </div>
+          </div>
+
+          <div class="academic-banner">
+            <div><strong>Subject:</strong> ${subjectName}</div>
+            <div><strong>Faculty:</strong> ${facultyName}</div>
+            <div><strong>Section:</strong> ${d.section || 'A'}</div>
+            <div><strong>Created:</strong> ${createdDate}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMessages(messages) {
+      const timeline = document.getElementById('messagesTimeline');
+      if (messages.length === 0) {
+        timeline.innerHTML = `<div style="color: #64748b; font-style: italic;">No messages in this discussion yet.</div>`;
+        return;
+      }
+
+      timeline.innerHTML = messages.map(m => {
+        const roleClass = (m.senderRole || '').toLowerCase().includes('fac') || (m.senderRole || '').toLowerCase().includes('teach') ? 'faculty' : (m.senderRole === 'OWNER' ? 'owner' : 'student');
+        const roleLabel = roleClass === 'faculty' ? 'Faculty Mentor' : (roleClass === 'owner' ? 'Administrator' : 'Student');
+        const senderName = m.senderId ? (m.senderId.name || m.senderId.userId || roleLabel) : roleLabel;
+        const timeStr = new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' (' + new Date(m.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric' }) + ')';
+        const editedStr = m.isEdited ? `<span style="color: #94a3b8; font-size: 0.7rem; margin-left: 0.35rem;">(edited)</span>` : '';
+
+        return `
+          <div class="chat-bubble ${roleClass}">
+            <div class="chat-bubble-header">
+              <span>${escapeHtml(senderName)} • <strong style="text-transform: uppercase;">${roleLabel}</strong></span>
+              <span>${timeStr}${editedStr}</span>
+            </div>
+            <div style="white-space: pre-wrap; word-break: break-word;">${escapeHtml(m.message)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderControls(d) {
+      const actions = document.getElementById('threadActions');
+      actions.innerHTML = '';
+
+      if (d.status === 'ARCHIVED') {
+        document.getElementById('composerSection').innerHTML = `
+          <div style="text-align: center; color: #64748b; font-size: 0.9rem; padding: 0.5rem;">
+            🔒 This discussion has been archived by administration and is closed to new messages.
+          </div>
+        `;
+        return;
+      }
+
+      if (d.status !== 'CLOSED') {
+        const closeBtn = document.createElement('button');
+        closeBtn.className = 'btn btn-outline btn-sm';
+        closeBtn.innerText = 'Close Discussion';
+        closeBtn.onclick = async () => {
+          if (confirm('Are you sure you want to close this discussion?')) {
+            await updateStatus('CLOSED');
+          }
+        };
+        actions.appendChild(closeBtn);
+      } else {
+        const reopenBtn = document.createElement('button');
+        reopenBtn.className = 'btn btn-outline btn-sm';
+        reopenBtn.innerText = 'Reopen Discussion';
+        reopenBtn.onclick = async () => {
+          await updateStatus('OPEN');
+        };
+        actions.appendChild(reopenBtn);
+      }
+    }
+
+    async function updateStatus(nextStatus) {
+      try {
+        const response = await fetch(`/api/discussions/${discussionId}/status`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ status: nextStatus })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message || 'Failed to update status');
+        loadThread();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    document.getElementById('replyForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('replyMessageInput');
+      const sendBtn = document.getElementById('sendBtn');
+      const text = input.value.trim();
+
+      if (!text) return;
+
+      sendBtn.disabled = true;
+      sendBtn.innerText = 'Sending...';
+
+      try {
+        const response = await fetch(`/api/discussions/${discussionId}/messages`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ message: text })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message || 'Failed to send message');
+
+        input.value = '';
+        sendBtn.disabled = false;
+        sendBtn.innerText = 'Send Message';
+        loadThread();
+      } catch (err) {
+        alert(err.message);
+        sendBtn.disabled = false;
+        sendBtn.innerText = 'Send Message';
+      }
+    });
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.removeItem('token');
+      window.location.href = '../login.html';
+    });
+
+    loadThread();
+  </script>
+  <script src="../scripts/app.js"></script>
+</body>
+</html>

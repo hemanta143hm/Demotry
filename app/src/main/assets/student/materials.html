@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Materials | Student Portal | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .material-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .material-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary);
+    }
+    .material-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+      font-size: 0.8rem;
+    }
+    .materials-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.25rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Student Portal</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="profile.html" class="sidebar-link">
+            <span class="sidebar-icon">👤</span>
+            <span>My Profile</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="academic.html" class="sidebar-link">
+            <span class="sidebar-icon">🏛️</span>
+            <span>Academic Info</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="subjects.html" class="sidebar-link">
+            <span class="sidebar-icon">📚</span>
+            <span>My Subjects</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="materials.html" class="sidebar-link active">
+            <span class="sidebar-icon">📁</span>
+            <span>Study Materials</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 8</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="syllabus.html" class="sidebar-link">
+            <span class="sidebar-icon">📖</span>
+            <span>Course Syllabus</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 8</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <button class="sidebar-user-card" id="logout-btn" title="Sign Out">
+          <div class="user-avatar" id="nav-user-avatar" style="background-color: var(--primary); color: white;">S</div>
+          <div class="user-info">
+            <span class="user-name" id="nav-user-name">Student</span>
+            <span class="user-role" id="nav-user-roll">Roll No</span>
+          </div>
+          <span style="margin-left: auto; opacity: 0.7;">🚪</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="portal-main">
+      <header class="portal-header">
+        <div class="header-left">
+          <button class="mobile-sidebar-toggle" id="sidebar-toggle" aria-label="Toggle Sidebar">☰</button>
+          <div>
+            <h1 class="page-title">Course Study Materials</h1>
+            <p class="page-subtitle">Access authorized lecture notes, presentations, and question banks for your semester</p>
+          </div>
+        </div>
+      </header>
+
+      <div class="portal-content">
+        <!-- Academic Summary Banner -->
+        <div class="card" style="margin-bottom: 1.5rem; background: linear-gradient(135deg, rgba(13, 148, 136, 0.08) 0%, rgba(99, 102, 241, 0.08) 100%); border: 1px solid rgba(13, 148, 136, 0.2);">
+          <div class="card-body" style="padding: 1.25rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+              <div>
+                <span class="badge badge-active" style="margin-bottom: 0.35rem;">Live Academic Scheme</span>
+                <h3 style="margin: 0.25rem 0; font-size: 1.15rem;" id="student-academic-heading">Loading your semester details...</h3>
+                <p style="margin: 0; font-size: 0.85rem; color: var(--text-secondary);" id="student-academic-sub">
+                  Only materials published by your course instructors for this semester appear below.
+                </p>
+              </div>
+              <div style="text-align: right;">
+                <span style="font-size: 1.5rem; font-weight: 700; color: var(--primary);" id="stat-available-count">0</span>
+                <div style="font-size: 0.75rem; color: var(--text-secondary);">Available Documents</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter Row -->
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <div class="card-body">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; align-items: end;">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="filter-subject">Filter by Subject</label>
+                <select id="filter-subject" class="form-control">
+                  <option value="">All Current Subjects</option>
+                </select>
+              </div>
+
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="filter-type">Material Type</label>
+                <select id="filter-type" class="form-control">
+                  <option value="">All Document Types</option>
+                  <option value="PDF">PDF Documents</option>
+                  <option value="DOCUMENT">Word / Docs</option>
+                  <option value="PRESENTATION">Presentation Slides</option>
+                  <option value="NOTES">Lecture Notes</option>
+                  <option value="QUESTION_BANK">Question Banks</option>
+                  <option value="VIDEO">Video Lectures</option>
+                  <option value="LINK">Web Links</option>
+                </select>
+              </div>
+
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="filter-search">Search Materials</label>
+                <input type="text" id="filter-search" class="form-control" placeholder="Search by topic, unit, title...">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grid Container -->
+        <div id="materials-container">
+          <div class="card" style="text-align: center; padding: 3rem;">
+            <div class="spinner"></div>
+            <p style="margin-top: 1rem; color: var(--text-secondary);">Fetching your study materials...</p>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Scripts -->
+  <script src="../scripts/auth.js"></script>
+  <script src="../scripts/api.js"></script>
+  <script>
+    let studentMaterials = [];
+    let studentProfile = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = auth.getUser();
+      if (!user || user.role !== 'STUDENT') {
+        window.location.href = '../login.html';
+        return;
+      }
+      document.getElementById('nav-user-name').textContent = user.name || 'Student';
+
+      // Sidebar toggles
+      const sidebarToggle = document.getElementById('sidebar-toggle');
+      const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+      const sidebar = document.getElementById('portal-sidebar');
+      if (sidebarToggle && sidebar) {
+        sidebarToggle.addEventListener('click', () => {
+          sidebar.classList.toggle('open');
+          sidebarBackdrop.classList.toggle('active');
+        });
+      }
+      if (sidebarBackdrop) {
+        sidebarBackdrop.addEventListener('click', () => {
+          sidebar.classList.remove('open');
+          sidebarBackdrop.classList.remove('active');
+        });
+      }
+      document.getElementById('logout-btn').addEventListener('click', () => auth.logout());
+
+      await loadStudentContextAndMaterials();
+
+      ['filter-subject', 'filter-type'].forEach(id => {
+        document.getElementById(id).addEventListener('change', filterAndRender);
+      });
+      document.getElementById('filter-search').addEventListener('input', debounce(filterAndRender, 250));
+    });
+
+    async function loadStudentContextAndMaterials() {
+      try {
+        const [profileRes, matRes] = await Promise.all([
+          api.get('/api/students/me').catch(() => null),
+          api.get('/api/students/me/materials').catch(() => ({ materials: [] }))
+        ]);
+
+        studentProfile = profileRes ? (profileRes.student || profileRes) : null;
+        if (studentProfile) {
+          const prog = studentProfile.program || 'B.Tech';
+          const branch = studentProfile.branch || 'CSE';
+          const sem = studentProfile.currentSemester || studentProfile.semester || 3;
+          document.getElementById('student-academic-heading').textContent = `${prog} • ${branch} • Semester ${sem}`;
+          if (studentProfile.rollNumber) {
+            document.getElementById('nav-user-roll').textContent = studentProfile.rollNumber;
+          }
+        }
+
+        studentMaterials = matRes.materials || [];
+        document.getElementById('stat-available-count').textContent = studentMaterials.length;
+
+        populateSubjectFilter(studentMaterials);
+        filterAndRender();
+      } catch (err) {
+        console.error('Load student materials failed:', err);
+        document.getElementById('materials-container').innerHTML = `
+          <div class="card" style="text-align: center; padding: 3rem; color: var(--danger);">
+            Failed to retrieve study materials.
+          </div>
+        `;
+      }
+    }
+
+    function populateSubjectFilter(list) {
+      const sel = document.getElementById('filter-subject');
+      const seen = new Set();
+      list.forEach(m => {
+        const sub = m.subjectId;
+        if (sub && !seen.has(sub._id || sub.subjectCode)) {
+          const key = sub._id || sub.subjectCode;
+          seen.add(key);
+          const opt = document.createElement('option');
+          opt.value = key;
+          opt.textContent = `${sub.subjectName} (${sub.subjectCode})`;
+          sel.appendChild(opt);
+        }
+      });
+    }
+
+    function filterAndRender() {
+      const subKey = document.getElementById('filter-subject').value;
+      const type = document.getElementById('filter-type').value;
+      const search = document.getElementById('filter-search').value.toLowerCase().trim();
+
+      const filtered = studentMaterials.filter(m => {
+        const sub = m.subjectId || {};
+        const subjectMatch = !subKey || (sub._id === subKey || sub.subjectCode === subKey);
+        if (!subjectMatch) return false;
+        if (type && m.materialType !== type) return false;
+
+        if (search) {
+          const t = (m.title || '').toLowerCase();
+          const desc = (m.description || '').toLowerCase();
+          const u = (m.unitId || '').toLowerCase();
+          const sName = (sub.subjectName || '').toLowerCase();
+          const sCode = (sub.subjectCode || '').toLowerCase();
+          if (!t.includes(search) && !desc.includes(search) && !u.includes(search) && !sName.includes(search) && !sCode.includes(search)) {
+            return false;
+          }
+        }
+        return true;
+      });
+
+      renderGrid(filtered);
+    }
+
+    function renderGrid(list) {
+      const container = document.getElementById('materials-container');
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="card" style="text-align: center; padding: 3rem; color: var(--text-secondary);">
+            <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📂</div>
+            <h3>No study materials found</h3>
+            <p style="margin-top: 0.25rem;">There are currently no published study materials matching your filter.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const cardsHtml = list.map(m => {
+        const sub = m.subjectId || {};
+        const fac = m.facultyId || {};
+        const sizeStr = m.fileSize ? `${(m.fileSize / 1024 / 1024).toFixed(1)} MB` : '';
+        const typeBadge = `<span class="badge" style="background: rgba(13, 148, 136, 0.1); color: var(--primary); font-size: 0.75rem; font-weight: 600;">${m.materialType}</span>`;
+
+        return `
+          <div class="material-card">
+            <div>
+              <div class="material-meta">
+                ${typeBadge}
+                ${m.unitId ? `<span class="badge badge-info" style="font-size: 0.75rem;">Unit ${escapeHtml(m.unitId)}</span>` : ''}
+              </div>
+
+              <h3 style="font-size: 1.05rem; margin-bottom: 0.35rem; color: var(--text-primary); line-height: 1.35;">
+                ${escapeHtml(m.title)}
+              </h3>
+
+              <div style="font-size: 0.85rem; font-weight: 600; color: var(--primary); margin-bottom: 0.5rem;">
+                ${escapeHtml(sub.subjectName || 'Course Subject')}
+                <span style="font-size: 0.75rem; color: var(--text-secondary); font-weight: normal;">(${escapeHtml(sub.subjectCode || '')})</span>
+              </div>
+
+              ${m.description ? `<p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">${escapeHtml(m.description)}</p>` : ''}
+            </div>
+
+            <div style="border-top: 1px solid var(--border-color); padding-top: 0.85rem; margin-top: 0.5rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; font-size: 0.78rem; color: var(--text-secondary);">
+                <span>👨‍🏫 ${escapeHtml(fac.name || 'Course Instructor')}</span>
+                <span>${sizeStr}</span>
+              </div>
+              <button class="btn btn-primary" style="width: 100%;" onclick="openDownload('${m._id}')">
+                ⬇ Download / View Material
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `<div class="materials-grid">${cardsHtml}</div>`;
+    }
+
+    function openDownload(id) {
+      window.open(`/api/study-materials/${id}/download`, '_blank');
+    }
+
+    function debounce(fn, wait) {
+      let t;
+      return function(...args) {
+        clearTimeout(t);
+        t = setTimeout(() => fn.apply(this, args), wait);
+      };
+    }
+
+    function escapeHtml(s) {
+      if (!s) return '';
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>

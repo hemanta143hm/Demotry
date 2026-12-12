@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Faculty Live Chat & Mentorship | KIST Digital College Portal</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <link rel="stylesheet" href="../styles/animations.css">
+  <link rel="stylesheet" href="../styles/chat.css">
+</head>
+<body>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Faculty Portal</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="profile.html" class="sidebar-link">
+            <span class="sidebar-icon">👤</span>
+            <span>My Profile</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="subjects.html" class="sidebar-link">
+            <span class="sidebar-icon">📚</span>
+            <span>My Subjects</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="classes.html" class="sidebar-link">
+            <span class="sidebar-icon">🏫</span>
+            <span>My Classes</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="notices.html" class="sidebar-link">
+            <span class="sidebar-icon">📢</span>
+            <span>Notices</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="discussions.html" class="sidebar-link">
+            <span class="sidebar-icon">💬</span>
+            <span>Discussions</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="messages.html" class="sidebar-link">
+            <span class="sidebar-icon">✉️</span>
+            <span>Student Messages</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="communication.html" class="sidebar-link">
+            <span class="sidebar-icon">📱</span>
+            <span>Communication Hub</span>
+          </a>
+        </li>
+        <!-- Active Live Chat -->
+        <li class="sidebar-item">
+          <a href="live-chat.html" class="sidebar-link active">
+            <span class="sidebar-icon">⚡</span>
+            <span>Campus Live Chat</span>
+            <span class="badge badge-success" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Live</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="notifications.html" class="sidebar-link">
+            <span class="sidebar-icon">🔔</span>
+            <span>Notifications</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <a href="../login.html" class="sidebar-link" data-action="logout">
+          <span class="sidebar-icon">🚪</span>
+          <span>Sign Out</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="portal-main">
+      <header class="portal-topbar">
+        <div class="portal-topbar-left">
+          <button class="mobile-sidebar-toggle" id="btn-toggle-sidebar" aria-label="Toggle sidebar">
+            ☰
+          </button>
+          <h1 class="portal-page-title">Faculty Live Chat & Campus Mentorship</h1>
+        </div>
+
+        <div class="portal-topbar-right">
+          <button id="theme-toggle" class="btn btn-sm btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">
+            🌙 Dark
+          </button>
+          <div class="user-badge-pill">
+            <div class="user-avatar-tiny">👨‍🏫</div>
+            <span class="user-name-text" id="chat-current-username">Faculty Member</span>
+            <span class="badge badge-secondary" id="chat-current-userrole">TEACHER</span>
+          </div>
+          <button class="btn btn-sm btn-danger" data-action="logout">Logout</button>
+        </div>
+      </header>
+
+      <main class="portal-content kist-fade-in" style="padding: 1.25rem;">
+        <div class="chat-portal-layout">
+          
+          <!-- Channels Column -->
+          <div class="chat-portal-channels">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+              <span style="font-weight: 700; font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted);">
+                Campus Rooms
+              </span>
+              <span class="badge badge-active" style="font-size: 0.65rem;">Phase 20</span>
+            </div>
+            <div id="chat-rooms-list" style="display: flex; flex-direction: column; gap: 0.4rem;">
+            </div>
+          </div>
+
+          <!-- Main Chat Panel -->
+          <div class="chat-portal-main">
+            <div class="chat-main-header">
+              <div>
+                <h3 id="chat-active-room-title" style="margin: 0; font-size: 1.1rem; display: flex; align-items: center; gap: 0.5rem;">
+                  🏛️ Campus General Hub
+                </h3>
+                <p id="chat-active-room-desc" style="margin: 0.2rem 0 0; font-size: 0.75rem; color: var(--text-muted);">
+                  All-campus announcements, general academic questions & community
+                </p>
+              </div>
+
+              <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <div style="display: flex; align-items: center; gap: 0.35rem; font-size: 0.75rem;">
+                  <span id="chat-connection-dot" style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background-color: #10b981;"></span>
+                  <span id="chat-connection-text" style="color: #10b981; font-weight: 600;">Live Connected</span>
+                </div>
+                <button id="btn-refresh-chat" class="btn btn-sm btn-outline kist-btn-interactive" title="Refresh messages">
+                  🔄
+                </button>
+              </div>
+            </div>
+
+            <div id="chat-messages-container" class="chat-messages-scroll">
+            </div>
+
+            <div id="chat-typing-indicator" style="display: none; padding: 0.25rem 1.25rem; font-size: 0.75rem; color: var(--text-muted); font-style: italic; background-color: var(--bg-surface);">
+            </div>
+
+            <form id="chat-form" class="chat-input-bar">
+              <input
+                type="text"
+                id="chat-input"
+                class="chat-text-input"
+                placeholder="Post guidance or respond to students... (Enter to send)"
+                maxlength="2000"
+                autocomplete="off"
+                required
+              >
+              <button type="submit" class="btn btn-primary kist-btn-interactive" style="border-radius: var(--radius-full); padding: 0.65rem 1.25rem;">
+                <span>Send</span>
+                <span style="margin-left: 0.35rem;">✈️</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Online Roster -->
+          <div class="chat-portal-roster">
+            <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border-color);">
+              <span style="font-weight: 700; font-size: 0.8125rem; color: var(--text-muted); text-transform: uppercase;">
+                Online Now (<span id="chat-online-count">1</span>)
+              </span>
+              <span class="kist-pulse" style="width: 8px; height: 8px; border-radius: 50%; background-color: #10b981;"></span>
+            </div>
+            <div id="chat-online-users-list" style="display: flex; flex-direction: column; gap: 0.35rem;">
+            </div>
+          </div>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="../scripts/animations.js"></script>
+  <script src="../scripts/app.js"></script>
+  <script src="../scripts/chat.js"></script>
+</body>
+</html>

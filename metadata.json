@@ -1,0 +1,6 @@
+{
+  "name": "KIST Digital College Portal",
+  "description": "Konark Institute of Science and Technology (KIST) Digital College Portal - Student, Faculty & Administrative portals for Academics, Attendance, Exams, Results, Assignments, Projects, Internships, Notices, Notifications, and Academic Discussions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

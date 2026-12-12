@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Management | Owner Control Center | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      background: #ffffff;
+      padding: 1rem;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      margin-bottom: 1.5rem;
+    }
+    .filter-bar input, .filter-bar select {
+      padding: 0.5rem 0.75rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+    .users-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      overflow: hidden;
+      font-size: 0.85rem;
+    }
+    .users-table th {
+      background: #f8fafc;
+      padding: 0.75rem 1rem;
+      text-align: left;
+      font-weight: 700;
+      color: #334155;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .users-table td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .badge-status-active { background: #dcfce7; color: #15803d; padding: 2px 8px; border-radius: 4px; font-weight: 700; }
+    .badge-status-inactive { background: #f1f5f9; color: #64748b; padding: 2px 8px; border-radius: 4px; font-weight: 700; }
+    .badge-status-suspended { background: #fee2e2; color: #b91c1c; padding: 2px 8px; border-radius: 4px; font-weight: 700; }
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(15, 23, 42, 0.6);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal-box {
+      background: #ffffff;
+      border-radius: 8px;
+      max-width: 550px;
+      width: 100%;
+      padding: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="portal-layout">
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div><div class="sidebar-brand-name">KIST Portal</div><div class="sidebar-brand-sub">Owner Control Center</div></div>
+      </div>
+      <ul class="sidebar-nav">
+        <li class="sidebar-item"><a href="dashboard.html" class="sidebar-link"><span class="sidebar-icon">📊</span><span>Dashboard</span></a></li>
+        <li class="sidebar-item"><a href="analytics.html" class="sidebar-link"><span class="sidebar-icon">📈</span><span>Analytics</span></a></li>
+        <li class="sidebar-item"><a href="search.html" class="sidebar-link"><span class="sidebar-icon">🔍</span><span>Global Search</span></a></li>
+        <li class="sidebar-item"><a href="users.html" class="sidebar-link active"><span class="sidebar-icon">👥</span><span>User Management</span></a></li>
+        <li class="sidebar-item"><a href="students.html" class="sidebar-link"><span class="sidebar-icon">🎓</span><span>Students</span></a></li>
+        <li class="sidebar-item"><a href="faculty.html" class="sidebar-link"><span class="sidebar-icon">👨‍🏫</span><span>Faculty</span></a></li>
+        <li class="sidebar-item"><a href="audit-logs.html" class="sidebar-link"><span class="sidebar-icon">📜</span><span>Audit Logs</span></a></li>
+        <li class="sidebar-item"><a href="settings.html" class="sidebar-link"><span class="sidebar-icon">⚙️</span><span>Settings</span></a></li>
+      </ul>
+    </aside>
+
+    <div class="portal-main">
+      <header class="portal-header">
+        <div class="header-left">
+          <h1 class="header-title">Institutional User Account Administration</h1>
+        </div>
+      </header>
+
+      <main class="portal-content">
+        <div class="filter-bar">
+          <input type="text" id="search-input" placeholder="Search by User ID, Name, Email..." style="flex: 1;">
+          <select id="role-select">
+            <option value="">All Roles</option>
+            <option value="STUDENT">Students</option>
+            <option value="TEACHER">Faculty</option>
+            <option value="OWNER">Owner/Admin</option>
+          </select>
+          <select id="status-select">
+            <option value="">All Statuses</option>
+            <option value="ACTIVE">Active</option>
+            <option value="INACTIVE">Inactive</option>
+            <option value="SUSPENDED">Suspended</option>
+          </select>
+          <button class="btn btn-primary" onclick="applyFilters()">Filter</button>
+          <button class="btn btn-outline" onclick="resetFilters()">Reset</button>
+        </div>
+
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>User ID</th>
+              <th>Full Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Last Login</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="users-tbody">
+            <tr><td colspan="7" style="text-align: center; padding: 2rem;">Loading user accounts...</td></tr>
+          </tbody>
+        </table>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; font-size: 0.85rem; color: #64748b;">
+          <div>Showing page <span id="page-num">1</span> of <span id="page-total">1</span> (<span id="user-total">0</span> accounts)</div>
+          <div style="display: flex; gap: 0.5rem;">
+            <button class="btn btn-sm btn-outline" id="btn-prev" onclick="changePage(-1)">Previous</button>
+            <button class="btn btn-sm btn-outline" id="btn-next" onclick="changePage(1)">Next</button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Status / Password Modal -->
+  <div class="modal-overlay" id="action-modal">
+    <div class="modal-box">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h3 id="modal-title" style="margin: 0;">Manage Account</h3>
+        <button onclick="closeModal()" style="background: none; border: none; font-size: 1.25rem; cursor: pointer;">&times;</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="../scripts/app.js"></script>
+  <script src="../scripts/api.js"></script>
+  <script src="../scripts/auth.js"></script>
+  <script>
+    let page = 1;
+    let totalPages = 1;
+    let loadedUsers = [];
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!window.auth.protectPage('OWNER')) return;
+      loadUsers();
+    });
+
+    async function loadUsers() {
+      const tbody = document.getElementById('users-tbody');
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 2rem;">Loading user accounts...</td></tr>';
+
+      try {
+        const search = document.getElementById('search-input').value.trim();
+        const role = document.getElementById('role-select').value;
+        const status = document.getElementById('status-select').value;
+
+        let q = `?page=${page}&limit=20`;
+        if (search) q += `&search=${encodeURIComponent(search)}`;
+        if (role) q += `&role=${encodeURIComponent(role)}`;
+        if (status) q += `&status=${encodeURIComponent(status)}`;
+
+        const res = await api.get(`/api/owner/users${q}`);
+        if (res.success) {
+          loadedUsers = res.data;
+          totalPages = res.pagination.totalPages;
+          document.getElementById('page-num').textContent = res.pagination.page;
+          document.getElementById('page-total').textContent = totalPages;
+          document.getElementById('user-total').textContent = res.pagination.total;
+
+          document.getElementById('btn-prev').disabled = page <= 1;
+          document.getElementById('btn-next').disabled = page >= totalPages;
+
+          if (loadedUsers.length > 0) {
+            tbody.innerHTML = loadedUsers.map(u => {
+              let statusClass = 'badge-status-inactive';
+              if (u.status === 'ACTIVE') statusClass = 'badge-status-active';
+              if (u.status === 'SUSPENDED') statusClass = 'badge-status-suspended';
+
+              return `
+                <tr>
+                  <td><strong style="font-family: monospace;">${u.userId}</strong></td>
+                  <td>${u.name}</td>
+                  <td>${u.email}</td>
+                  <td><span style="font-weight: 600;">${u.role}</span></td>
+                  <td><span class="${statusClass}">${u.status}</span></td>
+                  <td>${u.lastLogin ? new Date(u.lastLogin).toLocaleString() : 'Never'}</td>
+                  <td>
+                    <div style="display: flex; gap: 0.35rem;">
+                      <button class="btn btn-sm btn-outline" onclick="openStatusModal('${u.userId}', '${u.status}')">Status</button>
+                      <button class="btn btn-sm btn-outline" onclick="openResetPasswordModal('${u.userId}')">Reset PWD</button>
+                    </div>
+                  </td>
+                </tr>
+              `;
+            }).join('');
+          } else {
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 2rem; color: #64748b;">No user accounts found matching query.</td></tr>';
+          }
+        }
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: #ef4444;">${err.message}</td></tr>`;
+      }
+    }
+
+    function applyFilters() {
+      page = 1;
+      loadUsers();
+    }
+
+    function resetFilters() {
+      document.getElementById('search-input').value = '';
+      document.getElementById('role-select').value = '';
+      document.getElementById('status-select').value = '';
+      page = 1;
+      loadUsers();
+    }
+
+    function changePage(delta) {
+      const target = page + delta;
+      if (target >= 1 && target <= totalPages) {
+        page = target;
+        loadUsers();
+      }
+    }
+
+    function openStatusModal(userId, currentStatus) {
+      document.getElementById('modal-title').textContent = `Change Status for ${userId}`;
+      document.getElementById('modal-body').innerHTML = `
+        <div style="margin-bottom: 1rem;">
+          <label style="display: block; font-weight: 600; margin-bottom: 0.25rem;">Account Status</label>
+          <select id="modal-status-val" style="width: 100%; padding: 0.5rem; border-radius: 6px; border: 1px solid #cbd5e1;">
+            <option value="ACTIVE" ${currentStatus === 'ACTIVE' ? 'selected' : ''}>ACTIVE</option>
+            <option value="INACTIVE" ${currentStatus === 'INACTIVE' ? 'selected' : ''}>INACTIVE</option>
+            <option value="SUSPENDED" ${currentStatus === 'SUSPENDED' ? 'selected' : ''}>SUSPENDED</option>
+          </select>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+          <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="submitStatusChange('${userId}')">Save Status</button>
+        </div>
+      `;
+      document.getElementById('action-modal').classList.add('active');
+    }
+
+    async function submitStatusChange(userId) {
+      const status = document.getElementById('modal-status-val').value;
+      try {
+        const res = await api.patch(`/api/owner/users/${userId}/status`, { status });
+        if (res.success) {
+          closeModal();
+          loadUsers();
+        }
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    function openResetPasswordModal(userId) {
+      document.getElementById('modal-title').textContent = `Reset Password for ${userId}`;
+      document.getElementById('modal-body').innerHTML = `
+        <div style="margin-bottom: 1rem;">
+          <label style="display: block; font-weight: 600; margin-bottom: 0.25rem;">New Password (Optional, leave blank to auto-generate)</label>
+          <input type="password" id="modal-new-pwd" placeholder="Min 6 characters..." style="width: 100%; padding: 0.5rem; border-radius: 6px; border: 1px solid #cbd5e1;">
+        </div>
+        <div id="pwd-result" style="margin-bottom: 1rem;"></div>
+        <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+          <button class="btn btn-outline" onclick="closeModal()">Close</button>
+          <button class="btn btn-primary" onclick="submitPasswordReset('${userId}')">Reset Password</button>
+        </div>
+      `;
+      document.getElementById('action-modal').classList.add('active');
+    }
+
+    async function submitPasswordReset(userId) {
+      const pwd = document.getElementById('modal-new-pwd').value;
+      const resDiv = document.getElementById('pwd-result');
+      try {
+        const payload = pwd ? { newPassword: pwd } : {};
+        const res = await api.post(`/api/owner/users/${userId}/reset-password`, payload);
+        if (res.success) {
+          resDiv.innerHTML = `
+            <div style="background: #f0fdf4; border: 1px solid #bbf7d0; padding: 0.75rem; border-radius: 6px; color: #166534; font-size: 0.85rem;">
+              Password successfully reset! Temporary password: <strong style="font-family: monospace;">${res.data.temporaryPassword}</strong>
+              <div style="margin-top: 0.25rem; font-size: 0.75rem; color: #64748b;">Provide this password securely to the user.</div>
+            </div>
+          `;
+        }
+      } catch (err) {
+        resDiv.innerHTML = `<div style="color: #ef4444; font-size: 0.85rem;">${err.message}</div>`;
+      }
+    }
+
+    function closeModal() {
+      document.getElementById('action-modal').classList.remove('active');
+    }
+  </script>
+</body>
+</html>

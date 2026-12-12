@@ -1,0 +1,14 @@
+{
+  "name": "kist-portal-cloudflare-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "description": "KIST Portal workspace: Cloudflare Pages, Workers, D1, Google Drive and Android client",
+  "scripts": {
+    "dev": "npm run dev --prefix Konark-Institute-Website",
+    "deploy": "npm run deploy --prefix Konark-Institute-Website",
+    "pages:build": "npm run pages:build --prefix Konark-Institute-Website",
+    "d1:local": "npm run d1:local --prefix Konark-Institute-Website",
+    "d1:remote": "npm run d1:remote --prefix Konark-Institute-Website",
+    "test:cloudflare": "npm run test:cloudflare --prefix Konark-Institute-Website"
+  }
+}

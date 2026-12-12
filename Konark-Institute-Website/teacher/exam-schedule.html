@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Faculty Exam Schedules | KIST Portal</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .exam-faculty-card {
+      background: var(--bg-card, #ffffff);
+      border: 1px solid var(--border-color, #e2e8f0);
+      border-radius: var(--radius-md, 8px);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1rem;
+      transition: all 0.2s ease;
+    }
+    .exam-faculty-card:hover {
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08);
+    }
+    .badge-published { background: #dcfce7; color: #15803d; font-weight: 600; padding: 3px 8px; border-radius: 4px; font-size: 0.75rem; }
+    .badge-completed { background: #e0e7ff; color: #4338ca; font-weight: 600; padding: 3px 8px; border-radius: 4px; font-size: 0.75rem; }
+    .badge-cancelled { background: #fee2e2; color: #b91c1c; font-weight: 600; padding: 3px 8px; border-radius: 4px; font-size: 0.75rem; }
+  </style>
+</head>
+<body>
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Faculty Portal</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item"><a href="dashboard.html" class="sidebar-link"><span class="sidebar-icon">📊</span><span>Dashboard</span></a></li>
+        <li class="sidebar-item"><a href="profile.html" class="sidebar-link"><span class="sidebar-icon">👤</span><span>My Profile</span></a></li>
+        <li class="sidebar-item"><a href="subjects.html" class="sidebar-link"><span class="sidebar-icon">📚</span><span>My Subjects</span></a></li>
+        <li class="sidebar-item"><a href="classes.html" class="sidebar-link"><span class="sidebar-icon">🏫</span><span>My Classes</span></a></li>
+        <li class="sidebar-item"><a href="attendance.html" class="sidebar-link"><span class="sidebar-icon">📝</span><span>Mark Attendance</span></a></li>
+        <li class="sidebar-item"><a href="attendance-history.html" class="sidebar-link"><span class="sidebar-icon">📅</span><span>Attendance History</span></a></li>
+        <li class="sidebar-item"><a href="materials.html" class="sidebar-link"><span class="sidebar-icon">📁</span><span>Study Materials</span></a></li>
+        <li class="sidebar-item"><a href="syllabus.html" class="sidebar-link"><span class="sidebar-icon">📖</span><span>Course Syllabus</span></a></li>
+        
+        <!-- Phase 10: Faculty Exam Timetable -->
+        <li class="sidebar-item">
+          <a href="exam-schedule.html" class="sidebar-link active">
+            <span class="sidebar-icon">⏱️</span>
+            <span>Exam Timetable</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 10</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item"><a href="settings.html" class="sidebar-link"><span class="sidebar-icon">⚙️</span><span>Settings</span></a></li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <button class="sidebar-user-card" id="logout-btn" title="Sign Out">
+          <div class="user-avatar" id="nav-user-avatar" style="background-color: var(--primary); color: white;">F</div>
+          <div class="user-info">
+            <div class="user-name" id="nav-user-name">Faculty Member</div>
+            <div class="user-role" id="nav-user-email">faculty@kist.ac.in</div>
+          </div>
+          <span style="margin-left: auto; font-size: 1.1rem;">🚪</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="portal-main">
+      <header class="portal-header">
+        <div class="header-left">
+          <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle Sidebar">☰</button>
+          <div class="breadcrumb">
+            <a href="dashboard.html">Home</a>
+            <span class="breadcrumb-sep">/</span>
+            <span>Exam Timetable</span>
+          </div>
+        </div>
+        <div class="header-right">
+          <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ Print Schedule</button>
+        </div>
+      </header>
+
+      <div class="portal-content">
+        <div class="page-title-section">
+          <h1 class="page-title">Assigned Course Exam Timetable</h1>
+          <p class="page-subtitle">Examination schedule for subjects and classes assigned to you under active teaching assignments.</p>
+        </div>
+
+        <div id="alert-container"></div>
+
+        <div class="card mb-4">
+          <div class="card-body d-flex justify-content-between align-items-center">
+            <div>
+              <h3 style="margin-bottom: 0.25rem;">Active Teaching Assigned Exam Slots</h3>
+              <p class="text-sm text-muted mb-0">Review exam dates, time slots, and assigned rooms for invigilation or paper preparation.</p>
+            </div>
+            <span class="badge badge-primary" id="faculty-exam-count">0 Papers</span>
+          </div>
+        </div>
+
+        <div id="faculty-schedule-container">
+          <div class="text-center py-5 text-muted">Loading assigned examination schedule...</div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../scripts/auth.js"></script>
+  <script>
+    const token = localStorage.getItem('token');
+    if (!token) {
+      window.location.href = '../login.html';
+    }
+
+    const showAlert = (msg, type = 'danger') => {
+      const container = document.getElementById('alert-container');
+      container.innerHTML = `<div class="alert alert-${type} mb-3" style="padding: 0.75rem 1rem; border-radius: 6px; ${type === 'danger' ? 'background:#fee2e2;color:#b91c1c;' : 'background:#dcfce7;color:#15803d;'}">${msg}</div>`;
+      setTimeout(() => { container.innerHTML = ''; }, 6000);
+    };
+
+    const getStatusBadge = (status) => {
+      switch (status) {
+        case 'PUBLISHED': return '<span class="badge-published">PUBLISHED</span>';
+        case 'COMPLETED': return '<span class="badge-completed">COMPLETED</span>';
+        case 'CANCELLED': return '<span class="badge-cancelled">CANCELLED</span>';
+        default: return `<span class="badge badge-neutral">${status}</span>`;
+      }
+    };
+
+    const fetchFacultySchedule = async () => {
+      try {
+        const res = await fetch('/api/faculty/me/exam-schedule', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          renderSchedule(data.data || []);
+        } else {
+          document.getElementById('faculty-schedule-container').innerHTML = `
+            <div class="alert alert-danger">${data.message || 'Failed to load faculty exam timetable'}</div>
+          `;
+        }
+      } catch (err) {
+        document.getElementById('faculty-schedule-container').innerHTML = `
+          <div class="alert alert-danger">Network error loading faculty exam schedule</div>
+        `;
+      }
+    };
+
+    const renderSchedule = (schedules) => {
+      const container = document.getElementById('faculty-schedule-container');
+      document.getElementById('faculty-exam-count').innerText = `${schedules.length} Assigned Papers`;
+
+      if (!schedules || schedules.length === 0) {
+        container.innerHTML = `
+          <div class="card text-center py-5 text-muted">
+            <div style="font-size: 3rem; margin-bottom: 0.5rem;">⏱️</div>
+            <h3>No Scheduled Examination Papers</h3>
+            <p>None of your actively assigned teaching subjects currently have published exam schedules.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = schedules.map(item => `
+        <div class="exam-faculty-card">
+          <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
+            <div>
+              <span class="badge badge-neutral">${item.examType}</span>
+              <span class="text-sm text-muted ml-2">${item.exam}</span>
+            </div>
+            ${getStatusBadge(item.status)}
+          </div>
+          <h3 style="margin: 0.25rem 0;">${item.subject}</h3>
+          <div class="text-sm text-muted mb-3">
+            Program: <strong>${item.program}</strong> &bull; Branch: <strong>${item.branch}</strong> &bull; Semester: <strong>${item.semester}</strong> &bull; Section: <strong>${item.section}</strong>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2 p-3 bg-light rounded text-sm">
+            <div>
+              <span class="text-muted">📅 Exam Date:</span><br>
+              <strong>${item.date} (${item.day})</strong>
+            </div>
+            <div>
+              <span class="text-muted">⏰ Examination Slot:</span><br>
+              <strong>${item.time}</strong> ${item.reportingTime ? `(Report: ${item.reportingTime})` : ''}
+            </div>
+            <div>
+              <span class="text-muted">🏛️ Assigned Hall / Room:</span><br>
+              <strong>${item.room}</strong> <span class="text-muted">(${item.building})</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    };
+
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      localStorage.clear();
+      window.location.href = '../login.html';
+    });
+
+    fetchFacultySchedule();
+  </script>
+</body>
+</html>

@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Management | KIST Digital College Portal</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+</head>
+<body>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Owner / Admin</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+
+        <!-- Phase 2: Active Student Management -->
+        <li class="sidebar-item">
+          <a href="students.html" class="sidebar-link active">
+            <span class="sidebar-icon">🎓</span>
+            <span>Student Management</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 2</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="add-student.html" class="sidebar-link">
+            <span class="sidebar-icon">➕</span>
+            <span>Add Student</span>
+          </a>
+        </li>
+
+        <!-- Phase 3: Active Faculty Management -->
+        <li class="sidebar-item">
+          <a href="faculty.html" class="sidebar-link">
+            <span class="sidebar-icon">👨‍🏫</span>
+            <span>Faculty</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 3</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="add-faculty.html" class="sidebar-link">
+            <span class="sidebar-icon">➕</span>
+            <span>Add Faculty</span>
+          </a>
+        </li>
+
+        <!-- Phase 4: Academic Hierarchy -->
+        <li class="sidebar-item">
+          <a href="programs.html" class="sidebar-link">
+            <span class="sidebar-icon">🏛️</span>
+            <span>Programs</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="departments.html" class="sidebar-link">
+            <span class="sidebar-icon">🏢</span>
+            <span>Departments</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="branches.html" class="sidebar-link">
+            <span class="sidebar-icon">🌿</span>
+            <span>Branches</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="#" class="sidebar-link" data-next-phase="Notices Publishing">
+            <span class="sidebar-icon">📢</span>
+            <span>Notices</span>
+            <span class="sidebar-tag">Phase 5</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <a href="#" class="sidebar-link" data-action="logout" style="color: #fca5a5;">
+          <span class="sidebar-icon">🚪</span>
+          <span>Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="portal-main">
+      <!-- Topbar -->
+      <header class="portal-topbar">
+        <div class="portal-topbar-left">
+          <button class="mobile-sidebar-toggle" id="btn-toggle-sidebar" aria-label="Toggle sidebar">
+            ☰
+          </button>
+          <h1 class="portal-page-title">Student Management</h1>
+        </div>
+
+        <div class="portal-topbar-right">
+          <button id="theme-toggle" class="btn btn-sm btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">
+            🌙 Dark
+          </button>
+          <div class="user-badge-pill">
+            <div class="user-avatar-tiny">🛡️</div>
+            <span class="user-name-text" data-user-name style="font-weight: 600; font-size: 0.8125rem;">Owner</span>
+            <span class="badge badge-role">OWNER</span>
+          </div>
+          <button class="btn btn-sm btn-danger" data-action="logout">Logout</button>
+        </div>
+      </header>
+
+      <!-- Content Body -->
+      <main class="portal-content">
+        <!-- Breadcrumb & Header Action -->
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+          <div>
+            <div style="font-size: 0.8125rem; color: var(--text-muted); margin-bottom: 0.25rem;">
+              <a href="dashboard.html" style="color: var(--kist-primary);">Dashboard</a> / Student Management
+            </div>
+            <h2 style="font-size: 1.5rem; font-weight: 800;">Students Directory</h2>
+            <p style="color: var(--text-muted); font-size: 0.875rem;">
+              Manage admissions, academic records, and student login accounts permanently in MongoDB.
+            </p>
+          </div>
+          <div>
+            <a href="add-student.html" class="btn btn-primary" id="btn-add-student" style="padding: 0.65rem 1.25rem; font-weight: 700; display: inline-flex; align-items: center; gap: 0.5rem;">
+              <span>+ Register New Student</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Real-Time Database Statistics Cards -->
+        <div class="stats-grid" style="margin-bottom: 1.75rem;">
+          <div class="stat-card">
+            <div class="stat-icon-box" style="background-color: rgba(11,37,69,0.08); color: var(--kist-primary);">🎓</div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-total-students">0</span>
+              <span class="stat-label">Total Students</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon-box" style="background-color: rgba(16,185,129,0.12); color: #059669;">✓</div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-active-students">0</span>
+              <span class="stat-label">Active Enrolled</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon-box" style="background-color: rgba(100,116,139,0.12); color: #64748b;">⏸️</div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-inactive-students">0</span>
+              <span class="stat-label">Inactive</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon-box" style="background-color: rgba(239,68,68,0.12); color: #dc2626;">⚠️</div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-suspended-students">0</span>
+              <span class="stat-label">Suspended</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Search & Filter Controls -->
+        <div class="filter-bar">
+          <div style="display: flex; gap: 0.875rem; flex-wrap: wrap;">
+            <div class="search-input-wrapper" style="flex: 1; min-width: 260px;">
+              <span class="search-icon-fixed">🔍</span>
+              <input
+                type="text"
+                id="filter-search"
+                class="form-control"
+                placeholder="Search by student name, ID, roll number, or email..."
+                autocomplete="off"
+              >
+            </div>
+            <button class="btn btn-primary" id="btn-apply-filters">Search</button>
+            <button class="btn btn-outline" id="btn-reset-filters">Reset</button>
+          </div>
+
+          <!-- Secondary Filter Dropdowns -->
+          <div class="filter-row">
+            <div>
+              <label class="form-label" style="font-size: 0.75rem;">Program</label>
+              <select id="filter-program" class="form-control">
+                <option value="">All Programs</option>
+                <option value="B.Tech">B.Tech</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="form-label" style="font-size: 0.75rem;">Branch</label>
+              <select id="filter-branch" class="form-control">
+                <option value="">All Branches</option>
+                <option value="Computer Science and Engineering">Computer Science (CSE)</option>
+                <option value="Electronics & Telecommunication Engineering">Electronics (ETC)</option>
+                <option value="Electrical Engineering">Electrical (EE)</option>
+                <option value="Mechanical Engineering">Mechanical (ME)</option>
+                <option value="Civil Engineering">Civil (CE)</option>
+                <option value="Artificial Intelligence & Machine Learning">AI & ML</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="form-label" style="font-size: 0.75rem;">Semester</label>
+              <select id="filter-semester" class="form-control">
+                <option value="">All Semesters</option>
+                <option value="1">Semester 1 (Year 1)</option>
+                <option value="2">Semester 2 (Year 1)</option>
+                <option value="3">Semester 3 (Year 2)</option>
+                <option value="4">Semester 4 (Year 2)</option>
+                <option value="5">Semester 5 (Year 3)</option>
+                <option value="6">Semester 6 (Year 3)</option>
+                <option value="7">Semester 7 (Year 4)</option>
+                <option value="8">Semester 8 (Year 4)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="form-label" style="font-size: 0.75rem;">Batch</label>
+              <input type="text" id="filter-batch" class="form-control" placeholder="e.g. 2024-2028">
+            </div>
+
+            <div>
+              <label class="form-label" style="font-size: 0.75rem;">Status</label>
+              <select id="filter-status" class="form-control">
+                <option value="">All Statuses</option>
+                <option value="ACTIVE">Active</option>
+                <option value="INACTIVE">Inactive</option>
+                <option value="SUSPENDED">Suspended</option>
+                <option value="GRADUATED">Graduated</option>
+                <option value="TRANSFERRED">Transferred</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Student Data Table -->
+        <div class="table-container">
+          <div class="table-responsive">
+            <table class="data-table" id="students-table">
+              <thead>
+                <tr>
+                  <th>Student ID</th>
+                  <th>Name & Contact</th>
+                  <th>Program / Branch</th>
+                  <th>Academic Info</th>
+                  <th>Batch / Section</th>
+                  <th>Status</th>
+                  <th style="text-align: right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="students-table-body">
+                <tr>
+                  <td colspan="7" style="text-align: center; padding: 2.5rem; color: var(--text-muted);">
+                    Loading students from database...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination Bar -->
+          <div class="pagination-container" id="pagination-container" style="display: none;">
+            <div style="font-size: 0.8125rem; color: var(--text-muted);">
+              Showing <span id="page-range-text">0-0</span> of <span id="total-count-text">0</span> students
+            </div>
+            <div class="pagination-controls">
+              <button class="btn btn-sm btn-outline" id="btn-prev-page" disabled>Previous</button>
+              <span id="page-indicator" style="display: inline-flex; align-items: center; padding: 0 0.5rem; font-size: 0.8125rem; font-weight: 600;">
+                Page 1 of 1
+              </span>
+              <button class="btn btn-sm btn-outline" id="btn-next-page" disabled>Next</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Status Change Modal -->
+  <div class="modal-overlay" id="status-modal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">Change Student Status</h3>
+        <button type="button" class="modal-close-btn" data-close-modal="status-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-bottom: 1rem; font-size: 0.875rem;">
+          Update institutional status for <strong id="modal-student-name">Student</strong> (<span id="modal-student-id">ID</span>).
+          This immediately controls whether the student can log in.
+        </p>
+        <div class="form-group">
+          <label class="form-label">Account & Academic Status</label>
+          <select id="modal-select-status" class="form-control">
+            <option value="ACTIVE">ACTIVE — Normal login and academic access enabled</option>
+            <option value="INACTIVE">INACTIVE — Login blocked temporarily</option>
+            <option value="SUSPENDED">SUSPENDED — Login blocked for disciplinary reasons</option>
+            <option value="GRADUATED">GRADUATED — Course completed</option>
+            <option value="TRANSFERRED">TRANSFERRED — Transferred to another institution</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close-modal="status-modal">Cancel</button>
+        <button type="button" class="btn btn-primary" id="btn-confirm-status">Update Status</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Password Modal -->
+  <div class="modal-overlay" id="reset-password-modal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">Reset Student Password</h3>
+        <button type="button" class="modal-close-btn" data-close-modal="reset-password-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="reset-form-container">
+          <p style="margin-bottom: 1rem; font-size: 0.875rem;">
+            Generate a new temporary password for <strong id="reset-modal-name">Student</strong> (<span id="reset-modal-id">ID</span>).
+          </p>
+          <div class="form-group">
+            <label class="form-label">New Password (Leave blank to auto-generate)</label>
+            <input type="text" id="reset-modal-new-pass" class="form-control" placeholder="e.g. Kist@2026New">
+            <div class="form-hint">Must be securely provided to the student. Password is saved as a bcrypt hash.</div>
+          </div>
+        </div>
+
+        <div id="reset-success-container" style="display: none; background: rgba(16,185,129,0.1); padding: 1rem; border-radius: var(--radius-sm); border: 1px solid #10b981;">
+          <div style="font-weight: 700; color: #059669; margin-bottom: 0.5rem;">✓ Password Reset Successfully</div>
+          <p style="font-size: 0.8125rem; margin-bottom: 0.75rem;">Copy and provide this temporary credential to the student:</p>
+          <div style="display: flex; gap: 0.5rem; align-items: center;">
+            <input type="text" id="reset-success-password" class="form-control" readonly style="font-family: monospace; font-weight: 700;">
+            <button type="button" class="btn btn-sm btn-primary" id="btn-copy-new-pass">Copy</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close-modal="reset-password-modal">Close</button>
+        <button type="button" class="btn btn-primary" id="btn-confirm-reset-pass">Reset Password</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../scripts/api.js"></script>
+  <script src="../scripts/auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      // 1. Guard Page: Strictly OWNER only
+      const user = auth.guard('OWNER');
+      if (!user) return;
+
+      let currentPage = 1;
+      const limit = 10;
+      let targetStudentForModal = null;
+
+      // DOM Elements
+      const tbody = document.getElementById('students-table-body');
+      const searchInput = document.getElementById('filter-search');
+      const programSelect = document.getElementById('filter-program');
+      const branchSelect = document.getElementById('filter-branch');
+      const semesterSelect = document.getElementById('filter-semester');
+      const batchInput = document.getElementById('filter-batch');
+      const statusSelect = document.getElementById('filter-status');
+      const btnApply = document.getElementById('btn-apply-filters');
+      const btnReset = document.getElementById('btn-reset-filters');
+      const btnPrev = document.getElementById('btn-prev-page');
+      const btnNext = document.getElementById('btn-next-page');
+
+      // Modals
+      const statusModal = document.getElementById('status-modal');
+      const resetModal = document.getElementById('reset-password-modal');
+
+      // Close modal triggers
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const modalId = btn.getAttribute('data-close-modal');
+          document.getElementById(modalId).classList.remove('active');
+        });
+      });
+
+      // Load Statistics
+      async function loadStats() {
+        try {
+          const res = await api.get('/api/students/stats');
+          if (res.success && res.stats) {
+            document.getElementById('stat-total-students').textContent = res.stats.total;
+            document.getElementById('stat-active-students').textContent = res.stats.active;
+            document.getElementById('stat-inactive-students').textContent = res.stats.inactive;
+            document.getElementById('stat-suspended-students').textContent = res.stats.suspended;
+          }
+        } catch (err) {
+          console.warn('[Stats Error]', err.message);
+        }
+      }
+
+      // Load Students Table
+      async function loadStudents(page = 1) {
+        currentPage = page;
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+              Searching and loading students...
+            </td>
+          </tr>
+        `;
+
+        const queryParams = new URLSearchParams({
+          page: currentPage,
+          limit: limit,
+        });
+
+        if (searchInput.value.trim()) queryParams.append('search', searchInput.value.trim());
+        if (programSelect.value) queryParams.append('program', programSelect.value);
+        if (branchSelect.value) queryParams.append('branch', branchSelect.value);
+        if (semesterSelect.value) queryParams.append('semester', semesterSelect.value);
+        if (batchInput.value.trim()) queryParams.append('batch', batchInput.value.trim());
+        if (statusSelect.value) queryParams.append('status', statusSelect.value);
+
+        try {
+          const data = await api.get(`/api/students?${queryParams.toString()}`);
+          renderStudents(data);
+        } catch (err) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="7" style="text-align: center; padding: 2.5rem; color: var(--status-danger);">
+                ⚠️ Failed to load students: ${err.message}
+              </td>
+            </tr>
+          `;
+        }
+      }
+
+      function getStatusBadge(status) {
+        const s = (status || 'ACTIVE').toUpperCase();
+        if (s === 'ACTIVE') return `<span class="badge badge-active">ACTIVE</span>`;
+        if (s === 'INACTIVE') return `<span class="badge badge-inactive">INACTIVE</span>`;
+        if (s === 'SUSPENDED') return `<span class="badge badge-suspended">SUSPENDED</span>`;
+        if (s === 'GRADUATED') return `<span class="badge badge-graduated">GRADUATED</span>`;
+        if (s === 'TRANSFERRED') return `<span class="badge badge-transferred">TRANSFERRED</span>`;
+        return `<span class="badge">${s}</span>`;
+      }
+
+      function renderStudents(data) {
+        const students = data.students || [];
+        const total = data.total || 0;
+        const totalPages = data.totalPages || 1;
+
+        if (students.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="7" style="text-align: center; padding: 3rem;">
+                <div style="font-size: 2rem; margin-bottom: 0.5rem;">🔍</div>
+                <div style="font-weight: 700; color: var(--text-main); font-size: 1.0625rem;">No students found</div>
+                <div style="color: var(--text-muted); font-size: 0.875rem; margin-top: 0.25rem;">
+                  Try adjusting your search criteria or click "Add Student" to admit a new student.
+                </div>
+              </td>
+            </tr>
+          `;
+          document.getElementById('pagination-container').style.display = 'none';
+          return;
+        }
+
+        tbody.innerHTML = students.map(s => {
+          const id = s._id || s.studentId;
+          const regText = s.universityRegistrationNumber ? `Reg: ${s.universityRegistrationNumber}` : '';
+          const rollText = s.rollNumber ? `Roll: ${s.rollNumber}` : '';
+          const subAcademic = [regText, rollText].filter(Boolean).join(' • ') || 'Semester ' + s.currentSemester;
+
+          return `
+            <tr>
+              <td>
+                <div style="font-weight: 800; font-family: monospace; color: var(--kist-primary);">${s.studentId}</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">${s.admissionNumber ? 'Adm: ' + s.admissionNumber : ''}</div>
+              </td>
+              <td>
+                <div style="font-weight: 700; color: var(--text-main);">${s.name}</div>
+                <div style="font-size: 0.8125rem; color: var(--text-muted);">${s.email}</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">${s.phone || ''}</div>
+              </td>
+              <td>
+                <div style="font-weight: 600;">${s.program || 'B.Tech'}</div>
+                <div style="font-size: 0.8125rem; color: var(--text-muted);">${s.branch}</div>
+              </td>
+              <td>
+                <div>Semester ${s.currentSemester} (Year ${s.currentYear || Math.ceil(s.currentSemester / 2)})</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">${subAcademic}</div>
+              </td>
+              <td>
+                <div>${s.batch || '—'}</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">Section ${s.section || 'A'}</div>
+              </td>
+              <td>
+                ${getStatusBadge(s.status)}
+              </td>
+              <td style="text-align: right;">
+                <div class="action-btn-group" style="justify-content: flex-end; gap: 0.35rem;">
+                  <a href="student-profile.html?id=${id}" class="btn btn-sm btn-outline" style="padding: 0.25rem 0.65rem; font-size: 0.8125rem; font-weight: 600;" title="View Student Profile">
+                    View
+                  </a>
+                  <a href="add-student.html?id=${id}" class="btn btn-sm btn-primary" style="padding: 0.25rem 0.65rem; font-size: 0.8125rem; font-weight: 600;" title="Edit Student Record">
+                    Edit
+                  </a>
+                  <button type="button" class="btn-icon-sm btn-status-trigger" data-id="${id}" data-name="${s.name}" data-sid="${s.studentId}" data-status="${s.status}" title="Update Status">
+                    ⚙️
+                  </button>
+                  <button type="button" class="btn-icon-sm btn-reset-trigger" data-id="${id}" data-name="${s.name}" data-sid="${s.studentId}" title="Reset Password">
+                    🔑
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        // Update Pagination Controls
+        const pagination = document.getElementById('pagination-container');
+        pagination.style.display = 'flex';
+        const start = (currentPage - 1) * limit + 1;
+        const end = Math.min(currentPage * limit, total);
+        document.getElementById('page-range-text').textContent = `${start}-${end}`;
+        document.getElementById('total-count-text').textContent = total;
+        document.getElementById('page-indicator').textContent = `Page ${currentPage} of ${totalPages}`;
+
+        btnPrev.disabled = currentPage <= 1;
+        btnNext.disabled = currentPage >= totalPages;
+
+        // Attach action handlers
+        attachActionListeners();
+      }
+
+      function attachActionListeners() {
+        // Status Trigger
+        document.querySelectorAll('.btn-status-trigger').forEach(btn => {
+          btn.addEventListener('click', () => {
+            targetStudentForModal = {
+              id: btn.getAttribute('data-id'),
+              name: btn.getAttribute('data-name'),
+              studentId: btn.getAttribute('data-sid'),
+              status: btn.getAttribute('data-status'),
+            };
+            document.getElementById('modal-student-name').textContent = targetStudentForModal.name;
+            document.getElementById('modal-student-id').textContent = targetStudentForModal.studentId;
+            document.getElementById('modal-select-status').value = targetStudentForModal.status || 'ACTIVE';
+            statusModal.classList.add('active');
+          });
+        });
+
+        // Password Reset Trigger
+        document.querySelectorAll('.btn-reset-trigger').forEach(btn => {
+          btn.addEventListener('click', () => {
+            targetStudentForModal = {
+              id: btn.getAttribute('data-id'),
+              name: btn.getAttribute('data-name'),
+              studentId: btn.getAttribute('data-sid'),
+            };
+            document.getElementById('reset-modal-name').textContent = targetStudentForModal.name;
+            document.getElementById('reset-modal-id').textContent = targetStudentForModal.studentId;
+            document.getElementById('reset-modal-new-pass').value = '';
+            document.getElementById('reset-form-container').style.display = 'block';
+            document.getElementById('reset-success-container').style.display = 'none';
+            document.getElementById('btn-confirm-reset-pass').style.display = 'inline-block';
+            resetModal.classList.add('active');
+          });
+        });
+      }
+
+      // Handle Status Update Confirmation
+      document.getElementById('btn-confirm-status').addEventListener('click', async () => {
+        if (!targetStudentForModal) return;
+        const newStatus = document.getElementById('modal-select-status').value;
+        try {
+          const res = await api.patch(`/api/students/${targetStudentForModal.id}/status`, { status: newStatus });
+          statusModal.classList.remove('active');
+          loadStudents(currentPage);
+          loadStats();
+        } catch (err) {
+          alert('Failed to update status: ' + err.message);
+        }
+      });
+
+      // Handle Password Reset Confirmation
+      document.getElementById('btn-confirm-reset-pass').addEventListener('click', async () => {
+        if (!targetStudentForModal) return;
+        const customPass = document.getElementById('reset-modal-new-pass').value.trim();
+        const payload = customPass ? { password: customPass } : {};
+
+        try {
+          const res = await api.post(`/api/students/${targetStudentForModal.id}/reset-password`, payload);
+          document.getElementById('reset-form-container').style.display = 'none';
+          document.getElementById('btn-confirm-reset-pass').style.display = 'none';
+          document.getElementById('reset-success-container').style.display = 'block';
+          document.getElementById('reset-success-password').value = res.temporaryPassword;
+        } catch (err) {
+          alert('Failed to reset password: ' + err.message);
+        }
+      });
+
+      // Copy reset password
+      document.getElementById('btn-copy-new-pass').addEventListener('click', () => {
+        const passField = document.getElementById('reset-success-password');
+        passField.select();
+        navigator.clipboard.writeText(passField.value);
+        document.getElementById('btn-copy-new-pass').textContent = 'Copied!';
+        setTimeout(() => {
+          document.getElementById('btn-copy-new-pass').textContent = 'Copy';
+        }, 2000);
+      });
+
+      // Search & Filters Triggers
+      btnApply.addEventListener('click', () => loadStudents(1));
+      searchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') loadStudents(1);
+      });
+
+      btnReset.addEventListener('click', () => {
+        searchInput.value = '';
+        programSelect.value = '';
+        branchSelect.value = '';
+        semesterSelect.value = '';
+        batchInput.value = '';
+        statusSelect.value = '';
+        loadStudents(1);
+      });
+
+      // Pagination Triggers
+      btnPrev.addEventListener('click', () => {
+        if (currentPage > 1) loadStudents(currentPage - 1);
+      });
+
+      btnNext.addEventListener('click', () => {
+        loadStudents(currentPage + 1);
+      });
+
+      // Initial Data Fetch
+      loadStats();
+      loadStudents(1);
+    });
+  </script>
+</body>
+</html>

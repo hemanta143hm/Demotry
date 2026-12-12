@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semester Management | KIST Digital College Portal</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+</head>
+<body>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Owner / Admin</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="students.html" class="sidebar-link">
+            <span class="sidebar-icon">🎓</span>
+            <span>Student Management</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="faculty.html" class="sidebar-link">
+            <span class="sidebar-icon">👨‍🏫</span>
+            <span>Faculty Management</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="programs.html" class="sidebar-link">
+            <span class="sidebar-icon">🏛️</span>
+            <span>Programs</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="departments.html" class="sidebar-link">
+            <span class="sidebar-icon">🏢</span>
+            <span>Departments</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="branches.html" class="sidebar-link">
+            <span class="sidebar-icon">🌿</span>
+            <span>Branches</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="academic-years.html" class="sidebar-link">
+            <span class="sidebar-icon">📅</span>
+            <span>Academic Years</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="semesters.html" class="sidebar-link active">
+            <span class="sidebar-icon">🗓️</span>
+            <span>Semesters</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 5</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="subjects.html" class="sidebar-link">
+            <span class="sidebar-icon">📚</span>
+            <span>Subject Repository</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="curriculum.html" class="sidebar-link">
+            <span class="sidebar-icon">📑</span>
+            <span>Curriculum</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <a href="#" class="sidebar-link" data-action="logout" style="color: #fca5a5;">
+          <span class="sidebar-icon">🚪</span>
+          <span>Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="portal-main">
+      <!-- Topbar -->
+      <header class="portal-topbar">
+        <div class="portal-topbar-left">
+          <button class="mobile-sidebar-toggle" id="btn-toggle-sidebar" aria-label="Toggle sidebar">
+            ☰
+          </button>
+          <div class="portal-breadcrumb">
+            <span>Academic Management</span>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-active">Semesters</span>
+          </div>
+        </div>
+
+        <div class="portal-topbar-right">
+          <div class="user-chip">
+            <div class="user-chip-avatar">👑</div>
+            <div class="user-chip-info">
+              <span class="user-chip-name" id="user-display-name">Owner / Admin</span>
+              <span class="user-chip-role">INSTITUTION OWNER</span>
+            </div>
+          </div>
+          <button class="btn btn-outline btn-sm" data-action="logout" title="Sign Out">Logout</button>
+        </div>
+      </header>
+
+      <!-- Content Canvas -->
+      <main class="portal-content">
+        <!-- Page Header -->
+        <div class="page-header" style="margin-bottom: 1.5rem;">
+          <div>
+            <h1 class="page-title">Semester Management</h1>
+            <p class="page-subtitle">Configure academic semesters, semester-to-year mappings, and generate structured 4-Year / 8-Semester sequences.</p>
+          </div>
+          <div class="page-header-actions" style="display: flex; gap: 0.75rem;">
+            <button class="btn btn-outline" id="btn-open-generate-modal" style="background: #eef2ff; color: #4338ca; border-color: #c7d2fe;">
+              <span>⚡</span> Generate Program Semesters
+            </button>
+            <button class="btn btn-primary" id="btn-open-create-modal">
+              <span>➕</span> Add Semester
+            </button>
+          </div>
+        </div>
+
+        <!-- Alert Notification Box -->
+        <div id="alert-container"></div>
+
+        <!-- Stats Overview Cards -->
+        <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom: 1.5rem;">
+          <div class="stat-card">
+            <div class="stat-icon" style="background-color: #eff6ff; color: #2563eb;">🗓️</div>
+            <div class="stat-details">
+              <span class="stat-label">Total Semesters</span>
+              <span class="stat-value" id="stat-total">-</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon" style="background-color: #f0fdf4; color: #16a34a;">✅</div>
+            <div class="stat-details">
+              <span class="stat-label">Active Semesters</span>
+              <span class="stat-value" id="stat-active">-</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon" style="background-color: #fef2f2; color: #dc2626;">🔒</div>
+            <div class="stat-details">
+              <span class="stat-label">Archived / Inactive</span>
+              <span class="stat-value" id="stat-inactive">-</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter & Search Controls -->
+        <div class="card" style="margin-bottom: 1.5rem; padding: 1rem 1.25rem;">
+          <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+            <div style="flex: 1; min-width: 180px;">
+              <label class="form-label" style="font-size: 0.8rem; margin-bottom: 0.25rem;">Program</label>
+              <select id="filter-program" class="form-control">
+                <option value="">All Programs</option>
+              </select>
+            </div>
+
+            <div style="flex: 1; min-width: 180px;">
+              <label class="form-label" style="font-size: 0.8rem; margin-bottom: 0.25rem;">Branch</label>
+              <select id="filter-branch" class="form-control">
+                <option value="">All Branches</option>
+              </select>
+            </div>
+
+            <div style="flex: 1; min-width: 180px;">
+              <label class="form-label" style="font-size: 0.8rem; margin-bottom: 0.25rem;">Academic Year</label>
+              <select id="filter-ay" class="form-control">
+                <option value="">All Academic Years</option>
+              </select>
+            </div>
+
+            <div style="flex: 0 0 140px;">
+              <label class="form-label" style="font-size: 0.8rem; margin-bottom: 0.25rem;">Status</label>
+              <select id="filter-status" class="form-control">
+                <option value="ALL">All Status</option>
+                <option value="ACTIVE" selected>Active</option>
+                <option value="INACTIVE">Inactive</option>
+              </select>
+            </div>
+
+            <div style="align-self: flex-end;">
+              <button class="btn btn-outline" id="btn-refresh" style="height: 38px;">🔄 Refresh</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Data Card -->
+        <div class="card" style="padding: 0; overflow: hidden;">
+          <div class="table-responsive">
+            <table class="data-table" id="semesters-table">
+              <thead>
+                <tr>
+                  <th>Semester</th>
+                  <th>Year Level</th>
+                  <th>Program</th>
+                  <th>Branch</th>
+                  <th>Academic Session</th>
+                  <th>Identifier</th>
+                  <th>Status</th>
+                  <th style="text-align: right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="semesters-tbody">
+                <tr>
+                  <td colspan="8" style="text-align: center; padding: 2rem;">Loading semesters...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Generate Semesters Modal -->
+  <div class="modal-backdrop" id="generate-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+    <div class="card" style="width: 100%; max-width: 520px; margin: 1rem; position: relative;">
+      <h2 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 0.5rem;">⚡ Generate Complete Semester Sequence</h2>
+      <p style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+        Automatically creates all required semesters for the selected program (e.g. B.Tech = 4 Years = Semesters 1 to 8) with accurate year calculation.
+      </p>
+      <form id="generate-semesters-form">
+        <div class="form-group" style="margin-bottom: 1rem;">
+          <label class="form-label" for="gen-program">Select Program <span style="color: red;">*</span></label>
+          <select id="gen-program" class="form-control" required></select>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 1rem;">
+          <label class="form-label" for="gen-branch">Select Branch <span style="color: red;">*</span></label>
+          <select id="gen-branch" class="form-control" required></select>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 1.5rem;">
+          <label class="form-label" for="gen-ay">Select Academic Year <span style="color: red;">*</span></label>
+          <select id="gen-ay" class="form-control" required></select>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+          <button type="button" class="btn btn-outline" id="btn-close-generate-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-submit-generate">Generate Semesters</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Create Single Semester Modal -->
+  <div class="modal-backdrop" id="create-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+    <div class="card" style="width: 100%; max-width: 500px; margin: 1rem; position: relative;">
+      <h2 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 1rem;">Add Individual Semester</h2>
+      <form id="create-semester-form">
+        <div class="form-group" style="margin-bottom: 1rem;">
+          <label class="form-label" for="single-program">Program <span style="color: red;">*</span></label>
+          <select id="single-program" class="form-control" required></select>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 1rem;">
+          <label class="form-label" for="single-branch">Branch</label>
+          <select id="single-branch" class="form-control">
+            <option value="">General (Common to all branches)</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 1rem;">
+          <label class="form-label" for="single-ay">Academic Year <span style="color: red;">*</span></label>
+          <select id="single-ay" class="form-control" required></select>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+          <div class="form-group">
+            <label class="form-label" for="single-sem-num">Semester Number <span style="color: red;">*</span></label>
+            <input type="number" id="single-sem-num" class="form-control" min="1" max="12" placeholder="e.g. 5" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="single-year-num">Year Level (Auto if blank)</label>
+            <input type="number" id="single-year-num" class="form-control" min="1" max="6" placeholder="e.g. 3">
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+          <button type="button" class="btn btn-outline" id="btn-close-create-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-submit-single">Create Semester</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="../scripts/auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const auth = window.AuthService;
+      if (!auth || !auth.isAuthenticated()) {
+        window.location.href = '../login.html';
+        return;
+      }
+      const user = auth.getUser();
+      if (user && user.role !== 'OWNER' && user.role !== 'ADMIN') {
+        window.location.href = '../login.html';
+        return;
+      }
+
+      const alertBox = document.getElementById('alert-container');
+      const showAlert = (msg, type = 'success') => {
+        alertBox.innerHTML = `
+          <div class="alert alert-${type}" style="padding: 0.75rem 1rem; border-radius: var(--radius-md); margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; background: ${type === 'success' ? '#ecfdf5' : '#fef2f2'}; color: ${type === 'success' ? '#065f46' : '#991b1b'}; border: 1px solid ${type === 'success' ? '#a7f3d0' : '#fecaca'};">
+            <span>${msg}</span>
+            <button type="button" onclick="this.parentElement.remove()" style="background: none; border: none; cursor: pointer; font-size: 1.1rem; color: inherit;">&times;</button>
+          </div>
+        `;
+      };
+
+      // Modals
+      const genModal = document.getElementById('generate-modal');
+      const openGenBtn = document.getElementById('btn-open-generate-modal');
+      const closeGenBtn = document.getElementById('btn-close-generate-modal');
+
+      const createModal = document.getElementById('create-modal');
+      const openCreateBtn = document.getElementById('btn-open-create-modal');
+      const closeCreateBtn = document.getElementById('btn-close-create-modal');
+
+      openGenBtn.addEventListener('click', () => genModal.style.display = 'flex');
+      closeGenBtn.addEventListener('click', () => genModal.style.display = 'none');
+
+      openCreateBtn.addEventListener('click', () => createModal.style.display = 'flex');
+      closeCreateBtn.addEventListener('click', () => createModal.style.display = 'none');
+
+      let programsCache = [];
+      let branchesCache = [];
+      let ayCache = [];
+
+      // Fetch reference metadata
+      const loadMetadata = async () => {
+        try {
+          const [pRes, bRes, ayRes] = await Promise.all([
+            fetch('/api/programs', { headers: { Authorization: `Bearer ${auth.getToken()}` } }),
+            fetch('/api/branches', { headers: { Authorization: `Bearer ${auth.getToken()}` } }),
+            fetch('/api/academic-years', { headers: { Authorization: `Bearer ${auth.getToken()}` } }),
+          ]);
+
+          const [pData, bData, ayData] = await Promise.all([pRes.json(), bRes.json(), ayRes.json()]);
+
+          if (pData.success) {
+            programsCache = pData.programs;
+            const pOpts = programsCache.map(p => `<option value="${p._id}">${p.name} (${p.shortName})</option>`).join('');
+            document.getElementById('filter-program').innerHTML = `<option value="">All Programs</option>${pOpts}`;
+            document.getElementById('gen-program').innerHTML = pOpts;
+            document.getElementById('single-program').innerHTML = pOpts;
+          }
+
+          if (bData.success) {
+            branchesCache = bData.branches;
+            const bOpts = branchesCache.map(b => `<option value="${b._id}">${b.name} (${b.code})</option>`).join('');
+            document.getElementById('filter-branch').innerHTML = `<option value="">All Branches</option>${bOpts}`;
+            document.getElementById('gen-branch').innerHTML = bOpts;
+            document.getElementById('single-branch').innerHTML = `<option value="">General</option>${bOpts}`;
+          }
+
+          if (ayData.success) {
+            ayCache = ayData.academicYears;
+            const ayOpts = ayCache.map(ay => `<option value="${ay._id}" ${ay.isCurrent ? 'selected' : ''}>${ay.name} ${ay.isCurrent ? '(Current)' : ''}</option>`).join('');
+            document.getElementById('filter-ay').innerHTML = `<option value="">All Academic Years</option>${ayOpts}`;
+            document.getElementById('gen-ay').innerHTML = ayOpts;
+            document.getElementById('single-ay').innerHTML = ayOpts;
+          }
+        } catch (err) {
+          console.error('Metadata load failure', err);
+        }
+      };
+
+      const loadStats = async () => {
+        try {
+          const res = await fetch('/api/semesters/stats', {
+            headers: { Authorization: `Bearer ${auth.getToken()}` },
+          });
+          const data = await res.json();
+          if (data.success) {
+            document.getElementById('stat-total').textContent = data.stats.total;
+            document.getElementById('stat-active').textContent = data.stats.active;
+            document.getElementById('stat-inactive').textContent = data.stats.inactive;
+          }
+        } catch (err) {
+          console.error('Stats error', err);
+        }
+      };
+
+      const loadSemesters = async () => {
+        const tbody = document.getElementById('semesters-tbody');
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 2rem;">Loading semesters...</td></tr>';
+
+        try {
+          const p = document.getElementById('filter-program').value;
+          const b = document.getElementById('filter-branch').value;
+          const ay = document.getElementById('filter-ay').value;
+          const s = document.getElementById('filter-status').value;
+
+          const params = new URLSearchParams();
+          if (p) params.append('programId', p);
+          if (b) params.append('branchId', b);
+          if (ay) params.append('academicYearId', ay);
+          if (s && s !== 'ALL') params.append('status', s);
+
+          const res = await fetch(`/api/semesters?${params.toString()}`, {
+            headers: { Authorization: `Bearer ${auth.getToken()}` },
+          });
+          const data = await res.json();
+
+          if (!data.success || !data.semesters.length) {
+            tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 2rem; color: var(--text-muted);">No semesters match your selection. Click "Generate Program Semesters" or "Add Semester" above.</td></tr>';
+            return;
+          }
+
+          tbody.innerHTML = data.semesters.map(sem => {
+            const progName = sem.programId?.shortName || sem.programId?.name || '-';
+            const branchName = sem.branchId?.code || sem.branchId?.name || 'General';
+            const ayName = sem.academicYearId?.name || '-';
+            const isActive = sem.status === 'ACTIVE';
+
+            return `
+              <tr>
+                <td>
+                  <strong style="font-size: 1rem; color: var(--color-primary);">${sem.semesterName || `Semester ${sem.semesterNumber}`}</strong>
+                </td>
+                <td>
+                  <span class="badge" style="background: #e0f2fe; color: #0369a1; font-weight: 600;">Year ${sem.yearNumber}</span>
+                </td>
+                <td>${progName}</td>
+                <td>${branchName}</td>
+                <td>${ayName}</td>
+                <td><code>${sem.semesterId}</code></td>
+                <td>
+                  <span class="badge ${isActive ? 'badge-active' : 'badge-inactive'}">${sem.status}</span>
+                </td>
+                <td style="text-align: right;">
+                  <button class="btn btn-outline btn-sm" onclick="toggleStatus('${sem._id}', '${isActive ? 'INACTIVE' : 'ACTIVE'}')">
+                    ${isActive ? 'Deactivate' : 'Activate'}
+                  </button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        } catch (err) {
+          tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: red; padding: 2rem;">Error: ${err.message}</td></tr>`;
+        }
+      };
+
+      // Batch Generator Submit
+      document.getElementById('generate-semesters-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('btn-submit-generate');
+        btn.disabled = true;
+        btn.textContent = 'Generating...';
+
+        const payload = {
+          programId: document.getElementById('gen-program').value,
+          branchId: document.getElementById('gen-branch').value,
+          academicYearId: document.getElementById('gen-ay').value,
+        };
+
+        try {
+          const res = await fetch('/api/semesters/generate', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${auth.getToken()}`,
+            },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+
+          if (data.success) {
+            showAlert(data.message, 'success');
+            genModal.style.display = 'none';
+            loadStats();
+            loadSemesters();
+          } else {
+            showAlert(data.message || 'Generation failed.', 'danger');
+          }
+        } catch (err) {
+          showAlert('Network error: ' + err.message, 'danger');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Generate Semesters';
+        }
+      });
+
+      // Single Semester Submit
+      document.getElementById('create-semester-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('btn-submit-single');
+        btn.disabled = true;
+        btn.textContent = 'Creating...';
+
+        const payload = {
+          programId: document.getElementById('single-program').value,
+          branchId: document.getElementById('single-branch').value || null,
+          academicYearId: document.getElementById('single-ay').value,
+          semesterNumber: document.getElementById('single-sem-num').value,
+          yearNumber: document.getElementById('single-year-num').value || undefined,
+        };
+
+        try {
+          const res = await fetch('/api/semesters', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${auth.getToken()}`,
+            },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+
+          if (data.success) {
+            showAlert(data.message, 'success');
+            createModal.style.display = 'none';
+            document.getElementById('create-semester-form').reset();
+            loadStats();
+            loadSemesters();
+          } else {
+            showAlert(data.message || 'Failed to create semester.', 'danger');
+          }
+        } catch (err) {
+          showAlert('Network error: ' + err.message, 'danger');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Create Semester';
+        }
+      });
+
+      window.toggleStatus = async (id, newStatus) => {
+        try {
+          const res = await fetch(`/api/semesters/${id}/status`, {
+            method: 'PATCH',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${auth.getToken()}`,
+            },
+            body: JSON.stringify({ status: newStatus }),
+          });
+          const data = await res.json();
+          if (data.success) {
+            showAlert(data.message, 'success');
+            loadStats();
+            loadSemesters();
+          } else {
+            showAlert(data.message, 'danger');
+          }
+        } catch (err) {
+          showAlert('Error: ' + err.message, 'danger');
+        }
+      };
+
+      document.getElementById('filter-program').addEventListener('change', loadSemesters);
+      document.getElementById('filter-branch').addEventListener('change', loadSemesters);
+      document.getElementById('filter-ay').addEventListener('change', loadSemesters);
+      document.getElementById('filter-status').addEventListener('change', loadSemesters);
+      document.getElementById('btn-refresh').addEventListener('click', () => {
+        loadStats();
+        loadSemesters();
+      });
+
+      // Initialization
+      await loadMetadata();
+      await loadStats();
+      await loadSemesters();
+    });
+  </script>
+</body>
+</html>

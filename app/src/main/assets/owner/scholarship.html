@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scholarship Oversight | Owner Portal | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .stats-grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+    .stat-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.25rem; text-align: center; }
+    .stat-val { font-size: 1.75rem; font-weight: 800; color: #0f172a; }
+    .stat-lbl { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: #64748b; margin-top: 0.25rem; }
+    .tab-bar { display: flex; gap: 0.5rem; border-bottom: 2px solid #e2e8f0; margin-bottom: 1.5rem; }
+    .tab-btn { padding: 0.6rem 1.25rem; background: none; border: none; font-weight: 600; font-size: 0.9rem; color: #64748b; cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; }
+    .tab-btn.active { color: #0284c7; border-bottom-color: #0284c7; }
+    .data-table { width: 100%; border-collapse: collapse; background: #ffffff; border-radius: 8px; overflow: hidden; border: 1px solid #e2e8f0; font-size: 0.875rem; }
+    .data-table th { background: #f8fafc; padding: 0.75rem 1rem; text-align: left; font-weight: 700; color: #334155; border-bottom: 1px solid #e2e8f0; }
+    .data-table td { padding: 0.75rem 1rem; border-bottom: 1px solid #f1f5f9; color: #0f172a; }
+    .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.6); z-index: 1000; justify-content: center; align-items: center; padding: 1rem; }
+    .modal-overlay.active { display: flex; }
+    .modal-box { background: #ffffff; border-radius: 8px; max-width: 600px; width: 100%; padding: 1.5rem; max-height: 90vh; overflow-y: auto; }
+  </style>
+</head>
+<body>
+  <div class="portal-layout">
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div><div class="sidebar-brand-name">KIST Portal</div><div class="sidebar-brand-sub">Owner / Admin</div></div>
+      </div>
+      <ul class="sidebar-nav">
+        <li class="sidebar-item"><a href="dashboard.html" class="sidebar-link"><span class="sidebar-icon">📊</span><span>Dashboard</span></a></li>
+        <li class="sidebar-item"><a href="library.html" class="sidebar-link"><span class="sidebar-icon">📚</span><span>Library</span></a></li>
+        <li class="sidebar-item"><a href="placement.html" class="sidebar-link"><span class="sidebar-icon">💼</span><span>Placements</span></a></li>
+        <li class="sidebar-item"><a href="scholarship.html" class="sidebar-link active"><span class="sidebar-icon">🎓</span><span>Scholarships</span></a></li>
+        <li class="sidebar-item"><a href="events.html" class="sidebar-link"><span class="sidebar-icon">🎪</span><span>Events</span></a></li>
+      </ul>
+    </aside>
+
+    <div class="portal-main">
+      <header class="portal-header">
+        <div class="header-left"><h1 class="header-title">Institutional Scholarships & Financial Aid</h1></div>
+        <div class="header-actions"><button class="btn btn-primary" onclick="openCreateModal()">+ Create Scholarship</button></div>
+      </header>
+
+      <main class="portal-content">
+        <div class="stats-grid-4">
+          <div class="stat-card"><div class="stat-val" id="stat-schols">0</div><div class="stat-lbl">Scholarships</div></div>
+          <div class="stat-card"><div class="stat-val" id="stat-active-schols" style="color: #0284c7;">0</div><div class="stat-lbl">Active Schemes</div></div>
+          <div class="stat-card"><div class="stat-val" id="stat-apps">0</div><div class="stat-lbl">Applications</div></div>
+          <div class="stat-card"><div class="stat-val" id="stat-funds" style="color: #16a34a;">₹0</div><div class="stat-lbl">Disbursed Funds</div></div>
+        </div>
+
+        <div class="tab-bar">
+          <button class="tab-btn active" onclick="switchTab('schemes')">Scholarship Schemes</button>
+          <button class="tab-btn" onclick="switchTab('review')">Review Applications</button>
+        </div>
+
+        <div id="tab-schemes">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Scheme ID</th>
+                <th>Name & Provider</th>
+                <th>Category</th>
+                <th>Grant Amount</th>
+                <th>Deadline</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="schemes-tbody">
+              <tr><td colspan="7" style="text-align: center; padding: 2rem;">Loading schemes...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="tab-review" style="display: none;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>App ID</th>
+                <th>Scholarship</th>
+                <th>Student</th>
+                <th>Amount</th>
+                <th>Submitted</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="review-tbody">
+              <tr><td colspan="7" style="text-align: center; padding: 2rem;">Loading applications...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Create Scholarship Modal -->
+  <div class="modal-overlay" id="schol-modal">
+    <div class="modal-box">
+      <h3 style="margin-top: 0; margin-bottom: 1rem;">Announce Scholarship Scheme</h3>
+      <form id="create-schol-form" onsubmit="handleCreateSchol(event)">
+        <div style="margin-bottom: 0.75rem;">
+          <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.25rem;">Scholarship Name *</label>
+          <input type="text" id="schol-name" required placeholder="e.g. Merit-cum-Means Technical Grant" style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+        </div>
+        <div style="margin-bottom: 0.75rem;">
+          <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.25rem;">Provider / Funding Body *</label>
+          <input type="text" id="schol-provider" required placeholder="e.g. Odisha State Higher Education Council" style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem;">
+          <div>
+            <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.25rem;">Category</label>
+            <select id="schol-category" style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+              <option value="MERIT">Merit Based</option>
+              <option value="NEED_BASED">Need Based</option>
+              <option value="GOVERNMENT">Government</option>
+              <option value="INSTITUTIONAL">Institutional</option>
+              <option value="SPORTS">Sports</option>
+            </select>
+          </div>
+          <div>
+            <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.25rem;">Grant Amount (₹) *</label>
+            <input type="number" id="schol-amount" required value="25000" min="1000" style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+          </div>
+        </div>
+        <div style="margin-bottom: 0.75rem;">
+          <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.25rem;">Application Deadline *</label>
+          <input type="date" id="schol-deadline" required style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+        </div>
+        <div style="margin-bottom: 0.75rem;">
+          <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.25rem;">Eligibility Criteria</label>
+          <input type="text" id="schol-eligibility" placeholder="e.g. Annual household income < 2.5 LPA and CGPA > 7.5" style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+        </div>
+        <div style="margin-bottom: 1.25rem;">
+          <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.25rem;">Required Documents (Comma-separated)</label>
+          <input type="text" id="schol-docs" value="Income Certificate, Marksheet, Aadhaar" style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+          <button type="button" class="btn btn-outline" onclick="closeCreateModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Publish Scheme</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="../scripts/api.js"></script>
+  <script src="../scripts/auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!window.auth.protectPage('OWNER')) return;
+      loadStats();
+      loadSchemes();
+      loadReview();
+    });
+
+    function openCreateModal() { document.getElementById('schol-modal').classList.add('active'); }
+    function closeCreateModal() { document.getElementById('schol-modal').classList.remove('active'); }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      if (tab === 'schemes') {
+        document.getElementById('tab-schemes').style.display = 'block';
+        document.getElementById('tab-review').style.display = 'none';
+        event.target.classList.add('active');
+      } else {
+        document.getElementById('tab-schemes').style.display = 'none';
+        document.getElementById('tab-review').style.display = 'block';
+        event.target.classList.add('active');
+      }
+    }
+
+    async function loadStats() {
+      try {
+        const res = await api.get('/api/scholarships/stats');
+        if (res.success && res.data) {
+          document.getElementById('stat-schols').textContent = res.data.totalScholarships || 0;
+          document.getElementById('stat-active-schols').textContent = res.data.activeScholarships || 0;
+          document.getElementById('stat-apps').textContent = res.data.totalApplications || 0;
+          document.getElementById('stat-funds').textContent = `₹${res.data.totalApprovedFunds || 0}`;
+        }
+      } catch (err) { console.error(err); }
+    }
+
+    async function loadSchemes() {
+      const tbody = document.getElementById('schemes-tbody');
+      try {
+        const res = await api.get('/api/scholarships');
+        if (res.success && res.data.length > 0) {
+          tbody.innerHTML = res.data.map(s => `
+            <tr>
+              <td><strong>${s.scholarshipId}</strong></td>
+              <td><strong>${s.name}</strong><br><span style="font-size:0.8rem; color:#64748b;">${s.provider}</span></td>
+              <td>${s.category}</td>
+              <td><strong>₹${s.amount}</strong></td>
+              <td>${new Date(s.deadline).toLocaleDateString()}</td>
+              <td><span style="background:#dcfce7; color:#166534; padding:2px 8px; border-radius:4px; font-weight:600;">${s.status}</span></td>
+              <td>
+                <button class="btn btn-sm btn-outline" onclick="filterAppsForSchol('${s.scholarshipId}')">View Apps</button>
+              </td>
+            </tr>
+          `).join('');
+        } else {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:2rem;">No scholarship schemes active.</td></tr>';
+        }
+      } catch (err) { tbody.innerHTML = `<tr><td colspan="7">${err.message}</td></tr>`; }
+    }
+
+    async function handleCreateSchol(e) {
+      e.preventDefault();
+      const payload = {
+        name: document.getElementById('schol-name').value.trim(),
+        provider: document.getElementById('schol-provider').value.trim(),
+        category: document.getElementById('schol-category').value,
+        amount: Number(document.getElementById('schol-amount').value),
+        deadline: document.getElementById('schol-deadline').value,
+        eligibility: document.getElementById('schol-eligibility').value.trim(),
+        requiredDocuments: document.getElementById('schol-docs').value.split(',').map(d => d.trim()),
+      };
+
+      try {
+        const res = await api.post('/api/scholarships', payload);
+        if (res.success) {
+          alert('Scholarship announced successfully!');
+          closeCreateModal();
+          loadStats();
+          loadSchemes();
+        }
+      } catch (err) { alert(err.message); }
+    }
+
+    async function loadReview(scholId = null) {
+      const tbody = document.getElementById('review-tbody');
+      try {
+        const q = scholId ? `?scholarshipId=${scholId}` : '';
+        const res = await api.get(`/api/scholarships/applications${q}`);
+        if (res.success && res.data.length > 0) {
+          tbody.innerHTML = res.data.map(a => `
+            <tr>
+              <td><strong>${a.applicationId}</strong></td>
+              <td><strong>${a.scholarshipName}</strong></td>
+              <td><strong>${a.studentName}</strong><br><span style="font-size:0.75rem; color:#64748b;">Roll: ${a.studentRoll || a.studentId} (${a.studentBranch})</span></td>
+              <td>₹${a.scholarshipAmount}</td>
+              <td>${new Date(a.submittedAt).toLocaleDateString()}</td>
+              <td><strong>${a.status}</strong></td>
+              <td>
+                <button class="btn btn-sm btn-primary" onclick="reviewApp('${a.applicationId}', 'APPROVED')">Approve</button>
+                <button class="btn btn-sm btn-outline" style="color:#ef4444;" onclick="reviewApp('${a.applicationId}', 'REJECTED')">Reject</button>
+              </td>
+            </tr>
+          `).join('');
+        } else {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:2rem;">No applications to review.</td></tr>';
+        }
+      } catch (err) { tbody.innerHTML = `<tr><td colspan="7">${err.message}</td></tr>`; }
+    }
+
+    function filterAppsForSchol(scholId) {
+      switchTab('review');
+      loadReview(scholId);
+    }
+
+    async function reviewApp(appId, status) {
+      const remarks = prompt(`Enter review feedback for marking ${status}:`, status);
+      if (remarks === null) return;
+      try {
+        const res = await api.patch(`/api/scholarships/applications/${appId}/review`, { status, remarks });
+        if (res.success) {
+          alert(`Application status updated to ${status}.`);
+          loadStats();
+          loadReview();
+        }
+      } catch (err) { alert(err.message); }
+    }
+  </script>
+</body>
+</html>

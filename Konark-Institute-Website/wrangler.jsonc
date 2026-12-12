@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json.schemastore.org/wrangler.json",
+  "name": "kist-college-portal",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-11",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "kist-college-db",
+      "database_id": "REPLACE_WITH_REAL_D1_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "ENVIRONMENT": "production",
+    "ALLOWED_ORIGINS": "https://REPLACE_WITH_YOUR_PAGES_DOMAIN.pages.dev",
+    "APP_URL": "https://REPLACE_WITH_YOUR_PAGES_DOMAIN.pages.dev",
+    "EMAIL_FROM": "no-reply@YOUR_VERIFIED_DOMAIN"
+  }
+}

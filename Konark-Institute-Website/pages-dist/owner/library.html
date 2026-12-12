@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Library Management System | Owner Portal | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .stats-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .stat-card-custom {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 1.25rem;
+      text-align: center;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .stat-card-val {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .stat-card-lbl {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #64748b;
+      margin-top: 0.25rem;
+    }
+    .tab-bar {
+      display: flex;
+      gap: 0.5rem;
+      border-bottom: 2px solid #e2e8f0;
+      margin-bottom: 1.5rem;
+    }
+    .tab-btn {
+      padding: 0.6rem 1.25rem;
+      background: none;
+      border: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: #64748b;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+    }
+    .tab-btn.active {
+      color: #0284c7;
+      border-bottom-color: #0284c7;
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #ffffff;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+      font-size: 0.875rem;
+    }
+    .data-table th {
+      background: #f8fafc;
+      padding: 0.75rem 1rem;
+      text-align: left;
+      font-weight: 700;
+      color: #334155;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .data-table td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid #f1f5f9;
+      color: #0f172a;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge-avail { background: #dcfce7; color: #166534; }
+    .badge-unavail { background: #fee2e2; color: #991b1b; }
+    .badge-issued { background: #e0f2fe; color: #0369a1; }
+    .badge-returned { background: #f1f5f9; color: #475569; }
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(15, 23, 42, 0.6);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal-box {
+      background: #ffffff;
+      border-radius: 8px;
+      max-width: 500px;
+      width: 100%;
+      padding: 1.5rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Owner / Admin</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item"><a href="dashboard.html" class="sidebar-link"><span class="sidebar-icon">📊</span><span>Dashboard</span></a></li>
+        <li class="sidebar-item"><a href="library.html" class="sidebar-link active"><span class="sidebar-icon">📚</span><span>Library</span></a></li>
+        <li class="sidebar-item"><a href="placement.html" class="sidebar-link"><span class="sidebar-icon">💼</span><span>Placements</span></a></li>
+        <li class="sidebar-item"><a href="scholarship.html" class="sidebar-link"><span class="sidebar-icon">🎓</span><span>Scholarships</span></a></li>
+        <li class="sidebar-item"><a href="events.html" class="sidebar-link"><span class="sidebar-icon">🎪</span><span>Events</span></a></li>
+        <li class="sidebar-item"><a href="students.html" class="sidebar-link"><span class="sidebar-icon">👨‍🎓</span><span>Students</span></a></li>
+        <li class="sidebar-item"><a href="faculty.html" class="sidebar-link"><span class="sidebar-icon">👨‍🏫</span><span>Faculty</span></a></li>
+        <li class="sidebar-item"><a href="notices.html" class="sidebar-link"><span class="sidebar-icon">📢</span><span>Notices</span></a></li>
+        <li class="sidebar-item"><a href="discussions.html" class="sidebar-link"><span class="sidebar-icon">💬</span><span>Discussions</span></a></li>
+      </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="portal-main">
+      <header class="portal-header">
+        <div class="header-left">
+          <h1 class="header-title">Institutional Library Management</h1>
+        </div>
+        <div class="header-actions">
+          <a href="add-book.html" class="btn btn-primary" style="margin-right: 0.5rem;">+ Add New Book</a>
+          <button id="btn-open-issue-modal" class="btn btn-secondary">Issue Book</button>
+        </div>
+      </header>
+
+      <main class="portal-content">
+        <!-- Stats Cards -->
+        <div class="stats-grid-4">
+          <div class="stat-card-custom">
+            <div class="stat-card-val" id="stat-total-books">0</div>
+            <div class="stat-card-lbl">Total Book Titles</div>
+          </div>
+          <div class="stat-card-custom">
+            <div class="stat-card-val" id="stat-total-copies">0</div>
+            <div class="stat-card-lbl">Total Copies</div>
+          </div>
+          <div class="stat-card-custom">
+            <div class="stat-card-val" id="stat-available-copies" style="color: #16a34a;">0</div>
+            <div class="stat-card-lbl">Available Copies</div>
+          </div>
+          <div class="stat-card-custom">
+            <div class="stat-card-val" id="stat-issued-books" style="color: #0284c7;">0</div>
+            <div class="stat-card-lbl">Active Loans</div>
+          </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="tab-bar">
+          <button class="tab-btn active" onclick="switchTab('catalog')">Book Catalog</button>
+          <button class="tab-btn" onclick="switchTab('transactions')">Active Loans & Transactions</button>
+        </div>
+
+        <!-- Tab 1: Catalog -->
+        <div id="tab-catalog">
+          <div style="background: #ffffff; padding: 1rem; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 1rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+            <input type="text" id="catalog-search" placeholder="Search by title, author, ISBN..." style="flex: 1; min-width: 200px; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+            <select id="catalog-category" style="padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+              <option value="ALL">All Categories</option>
+              <option value="Computer Science">Computer Science</option>
+              <option value="Electronics">Electronics</option>
+              <option value="Mechanical">Mechanical</option>
+              <option value="Civil">Civil</option>
+              <option value="Mathematics">Mathematics</option>
+            </select>
+            <button class="btn btn-outline" onclick="loadBooks()">Search</button>
+          </div>
+
+          <div style="overflow-x: auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Book ID</th>
+                  <th>Title & Author</th>
+                  <th>Category</th>
+                  <th>ISBN</th>
+                  <th>Copies (Avail / Total)</th>
+                  <th>Shelf Location</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="books-tbody">
+                <tr><td colspan="8" style="text-align: center; padding: 2rem;">Loading books...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tab 2: Transactions -->
+        <div id="tab-transactions" style="display: none;">
+          <div style="background: #ffffff; padding: 1rem; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 1rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+            <input type="text" id="txn-search" placeholder="Search student ID or book ID..." style="flex: 1; min-width: 200px; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+            <select id="txn-status" style="padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+              <option value="ALL">All Statuses</option>
+              <option value="ISSUED">Issued / Active</option>
+              <option value="RETURNED">Returned</option>
+              <option value="OVERDUE">Overdue</option>
+            </select>
+            <button class="btn btn-outline" onclick="loadTransactions()">Filter</button>
+          </div>
+
+          <div style="overflow-x: auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Txn ID</th>
+                  <th>Book</th>
+                  <th>Borrower</th>
+                  <th>Issue Date</th>
+                  <th>Due Date</th>
+                  <th>Status</th>
+                  <th>Fine</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="txns-tbody">
+                <tr><td colspan="8" style="text-align: center; padding: 2rem;">Loading transactions...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Issue Book Modal -->
+  <div class="modal-overlay" id="issue-modal">
+    <div class="modal-box">
+      <h3 style="margin-top: 0; margin-bottom: 1rem;">Issue Library Book</h3>
+      <form id="issue-form" onsubmit="handleIssueBook(event)">
+        <div style="margin-bottom: 0.75rem;">
+          <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.25rem;">Book ID or ISBN</label>
+          <input type="text" id="issue-book-id" required style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+        </div>
+        <div style="margin-bottom: 0.75rem;">
+          <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.25rem;">Student ID (e.g. KISTSTU00001)</label>
+          <input type="text" id="issue-student-id" placeholder="Student ID or User ID" required style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+        </div>
+        <div style="margin-bottom: 1.25rem;">
+          <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.25rem;">Loan Period (Days)</label>
+          <input type="number" id="issue-days" value="14" min="1" max="60" style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+          <button type="button" class="btn btn-outline" onclick="closeIssueModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Confirm Issue</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="../scripts/app.js"></script>
+  <script src="../scripts/api.js"></script>
+  <script src="../scripts/auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!window.auth.protectPage('OWNER')) return;
+      loadStats();
+      loadBooks();
+      loadTransactions();
+
+      document.getElementById('btn-open-issue-modal').addEventListener('click', () => {
+        document.getElementById('issue-modal').classList.add('active');
+      });
+    });
+
+    function closeIssueModal() {
+      document.getElementById('issue-modal').classList.remove('active');
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      if (tab === 'catalog') {
+        document.getElementById('tab-catalog').style.display = 'block';
+        document.getElementById('tab-transactions').style.display = 'none';
+        event.target.classList.add('active');
+      } else {
+        document.getElementById('tab-catalog').style.display = 'none';
+        document.getElementById('tab-transactions').style.display = 'block';
+        event.target.classList.add('active');
+      }
+    }
+
+    async function loadStats() {
+      try {
+        const res = await api.get('/api/library/stats');
+        if (res.success && res.data) {
+          document.getElementById('stat-total-books').textContent = res.data.totalBooks || 0;
+          document.getElementById('stat-total-copies').textContent = res.data.totalCopies || 0;
+          document.getElementById('stat-available-copies').textContent = res.data.availableCopies || 0;
+          document.getElementById('stat-issued-books').textContent = res.data.issuedBooks || 0;
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function loadBooks() {
+      const tbody = document.getElementById('books-tbody');
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding: 2rem;">Loading books...</td></tr>';
+      try {
+        const search = document.getElementById('catalog-search').value.trim();
+        const category = document.getElementById('catalog-category').value;
+        let q = '?limit=50';
+        if (search) q += `&search=${encodeURIComponent(search)}`;
+        if (category && category !== 'ALL') q += `&category=${encodeURIComponent(category)}`;
+
+        const res = await api.get(`/api/library/books${q}`);
+        if (res.success && res.data.length > 0) {
+          tbody.innerHTML = res.data.map(b => `
+            <tr>
+              <td><strong>${b.bookId}</strong></td>
+              <td>
+                <div style="font-weight: 700;">${b.title}</div>
+                <div style="font-size: 0.8rem; color: #64748b;">${b.author}</div>
+              </td>
+              <td>${b.category}</td>
+              <td><span style="font-family: monospace; font-size: 0.8rem;">${b.isbn}</span></td>
+              <td><strong>${b.availableCopies}</strong> / ${b.totalCopies}</td>
+              <td>${b.shelfLocation || b.rackNumber || 'Central Stacks'}</td>
+              <td>
+                <span class="badge ${b.availableCopies > 0 ? 'badge-avail' : 'badge-unavail'}">
+                  ${b.status}
+                </span>
+              </td>
+              <td>
+                <button class="btn btn-sm btn-outline" onclick="openIssueForBook('${b.bookId}')" ${b.availableCopies <= 0 ? 'disabled' : ''}>Issue</button>
+              </td>
+            </tr>
+          `).join('');
+        } else {
+          tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding: 2rem; color: #64748b;">No books found. Click "+ Add New Book" above.</td></tr>';
+        }
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color: #ef4444;">Error: ${err.message}</td></tr>`;
+      }
+    }
+
+    function openIssueForBook(bookId) {
+      document.getElementById('issue-book-id').value = bookId;
+      document.getElementById('issue-modal').classList.add('active');
+    }
+
+    async function handleIssueBook(e) {
+      e.preventDefault();
+      const bookId = document.getElementById('issue-book-id').value.trim();
+      const studentId = document.getElementById('issue-student-id').value.trim();
+      const loanPeriodDays = parseInt(document.getElementById('issue-days').value) || 14;
+
+      try {
+        const res = await api.post('/api/library/transactions/issue', { bookId, studentId, loanPeriodDays });
+        if (res.success) {
+          alert(res.message);
+          closeIssueModal();
+          loadStats();
+          loadBooks();
+          loadTransactions();
+        }
+      } catch (err) {
+        alert(err.message || 'Failed to issue book.');
+      }
+    }
+
+    async function loadTransactions() {
+      const tbody = document.getElementById('txns-tbody');
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding: 2rem;">Loading transactions...</td></tr>';
+      try {
+        const search = document.getElementById('txn-search').value.trim();
+        const status = document.getElementById('txn-status').value;
+        let q = '?limit=50';
+        if (search) q += `&studentId=${encodeURIComponent(search)}`;
+        if (status && status !== 'ALL') q += `&status=${encodeURIComponent(status)}`;
+
+        const res = await api.get(`/api/library/transactions${q}`);
+        if (res.success && res.data.length > 0) {
+          tbody.innerHTML = res.data.map(t => `
+            <tr>
+              <td><strong>${t.transactionId}</strong></td>
+              <td>
+                <div style="font-weight: 600;">${t.bookTitle || t.bookId}</div>
+                <div style="font-size: 0.75rem; color: #64748b;">ID: ${t.bookId}</div>
+              </td>
+              <td><strong>${t.studentId || t.userId}</strong></td>
+              <td>${new Date(t.issueDate).toLocaleDateString()}</td>
+              <td style="${t.isOverdue ? 'color: #dc2626; font-weight: 700;' : ''}">${new Date(t.dueDate).toLocaleDateString()}</td>
+              <td>
+                <span class="badge ${t.status === 'ISSUED' ? 'badge-issued' : 'badge-returned'}">
+                  ${t.status}
+                </span>
+              </td>
+              <td style="color: ${t.currentFine > 0 ? '#dc2626' : '#64748b'}; font-weight: ${t.currentFine > 0 ? '700' : 'normal'};">
+                ₹${t.currentFine || 0}
+              </td>
+              <td>
+                ${t.status === 'ISSUED' || t.status === 'OVERDUE' ? `
+                  <button class="btn btn-sm btn-primary" onclick="handleReturn('${t.transactionId}')">Return</button>
+                  <button class="btn btn-sm btn-outline" onclick="handleRenew('${t.transactionId}')">Renew</button>
+                ` : `<span style="color: #64748b; font-size: 0.8rem;">Completed</span>`}
+              </td>
+            </tr>
+          `).join('');
+        } else {
+          tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding: 2rem; color: #64748b;">No active transactions found.</td></tr>';
+        }
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color: #ef4444;">Error: ${err.message}</td></tr>`;
+      }
+    }
+
+    async function handleReturn(txnId) {
+      if (!confirm(`Confirm return for transaction ${txnId}?`)) return;
+      try {
+        const res = await api.patch(`/api/library/transactions/${txnId}/return`);
+        if (res.success) {
+          alert(`Book returned! Fine calculated: ₹${res.data.fineAmount}`);
+          loadStats();
+          loadBooks();
+          loadTransactions();
+        }
+      } catch (err) {
+        alert(err.message || 'Failed to return book.');
+      }
+    }
+
+    async function handleRenew(txnId) {
+      try {
+        const res = await api.post(`/api/library/transactions/${txnId}/renew`);
+        if (res.success) {
+          alert(res.message);
+          loadTransactions();
+        }
+      } catch (err) {
+        alert(err.message || 'Failed to renew book loan.');
+      }
+    }
+  </script>
+</body>
+</html>

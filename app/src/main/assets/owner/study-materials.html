@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Materials Repository | KIST Digital College Portal</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+</head>
+<body>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Owner / Admin</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="students.html" class="sidebar-link">
+            <span class="sidebar-icon">🎓</span>
+            <span>Student Management</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="faculty.html" class="sidebar-link">
+            <span class="sidebar-icon">👨‍🏫</span>
+            <span>Faculty Management</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="programs.html" class="sidebar-link">
+            <span class="sidebar-icon">🏛️</span>
+            <span>Programs</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="departments.html" class="sidebar-link">
+            <span class="sidebar-icon">🏢</span>
+            <span>Departments</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="branches.html" class="sidebar-link">
+            <span class="sidebar-icon">🌿</span>
+            <span>Branches</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="academic-years.html" class="sidebar-link">
+            <span class="sidebar-icon">📅</span>
+            <span>Academic Years</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="semesters.html" class="sidebar-link">
+            <span class="sidebar-icon">🗓️</span>
+            <span>Semesters</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="subjects.html" class="sidebar-link">
+            <span class="sidebar-icon">📚</span>
+            <span>Subject Repository</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="curriculum.html" class="sidebar-link">
+            <span class="sidebar-icon">📑</span>
+            <span>Curriculum</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="teaching-assignments.html" class="sidebar-link">
+            <span class="sidebar-icon">📋</span>
+            <span>Teaching Assignments</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="syllabus.html" class="sidebar-link">
+            <span class="sidebar-icon">📖</span>
+            <span>Syllabus</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="study-materials.html" class="sidebar-link active">
+            <span class="sidebar-icon">📁</span>
+            <span>Study Materials</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 8</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <button class="sidebar-user-card" id="logout-btn" title="Sign Out">
+          <div class="user-avatar" id="nav-user-avatar" style="background-color: var(--primary); color: white;">O</div>
+          <div class="user-info">
+            <span class="user-name" id="nav-user-name">Owner Account</span>
+            <span class="user-role">Super Admin</span>
+          </div>
+          <span style="margin-left: auto; opacity: 0.7;">🚪</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="portal-main">
+      <header class="portal-header">
+        <div class="header-left">
+          <button class="mobile-sidebar-toggle" id="sidebar-toggle" aria-label="Toggle Sidebar">☰</button>
+          <div>
+            <h1 class="page-title">Study Materials Repository</h1>
+            <p class="page-subtitle">Centralized academic repository of course documents, question banks, and slides</p>
+          </div>
+        </div>
+      </header>
+
+      <div class="portal-content">
+        <!-- Stats Row -->
+        <div class="stats-grid" style="margin-bottom: 1.5rem;">
+          <div class="stat-card">
+            <div class="stat-icon" style="background: rgba(13, 148, 136, 0.1); color: var(--primary);">📁</div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-total-materials">--</span>
+              <span class="stat-label">Total Uploads</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background: rgba(16, 185, 129, 0.1); color: #10b981;">🌐</div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-published-materials">--</span>
+              <span class="stat-label">Published to Students</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b;">📝</div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-draft-materials">--</span>
+              <span class="stat-label">Faculty Drafts</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background: rgba(99, 102, 241, 0.1); color: #6366f1;">👨‍🏫</div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-faculty-contributors">--</span>
+              <span class="stat-label">Faculty Uploaders</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter Card -->
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <div class="card-body">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem; align-items: end;">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="filter-program">Program</label>
+                <select id="filter-program" class="form-control">
+                  <option value="">All Programs</option>
+                </select>
+              </div>
+
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="filter-branch">Branch</label>
+                <select id="filter-branch" class="form-control">
+                  <option value="">All Branches</option>
+                </select>
+              </div>
+
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="filter-semester">Semester</label>
+                <select id="filter-semester" class="form-control">
+                  <option value="">All Semesters</option>
+                </select>
+              </div>
+
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="filter-type">Material Type</label>
+                <select id="filter-type" class="form-control">
+                  <option value="">All Types</option>
+                  <option value="PDF">PDF</option>
+                  <option value="DOCUMENT">DOCUMENT</option>
+                  <option value="PRESENTATION">PRESENTATION</option>
+                  <option value="NOTES">NOTES</option>
+                  <option value="QUESTION_BANK">QUESTION BANK</option>
+                  <option value="VIDEO">VIDEO</option>
+                  <option value="LINK">EXTERNAL LINK</option>
+                  <option value="OTHER">OTHER</option>
+                </select>
+              </div>
+
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="filter-visibility">Visibility</label>
+                <select id="filter-visibility" class="form-control">
+                  <option value="">All Visibility</option>
+                  <option value="PUBLISHED">PUBLISHED</option>
+                  <option value="DRAFT">DRAFT</option>
+                  <option value="ARCHIVED">ARCHIVED</option>
+                </select>
+              </div>
+
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="filter-search">Search</label>
+                <input type="text" id="filter-search" class="form-control" placeholder="Title / Subject / Faculty...">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Table Card -->
+        <div class="card">
+          <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+            <h2 class="card-title">All Study Materials</h2>
+            <span class="badge badge-info" id="materials-count-badge">0 Found</span>
+          </div>
+          <div class="table-container">
+            <table class="table" id="materials-table">
+              <thead>
+                <tr>
+                  <th>ID & Title</th>
+                  <th>Subject & Code</th>
+                  <th>Academic Context</th>
+                  <th>Faculty Contributor</th>
+                  <th>Type</th>
+                  <th>Size</th>
+                  <th>Visibility</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="materials-table-body">
+                <tr>
+                  <td colspan="8" style="text-align: center; padding: 2rem;">
+                    <div class="spinner"></div>
+                    <p style="margin-top: 0.5rem; color: var(--text-secondary);">Loading study materials...</p>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Detail Modal -->
+  <div class="modal" id="material-modal">
+    <div class="modal-dialog" style="max-width: 650px;">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 class="modal-title" id="modal-mat-title">Material Details</h3>
+          <button type="button" class="modal-close" id="modal-close-btn">&times;</button>
+        </div>
+        <div class="modal-body" id="modal-mat-body"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="modal-dismiss-btn">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="../scripts/auth.js"></script>
+  <script src="../scripts/api.js"></script>
+  <script>
+    let allMaterials = [];
+    let allPrograms = [];
+    let allBranches = [];
+    let allSemesters = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = auth.getUser();
+      if (!user || user.role !== 'OWNER') {
+        window.location.href = '../login.html';
+        return;
+      }
+      document.getElementById('nav-user-name').textContent = user.name || 'Owner';
+
+      // Sidebar toggles
+      const sidebarToggle = document.getElementById('sidebar-toggle');
+      const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+      const sidebar = document.getElementById('portal-sidebar');
+      if (sidebarToggle && sidebar) {
+        sidebarToggle.addEventListener('click', () => {
+          sidebar.classList.toggle('open');
+          sidebarBackdrop.classList.toggle('active');
+        });
+      }
+      if (sidebarBackdrop) {
+        sidebarBackdrop.addEventListener('click', () => {
+          sidebar.classList.remove('open');
+          sidebarBackdrop.classList.remove('active');
+        });
+      }
+      document.getElementById('logout-btn').addEventListener('click', () => auth.logout());
+
+      await Promise.all([
+        loadDropdowns(),
+        fetchMaterials()
+      ]);
+
+      ['filter-program', 'filter-branch', 'filter-semester', 'filter-type', 'filter-visibility'].forEach(id => {
+        document.getElementById(id).addEventListener('change', filterAndRender);
+      });
+      document.getElementById('filter-search').addEventListener('input', debounce(filterAndRender, 250));
+
+      document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+      document.getElementById('modal-dismiss-btn').addEventListener('click', closeModal);
+    });
+
+    async function loadDropdowns() {
+      try {
+        const [pRes, bRes, sRes] = await Promise.all([
+          api.get('/api/programs').catch(() => ({ programs: [] })),
+          api.get('/api/branches').catch(() => ({ branches: [] })),
+          api.get('/api/semesters').catch(() => ({ semesters: [] }))
+        ]);
+        allPrograms = pRes.programs || [];
+        allBranches = bRes.branches || [];
+        allSemesters = sRes.semesters || [];
+
+        populateSelect('filter-program', allPrograms, '_id', p => `${p.name} (${p.shortName || p.code})`);
+        populateSelect('filter-branch', allBranches, '_id', b => `${b.name} (${b.code})`);
+        populateSelect('filter-semester', allSemesters, '_id', s => `Semester ${s.semesterNumber}`);
+      } catch (e) {}
+    }
+
+    function populateSelect(elemId, items, key, fn) {
+      const el = document.getElementById(elemId);
+      if (!el) return;
+      items.forEach(i => {
+        const opt = document.createElement('option');
+        opt.value = i[key];
+        opt.textContent = fn(i);
+        el.appendChild(opt);
+      });
+    }
+
+    async function fetchMaterials() {
+      try {
+        const res = await api.get('/api/study-materials');
+        allMaterials = res.materials || [];
+        updateMetrics(allMaterials);
+        filterAndRender();
+      } catch (err) {
+        console.error('Failed to load study materials:', err);
+        document.getElementById('materials-table-body').innerHTML = `
+          <tr>
+            <td colspan="8" style="text-align: center; color: var(--danger); padding: 2rem;">
+              Failed to load study materials.
+            </td>
+          </tr>
+        `;
+      }
+    }
+
+    function updateMetrics(list) {
+      document.getElementById('stat-total-materials').textContent = list.length;
+      document.getElementById('stat-published-materials').textContent = list.filter(m => m.visibility === 'PUBLISHED').length;
+      document.getElementById('stat-draft-materials').textContent = list.filter(m => m.visibility === 'DRAFT').length;
+      
+      const facultySet = new Set();
+      list.forEach(m => {
+        if (m.facultyId) facultySet.add(m.facultyId._id || m.facultyId);
+      });
+      document.getElementById('stat-faculty-contributors').textContent = facultySet.size;
+    }
+
+    function filterAndRender() {
+      const pId = document.getElementById('filter-program').value;
+      const bId = document.getElementById('filter-branch').value;
+      const semId = document.getElementById('filter-semester').value;
+      const type = document.getElementById('filter-type').value;
+      const vis = document.getElementById('filter-visibility').value;
+      const search = document.getElementById('filter-search').value.toLowerCase().trim();
+
+      const filtered = allMaterials.filter(m => {
+        const programId = m.programId ? (m.programId._id || m.programId) : '';
+        const branchId = m.branchId ? (m.branchId._id || m.branchId) : '';
+        const semesterId = m.semesterId ? (m.semesterId._id || m.semesterId) : '';
+
+        if (pId && programId !== pId) return false;
+        if (bId && branchId !== bId) return false;
+        if (semId && semesterId !== semId) return false;
+        if (type && m.materialType !== type) return false;
+        if (vis && m.visibility !== vis) return false;
+
+        if (search) {
+          const t = (m.title || '').toLowerCase();
+          const mid = (m.materialId || '').toLowerCase();
+          const sub = m.subjectId ? (m.subjectId.subjectName || '').toLowerCase() : '';
+          const code = m.subjectId ? (m.subjectId.subjectCode || '').toLowerCase() : '';
+          const fac = m.facultyId ? (m.facultyId.name || '').toLowerCase() : '';
+          if (!t.includes(search) && !mid.includes(search) && !sub.includes(search) && !code.includes(search) && !fac.includes(search)) {
+            return false;
+          }
+        }
+        return true;
+      });
+
+      renderTable(filtered);
+    }
+
+    function renderTable(list) {
+      const tbody = document.getElementById('materials-table-body');
+      document.getElementById('materials-count-badge').textContent = `${list.length} Found`;
+
+      if (list.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" style="text-align: center; padding: 2rem; color: var(--text-secondary);">
+              No study materials matching the selected filters.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = list.map(m => {
+        const sub = m.subjectId || {};
+        const fac = m.facultyId || {};
+        const prog = m.programId || {};
+        const branch = m.branchId || {};
+        const sem = m.semesterId || {};
+
+        const sizeFormatted = m.fileSize ? `${(m.fileSize / 1024 / 1024).toFixed(1)} MB` : '---';
+        
+        let visBadge = '<span class="badge badge-active">PUBLISHED</span>';
+        if (m.visibility === 'DRAFT') visBadge = '<span class="badge" style="background:#fef3c7; color:#d97706;">DRAFT</span>';
+        if (m.visibility === 'ARCHIVED') visBadge = '<span class="badge" style="background:#f3f4f6; color:#6b7280;">ARCHIVED</span>';
+
+        return `
+          <tr>
+            <td>
+              <div style="font-weight: 600; color: var(--text-primary);">${escapeHtml(m.title)}</div>
+              <div style="font-size: 0.75rem; font-family: monospace; color: var(--primary);">${m.materialId} ${m.unitId ? `• Unit ${escapeHtml(m.unitId)}` : ''}</div>
+            </td>
+            <td>
+              <div style="font-weight: 500;">${escapeHtml(sub.subjectName || '---')}</div>
+              <div style="font-size: 0.8rem; color: var(--text-secondary);">${escapeHtml(sub.subjectCode || '---')}</div>
+            </td>
+            <td>
+              <div>${escapeHtml(prog.shortName || prog.name || '---')} • Sem ${sem.semesterNumber || '---'}</div>
+              <div style="font-size: 0.8rem; color: var(--text-secondary);">${escapeHtml(branch.shortName || branch.name || '---')}</div>
+            </td>
+            <td>
+              <div style="font-weight: 500;">${escapeHtml(fac.name || '---')}</div>
+              <div style="font-size: 0.8rem; color: var(--text-secondary);">${escapeHtml(fac.department || '')}</div>
+            </td>
+            <td>
+              <span class="badge" style="background: rgba(13, 148, 136, 0.1); color: var(--primary); font-size: 0.75rem; font-weight: 600;">
+                ${m.materialType}
+              </span>
+            </td>
+            <td style="font-size: 0.85rem; color: var(--text-secondary);">
+              ${sizeFormatted}
+            </td>
+            <td>
+              ${visBadge}
+            </td>
+            <td>
+              <div style="display: flex; gap: 0.4rem; align-items: center;">
+                <button class="btn btn-sm btn-outline" onclick="viewMaterialModal('${m._id}')" title="Details">
+                  👁️
+                </button>
+                <button class="btn btn-sm btn-primary" onclick="downloadItem('${m._id}', '${escapeHtml(m.fileName || 'document')}')" title="Download / View Asset">
+                  ⬇ Download
+                </button>
+                <button class="btn btn-sm ${m.visibility === 'PUBLISHED' ? 'btn-outline' : 'btn-success'}" onclick="toggleVisibility('${m._id}', '${m.visibility}')" title="Toggle Published/Draft">
+                  ${m.visibility === 'PUBLISHED' ? 'Hide' : 'Publish'}
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function toggleVisibility(id, current) {
+      const newVis = current === 'PUBLISHED' ? 'DRAFT' : 'PUBLISHED';
+      try {
+        await api.patch(`/api/study-materials/${id}/status`, { visibility: newVis });
+        const item = allMaterials.find(m => m._id === id);
+        if (item) item.visibility = newVis;
+        updateMetrics(allMaterials);
+        filterAndRender();
+      } catch (err) {
+        alert(err.message || 'Failed to update visibility.');
+      }
+    }
+
+    function downloadItem(id, fileName) {
+      // In offline mode or connected mode, trigger download
+      window.open(`/api/study-materials/${id}/download`, '_blank');
+    }
+
+    function viewMaterialModal(id) {
+      const m = allMaterials.find(item => item._id === id);
+      if (!m) return;
+
+      document.getElementById('modal-mat-title').textContent = m.title;
+      const sub = m.subjectId || {};
+      const fac = m.facultyId || {};
+      const prog = m.programId || {};
+      const branch = m.branchId || {};
+
+      document.getElementById('modal-mat-body').innerHTML = `
+        <div style="background: var(--bg-body); padding: 1rem; border-radius: var(--radius-sm); margin-bottom: 1rem;">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; font-size: 0.9rem;">
+            <div><strong>Material ID:</strong> ${m.materialId}</div>
+            <div><strong>Type:</strong> ${m.materialType}</div>
+            <div><strong>Subject:</strong> ${escapeHtml(sub.subjectName || '')} (${escapeHtml(sub.subjectCode || '')})</div>
+            <div><strong>Faculty:</strong> ${escapeHtml(fac.name || '')}</div>
+            <div><strong>Program:</strong> ${escapeHtml(prog.name || '')}</div>
+            <div><strong>Branch:</strong> ${escapeHtml(branch.name || '')}</div>
+            <div><strong>File Name:</strong> ${escapeHtml(m.fileName || 'N/A')}</div>
+            <div><strong>Status:</strong> ${m.status} / ${m.visibility}</div>
+          </div>
+          ${m.description ? `<p style="margin-top: 0.75rem; border-top: 1px dashed var(--border-color); padding-top: 0.5rem; font-size: 0.9rem;">${escapeHtml(m.description)}</p>` : ''}
+        </div>
+        <div style="text-align: right;">
+          <button class="btn btn-primary" onclick="downloadItem('${m._id}', '${escapeHtml(m.fileName)}')">
+            ⬇ Download / Access Material
+          </button>
+        </div>
+      `;
+
+      document.getElementById('material-modal').classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('material-modal').classList.remove('active');
+    }
+
+    function debounce(fn, wait) {
+      let t;
+      return function(...args) {
+        clearTimeout(t);
+        t = setTimeout(() => fn.apply(this, args), wait);
+      };
+    }
+
+    function escapeHtml(s) {
+      if (!s) return '';
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>

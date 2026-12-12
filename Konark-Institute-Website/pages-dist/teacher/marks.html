@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enter Student Marks | Faculty Portal | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .mark-input {
+      width: 75px;
+      padding: 6px 8px;
+      text-align: center;
+      font-weight: 600;
+      border: 1px solid var(--border-color, #cbd5e1);
+      border-radius: var(--radius-sm, 6px);
+      font-size: 0.9rem;
+    }
+    .mark-input:focus {
+      border-color: var(--kist-primary, #0f4c81);
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(15, 76, 129, 0.2);
+    }
+    .grade-badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      min-width: 32px;
+      text-align: center;
+    }
+    .grade-O { background: #dcfce7; color: #15803d; }
+    .grade-E { background: #e0f2fe; color: #0369a1; }
+    .grade-A { background: #f0fdf4; color: #166534; }
+    .grade-B { background: #fef9c3; color: #854d0e; }
+    .grade-C { background: #ffedd5; color: #9a3412; }
+    .grade-D { background: #f3e8ff; color: #6b21a8; }
+    .grade-F { background: #fee2e2; color: #991b1b; }
+    .sticky-actions-bar {
+      position: sticky;
+      bottom: 0;
+      background: var(--bg-card, #ffffff);
+      border-top: 2px solid var(--border-color, #e2e8f0);
+      padding: 1rem 1.5rem;
+      box-shadow: 0 -4px 12px rgba(0,0,0,0.06);
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Faculty Portal</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="subjects.html" class="sidebar-link">
+            <span class="sidebar-icon">📚</span>
+            <span>My Subjects</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="attendance.html" class="sidebar-link">
+            <span class="sidebar-icon">📋</span>
+            <span>Attendance</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="exam-schedule.html" class="sidebar-link">
+            <span class="sidebar-icon">📅</span>
+            <span>Exam Schedule</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="marks.html" class="sidebar-link active">
+            <span class="sidebar-icon">📝</span>
+            <span>Enter Marks</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="results.html" class="sidebar-link">
+            <span class="sidebar-icon">🏆</span>
+            <span>Class Results</span>
+          </a>
+        </li>
+        <li class="sidebar-item" style="margin-top: 2rem;">
+          <a href="#" class="sidebar-link" id="logout-btn" style="color: var(--kist-danger, #ef4444);">
+            <span class="sidebar-icon">🚪</span>
+            <span>Logout</span>
+          </a>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="portal-main">
+      <header class="portal-header">
+        <div style="display: flex; align-items: center; gap: 1rem;">
+          <button class="mobile-nav-toggle" id="mobile-sidebar-toggle" aria-label="Toggle Sidebar">☰</button>
+          <div>
+            <h1 class="page-title" style="margin-bottom: 0.25rem;">Evaluation & Mark Entry</h1>
+            <p class="text-muted" style="font-size: 0.875rem;">Enter internal, practical, and external marks for your assigned courses</p>
+          </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 1rem;">
+          <span id="faculty-name-badge" class="badge badge-primary">Faculty</span>
+        </div>
+      </header>
+
+      <main class="portal-content">
+        <!-- Class & Exam Selection Card -->
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <h2 style="font-size: 1.125rem; font-weight: 700; margin-bottom: 1rem; color: var(--kist-primary);">1. Select Course, Examination & Section</h2>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+            <div>
+              <label style="display: block; font-size: 0.8125rem; font-weight: 600; margin-bottom: 0.4rem;">Assigned Subject *</label>
+              <select id="assignment-select" class="form-control">
+                <option value="">-- Loading Your Courses --</option>
+              </select>
+            </div>
+            <div>
+              <label style="display: block; font-size: 0.8125rem; font-weight: 600; margin-bottom: 0.4rem;">Examination Cycle *</label>
+              <select id="examination-select" class="form-control">
+                <option value="">-- Select Examination --</option>
+              </select>
+            </div>
+            <div>
+              <label style="display: block; font-size: 0.8125rem; font-weight: 600; margin-bottom: 0.4rem;">Section</label>
+              <select id="section-select" class="form-control">
+                <option value="A">Section A</option>
+                <option value="B">Section B</option>
+                <option value="C">Section C</option>
+              </select>
+            </div>
+            <div style="display: flex; align-items: flex-end;">
+              <button id="load-roster-btn" class="btn btn-primary" style="width: 100%; height: 42px;">
+                👥 Load Student Roster
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alert Notification Box -->
+        <div id="alert-box" style="display: none; padding: 1rem; border-radius: var(--radius-sm); margin-bottom: 1rem;"></div>
+
+        <!-- Marks Entry Roster Table -->
+        <div id="roster-container" class="card" style="display: none;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+            <div>
+              <h2 id="roster-title" style="font-size: 1.125rem; font-weight: 700; color: var(--text-primary);">Student Roster</h2>
+              <span id="roster-meta" class="text-muted" style="font-size: 0.8125rem;">Max Marks: 100 | Passing: 40%</span>
+            </div>
+            <div style="display: flex; gap: 0.5rem;">
+              <button id="btn-quick-fill" class="btn btn-sm btn-outline">⚡ Fast Fill Max</button>
+            </div>
+          </div>
+
+          <div style="overflow-x: auto;">
+            <table class="table" style="width: 100%; border-collapse: collapse;">
+              <thead>
+                <tr style="border-bottom: 2px solid var(--border-color); text-align: left;">
+                  <th style="padding: 10px;">Roll No</th>
+                  <th style="padding: 10px;">Student Name</th>
+                  <th style="padding: 10px; text-align: center;">Internal (30)</th>
+                  <th style="padding: 10px; text-align: center;">Practical (20)</th>
+                  <th style="padding: 10px; text-align: center;">External (50)</th>
+                  <th style="padding: 10px; text-align: center;">Total (100)</th>
+                  <th style="padding: 10px; text-align: center;">Grade</th>
+                  <th style="padding: 10px; text-align: center;">Status</th>
+                  <th style="padding: 10px;">Remarks</th>
+                </tr>
+              </thead>
+              <tbody id="roster-tbody">
+                <!-- Dynamically populated rows -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Sticky Action Footer -->
+          <div class="sticky-actions-bar">
+            <div>
+              <span id="summary-counter" style="font-size: 0.875rem; font-weight: 600; color: var(--text-muted);">
+                0 Students Enrolled
+              </span>
+            </div>
+            <div style="display: flex; gap: 1rem;">
+              <button id="btn-save-draft" class="btn btn-outline">💾 Save Draft</button>
+              <button id="btn-submit-marks" class="btn btn-primary">🚀 Submit Marks</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../scripts/api.js"></script>
+  <script src="../scripts/app.js"></script>
+  <script>
+    let currentAssignment = null;
+    let studentsRoster = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const token = localStorage.getItem('kist_portal_token') || sessionStorage.getItem('kist_portal_token');
+      const userStr = localStorage.getItem('kist_portal_user') || sessionStorage.getItem('kist_portal_user');
+      if (!token || !userStr) {
+        window.location.href = '../login.html';
+        return;
+      }
+
+      const user = JSON.parse(userStr);
+      if (user.role !== 'TEACHER' && user.role !== 'OWNER') {
+        alert('Unauthorized access.');
+        window.location.href = '../index.html';
+        return;
+      }
+
+      document.getElementById('faculty-name-badge').textContent = user.name || 'Faculty';
+
+      await loadAssignments();
+      await loadExaminations();
+
+      document.getElementById('load-roster-btn').addEventListener('click', loadRoster);
+      document.getElementById('btn-save-draft').addEventListener('click', () => saveMarks('DRAFT'));
+      document.getElementById('btn-submit-marks').addEventListener('click', () => saveMarks('SUBMITTED'));
+      document.getElementById('logout-btn').addEventListener('click', (e) => {
+        e.preventDefault();
+        localStorage.clear();
+        sessionStorage.clear();
+        window.location.href = '../login.html';
+      });
+    });
+
+    async function loadAssignments() {
+      try {
+        const res = await fetch('/api/teaching-assignments/my-assignments', {
+          headers: { 'Authorization': `Bearer ${getToken()}` }
+        });
+        const data = await res.json();
+        const select = document.getElementById('assignment-select');
+        select.innerHTML = '<option value="">-- Choose Course --</option>';
+
+        if (data.success && data.data) {
+          window.assignmentsList = data.data;
+          data.data.forEach(a => {
+            const subName = a.subjectId ? `${a.subjectId.subjectCode} - ${a.subjectId.subjectName}` : 'Subject';
+            const opt = document.createElement('option');
+            opt.value = a._id;
+            opt.textContent = `${subName} (Sec ${a.section || 'A'})`;
+            select.appendChild(opt);
+          });
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function loadExaminations() {
+      try {
+        const res = await fetch('/api/examinations', {
+          headers: { 'Authorization': `Bearer ${getToken()}` }
+        });
+        const data = await res.json();
+        const select = document.getElementById('examination-select');
+        select.innerHTML = '<option value="">-- Select Examination --</option>';
+
+        if (data.success && data.data) {
+          data.data.forEach(ex => {
+            const opt = document.createElement('option');
+            opt.value = ex._id;
+            opt.textContent = `${ex.title} (${ex.examType || 'SEMESTER'})`;
+            select.appendChild(opt);
+          });
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function loadRoster() {
+      const assignmentId = document.getElementById('assignment-select').value;
+      const examinationId = document.getElementById('examination-select').value;
+      const section = document.getElementById('section-select').value;
+
+      if (!assignmentId || !examinationId) {
+        showAlert('Please select both an assigned subject and examination cycle.', 'warning');
+        return;
+      }
+
+      currentAssignment = (window.assignmentsList || []).find(a => a._id === assignmentId);
+      if (!currentAssignment) {
+        showAlert('Assignment not found.', 'danger');
+        return;
+      }
+
+      try {
+        // Load students enrolled in this program, branch, semester & section
+        const params = new URLSearchParams({
+          programId: currentAssignment.programId?._id || currentAssignment.programId,
+          branchId: currentAssignment.branchId?._id || currentAssignment.branchId,
+          semesterId: currentAssignment.semesterId?._id || currentAssignment.semesterId,
+          section: section,
+        });
+
+        const [studentsRes, existingMarksRes] = await Promise.all([
+          fetch(`/api/students?${params.toString()}`, { headers: { 'Authorization': `Bearer ${getToken()}` } }),
+          fetch(`/api/faculty/me/marks?subjectId=${currentAssignment.subjectId?._id || currentAssignment.subjectId}&examinationId=${examinationId}&section=${section}`, {
+            headers: { 'Authorization': `Bearer ${getToken()}` }
+          })
+        ]);
+
+        const studentsData = await studentsRes.json();
+        const existingMarksData = await existingMarksRes.json();
+
+        studentsRoster = studentsData.data || [];
+        const existingMarksMap = new Map();
+        if (existingMarksData.success && existingMarksData.data) {
+          existingMarksData.data.forEach(m => {
+            const sId = m.studentId?._id || m.studentId;
+            existingMarksMap.set(String(sId), m);
+          });
+        }
+
+        renderRosterTable(existingMarksMap);
+      } catch (err) {
+        showAlert('Failed to load student roster: ' + err.message, 'danger');
+      }
+    }
+
+    function renderRosterTable(existingMarksMap) {
+      const tbody = document.getElementById('roster-tbody');
+      tbody.innerHTML = '';
+
+      if (studentsRoster.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; padding: 2rem;" class="text-muted">No students currently enrolled in this section.</td></tr>';
+      } else {
+        studentsRoster.forEach((student, idx) => {
+          const sId = String(student._id);
+          const existing = existingMarksMap.get(sId);
+
+          const intVal = existing ? existing.internalMarks : 0;
+          const pracVal = existing ? existing.practicalMarks : 0;
+          const extVal = existing ? existing.externalMarks : 0;
+          const remarksVal = existing ? (existing.remarks || '') : '';
+
+          const tr = document.createElement('tr');
+          tr.setAttribute('data-student-id', sId);
+          tr.innerHTML = `
+            <td style="padding: 10px; font-weight: 600;">${student.rollNumber || student.studentId}</td>
+            <td style="padding: 10px;">${student.firstName} ${student.lastName}</td>
+            <td style="padding: 10px; text-align: center;">
+              <input type="number" min="0" max="30" class="mark-input input-int" value="${intVal}" onchange="recalcRow(this)">
+            </td>
+            <td style="padding: 10px; text-align: center;">
+              <input type="number" min="0" max="20" class="mark-input input-prac" value="${pracVal}" onchange="recalcRow(this)">
+            </td>
+            <td style="padding: 10px; text-align: center;">
+              <input type="number" min="0" max="50" class="mark-input input-ext" value="${extVal}" onchange="recalcRow(this)">
+            </td>
+            <td style="padding: 10px; text-align: center; font-weight: 700;" class="cell-total">0</td>
+            <td style="padding: 10px; text-align: center;" class="cell-grade">-</td>
+            <td style="padding: 10px; text-align: center;" class="cell-status">-</td>
+            <td style="padding: 10px;">
+              <input type="text" class="form-control input-remarks" style="font-size: 0.8125rem; padding: 4px 8px;" value="${remarksVal}">
+            </td>
+          `;
+          tbody.appendChild(tr);
+          recalcRow(tr.querySelector('.input-int'));
+        });
+      }
+
+      document.getElementById('roster-container').style.display = 'block';
+      document.getElementById('summary-counter').textContent = `${studentsRoster.length} Student(s) Enrolled`;
+    }
+
+    function recalcRow(inputEl) {
+      const row = inputEl.closest('tr');
+      const internal = Number(row.querySelector('.input-int').value) || 0;
+      const practical = Number(row.querySelector('.input-prac').value) || 0;
+      const external = Number(row.querySelector('.input-ext').value) || 0;
+
+      const total = internal + practical + external;
+      row.querySelector('.cell-total').textContent = total;
+
+      const pct = (total / 100) * 100;
+      let grade = 'F';
+      if (pct >= 90) grade = 'O';
+      else if (pct >= 80) grade = 'E';
+      else if (pct >= 70) grade = 'A';
+      else if (pct >= 60) grade = 'B';
+      else if (pct >= 50) grade = 'C';
+      else if (pct >= 40) grade = 'D';
+
+      const isPass = pct >= 40;
+      row.querySelector('.cell-grade').innerHTML = `<span class="grade-badge grade-${grade}">${grade}</span>`;
+      row.querySelector('.cell-status').innerHTML = isPass
+        ? `<span class="badge" style="background: #dcfce7; color: #166534;">PASS</span>`
+        : `<span class="badge" style="background: #fee2e2; color: #991b1b;">FAIL</span>`;
+    }
+
+    async function saveMarks(targetStatus) {
+      const examinationId = document.getElementById('examination-select').value;
+      const assignmentId = document.getElementById('assignment-select').value;
+      const section = document.getElementById('section-select').value;
+
+      if (!currentAssignment || !examinationId) return;
+
+      const rows = document.querySelectorAll('#roster-tbody tr[data-student-id]');
+      const records = [];
+
+      for (const r of rows) {
+        const studentId = r.getAttribute('data-student-id');
+        const internalMarks = Number(r.querySelector('.input-int').value) || 0;
+        const practicalMarks = Number(r.querySelector('.input-prac').value) || 0;
+        const externalMarks = Number(r.querySelector('.input-ext').value) || 0;
+        const totalMarks = internalMarks + practicalMarks + externalMarks;
+        const remarks = r.querySelector('.input-remarks').value;
+
+        if (totalMarks > 100) {
+          showAlert(`Total marks cannot exceed 100 for student ${studentId}`, 'danger');
+          return;
+        }
+
+        records.push({
+          studentId,
+          internalMarks,
+          practicalMarks,
+          externalMarks,
+          totalMarks,
+          maximumMarks: 100,
+          remarks,
+        });
+      }
+
+      if (records.length === 0) {
+        showAlert('No student mark records to submit.', 'warning');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/faculty/me/marks', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${getToken()}`,
+          },
+          body: JSON.stringify({
+            assignmentId,
+            examinationId,
+            subjectId: currentAssignment.subjectId?._id || currentAssignment.subjectId,
+            section,
+            records,
+            status: targetStatus,
+          }),
+        });
+
+        const data = await res.json();
+        if (data.success) {
+          showAlert(`Marks successfully recorded as ${targetStatus}!`, 'success');
+        } else {
+          showAlert(data.message || 'Error saving marks', 'danger');
+        }
+      } catch (err) {
+        showAlert('Network error: ' + err.message, 'danger');
+      }
+    }
+
+    function showAlert(msg, type) {
+      const box = document.getElementById('alert-box');
+      box.style.display = 'block';
+      box.textContent = msg;
+      if (type === 'success') {
+        box.style.background = '#dcfce7';
+        box.style.color = '#15803d';
+      } else if (type === 'warning') {
+        box.style.background = '#fef9c3';
+        box.style.color = '#854d0e';
+      } else {
+        box.style.background = '#fee2e2';
+        box.style.color = '#991b1b';
+      }
+    }
+
+    function getToken() {
+      return localStorage.getItem('kist_portal_token') || sessionStorage.getItem('kist_portal_token');
+    }
+  </script>
+</body>
+</html>

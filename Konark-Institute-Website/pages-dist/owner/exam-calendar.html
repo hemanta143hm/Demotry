@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Master Exam Calendar | Owner Portal | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .cal-day-card {
+      background: var(--bg-card, #ffffff);
+      border: 1px solid var(--border-color, #e2e8f0);
+      border-radius: var(--radius-md, 8px);
+      margin-bottom: 1.5rem;
+      overflow: hidden;
+    }
+    .cal-day-header {
+      background: var(--bg-secondary, #f8fafc);
+      padding: 0.75rem 1.25rem;
+      border-bottom: 1px solid var(--border-color, #e2e8f0);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+    }
+    .slot-row {
+      padding: 0.75rem 1.25rem;
+      border-bottom: 1px solid var(--border-color, #f1f5f9);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .slot-row:last-child {
+      border-bottom: none;
+    }
+    .slot-time {
+      font-weight: 700;
+      color: var(--primary, #1e40af);
+      min-width: 140px;
+    }
+    .badge-draft { background: #f1f5f9; color: #475569; font-weight: 600; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; }
+    .badge-published { background: #dcfce7; color: #15803d; font-weight: 600; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; }
+  </style>
+</head>
+<body>
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Owner / Administration</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item"><a href="dashboard.html" class="sidebar-link"><span class="sidebar-icon">📊</span><span>Dashboard</span></a></li>
+        <li class="sidebar-item"><a href="students.html" class="sidebar-link"><span class="sidebar-icon">🎓</span><span>Students</span></a></li>
+        <li class="sidebar-item"><a href="faculty.html" class="sidebar-link"><span class="sidebar-icon">👨‍🏫</span><span>Faculty</span></a></li>
+        <li class="sidebar-item"><a href="programs.html" class="sidebar-link"><span class="sidebar-icon">🏛️</span><span>Programs</span></a></li>
+        <li class="sidebar-item"><a href="departments.html" class="sidebar-link"><span class="sidebar-icon">🏢</span><span>Departments</span></a></li>
+        <li class="sidebar-item"><a href="branches.html" class="sidebar-link"><span class="sidebar-icon">🌿</span><span>Branches</span></a></li>
+        <li class="sidebar-item"><a href="academic-years.html" class="sidebar-link"><span class="sidebar-icon">📅</span><span>Academic Years</span></a></li>
+        <li class="sidebar-item"><a href="semesters.html" class="sidebar-link"><span class="sidebar-icon">🗓️</span><span>Semesters</span></a></li>
+        <li class="sidebar-item"><a href="subjects.html" class="sidebar-link"><span class="sidebar-icon">📚</span><span>Subject Repository</span></a></li>
+        <li class="sidebar-item"><a href="teaching-assignments.html" class="sidebar-link"><span class="sidebar-icon">📋</span><span>Teaching Assignments</span></a></li>
+        <li class="sidebar-item"><a href="syllabus.html" class="sidebar-link"><span class="sidebar-icon">📖</span><span>Syllabus</span></a></li>
+        <li class="sidebar-item"><a href="study-materials.html" class="sidebar-link"><span class="sidebar-icon">📁</span><span>Study Materials</span></a></li>
+        <li class="sidebar-item"><a href="attendance.html" class="sidebar-link"><span class="sidebar-icon">📋</span><span>Attendance</span></a></li>
+        
+        <!-- Phase 10: Examinations -->
+        <li class="sidebar-item"><a href="examinations.html" class="sidebar-link"><span class="sidebar-icon">📝</span><span>Examinations</span></a></li>
+        <li class="sidebar-item"><a href="exam-schedules.html" class="sidebar-link"><span class="sidebar-icon">⏱️</span><span>Exam Schedules</span></a></li>
+        <li class="sidebar-item"><a href="exam-rooms.html" class="sidebar-link"><span class="sidebar-icon">🏢</span><span>Exam Rooms</span></a></li>
+        <li class="sidebar-item"><a href="exam-calendar.html" class="sidebar-link active"><span class="sidebar-icon">📅</span><span>Exam Calendar</span><span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 10</span></a></li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div class="user-brief">
+          <div class="user-avatar" id="sidebar-avatar">O</div>
+          <div>
+            <div class="user-name" id="sidebar-user-name">Owner Admin</div>
+            <div class="user-role">Administrator</div>
+          </div>
+        </div>
+        <button class="btn btn-outline btn-sm w-full mt-3" id="logout-btn">Log Out</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="portal-main">
+      <header class="portal-header">
+        <div class="header-left">
+          <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle Sidebar">☰</button>
+          <div class="breadcrumb">
+            <a href="dashboard.html">Home</a>
+            <span class="breadcrumb-sep">/</span>
+            <span>Master Exam Calendar</span>
+          </div>
+        </div>
+        <div class="header-right">
+          <a href="add-exam-schedule.html" class="btn btn-primary btn-sm">+ Schedule Paper</a>
+        </div>
+      </header>
+
+      <div class="portal-content">
+        <div class="page-title-section">
+          <h1 class="page-title">Master Examination Calendar</h1>
+          <p class="page-subtitle">Chronological timetable of all institutional examinations across departments and seating halls.</p>
+        </div>
+
+        <div id="alert-container"></div>
+
+        <!-- Filter Bar -->
+        <div class="card mb-4">
+          <div class="card-body">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+              <div>
+                <label class="form-label" for="cal-start-date">From Date</label>
+                <input type="date" id="cal-start-date" class="form-input">
+              </div>
+              <div>
+                <label class="form-label" for="cal-end-date">To Date</label>
+                <input type="date" id="cal-end-date" class="form-input">
+              </div>
+              <div>
+                <label class="form-label" for="cal-program">Program</label>
+                <select id="cal-program" class="form-input">
+                  <option value="">All Programs</option>
+                </select>
+              </div>
+              <div class="d-flex align-items-end">
+                <button class="btn btn-outline w-full" id="btn-reset-filters">Reset Filters</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Calendar Timeline View -->
+        <div id="calendar-container">
+          <div class="text-center py-5 text-muted">Loading master examination schedule...</div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../scripts/auth.js"></script>
+  <script>
+    const token = localStorage.getItem('token');
+    if (!token) {
+      window.location.href = '../login.html';
+    }
+
+    const loadPrograms = async () => {
+      try {
+        const res = await fetch('/api/programs', { headers: { 'Authorization': `Bearer ${token}` } });
+        const data = await res.json();
+        if (data.success) {
+          const select = document.getElementById('cal-program');
+          data.data.forEach(p => {
+            select.innerHTML += `<option value="${p._id}">${p.shortName || p.name}</option>`;
+          });
+        }
+      } catch (err) {}
+    };
+
+    const fetchCalendar = async () => {
+      const container = document.getElementById('calendar-container');
+      const startDate = document.getElementById('cal-start-date').value;
+      const endDate = document.getElementById('cal-end-date').value;
+      const programId = document.getElementById('cal-program').value;
+
+      const params = new URLSearchParams();
+      if (startDate) params.append('startDate', startDate);
+      if (endDate) params.append('endDate', endDate);
+      if (programId) params.append('programId', programId);
+
+      try {
+        const res = await fetch(`/api/exam-schedules/calendar?${params.toString()}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          renderCalendar(data.data);
+        } else {
+          container.innerHTML = `<div class="alert alert-danger">${data.message || 'Failed to load calendar'}</div>`;
+        }
+      } catch (err) {
+        container.innerHTML = '<div class="alert alert-danger">Network error fetching exam calendar</div>';
+      }
+    };
+
+    const renderCalendar = (events) => {
+      const container = document.getElementById('calendar-container');
+
+      if (!events || events.length === 0) {
+        container.innerHTML = `
+          <div class="card text-center py-5 text-muted">
+            <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📅</div>
+            <h3>No Scheduled Examination Papers Found</h3>
+            <p>No active exams match the selected filter criteria.</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Group by formatted date
+      const grouped = {};
+      events.forEach(item => {
+        const key = `${item.date} (${item.day})`;
+        if (!grouped[key]) grouped[key] = [];
+        grouped[key].push(item);
+      });
+
+      let html = '';
+      for (const [dayTitle, slots] of Object.entries(grouped)) {
+        html += `
+          <div class="cal-day-card">
+            <div class="cal-day-header">
+              <span>📅 ${dayTitle}</span>
+              <span class="badge badge-neutral">${slots.length} paper(s)</span>
+            </div>
+            <div>
+              ${slots.map(slot => `
+                <div class="slot-row">
+                  <div class="slot-time">
+                    <div>⏰ ${slot.startTime} - ${slot.endTime}</div>
+                    ${slot.reportingTime ? `<small class="text-muted">Report: ${slot.reportingTime}</small>` : ''}
+                  </div>
+                  <div style="flex: 1; min-width: 220px;">
+                    <div style="font-size: 1.05rem; font-weight: 600;">${slot.subjectName} <span class="text-muted font-normal">(${slot.subjectCode})</span></div>
+                    <div class="text-sm text-muted">
+                      ${slot.program} &bull; ${slot.branch} &bull; Sem ${slot.semester} &bull; ${slot.examination}
+                    </div>
+                  </div>
+                  <div style="min-width: 160px;">
+                    <div>🏛️ <strong>${slot.roomName}</strong></div>
+                    <small class="text-muted">${slot.building || ''} ${slot.floor ? '• ' + slot.floor : ''}</small>
+                  </div>
+                  <div>
+                    <span class="${slot.status === 'PUBLISHED' ? 'badge-published' : 'badge-draft'}">${slot.status}</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+    };
+
+    document.getElementById('btn-reset-filters').addEventListener('click', () => {
+      document.getElementById('cal-start-date').value = '';
+      document.getElementById('cal-end-date').value = '';
+      document.getElementById('cal-program').value = '';
+      fetchCalendar();
+    });
+
+    ['cal-start-date', 'cal-end-date', 'cal-program'].forEach(id => {
+      document.getElementById(id).addEventListener('change', fetchCalendar);
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      localStorage.clear();
+      window.location.href = '../login.html';
+    });
+
+    loadPrograms();
+    fetchCalendar();
+  </script>
+  <script src="../scripts/app.js"></script>
+</body>
+</html>

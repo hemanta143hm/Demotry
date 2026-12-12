@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Online Admission Application | Konark Institute of Science and Technology (KIST)</title>
+  <meta name="description" content="Official Online Admission Application for Konark Institute of Science and Technology (KIST), Bhubaneswar. Apply for B.Tech, M.Tech, MBA, and MCA programs.">
+  <link rel="icon" type="image/png" href="assets/images/branding/kist-favicon.png">
+  <link rel="stylesheet" href="styles/style.css">
+  <link rel="stylesheet" href="styles/components.css">
+  <link rel="stylesheet" href="styles/responsive.css">
+  <link rel="stylesheet" href="styles/animations.css">
+</head>
+<body>
+  <!-- Ambient Animated Technology Canvas (Phase 20.2 Animation Engine) -->
+  <canvas id="kist-ambient-canvas" class="kist-ambient-canvas"></canvas>
+
+  <!-- Header & Navigation -->
+  <header class="kist-header">
+    <div class="container header-container">
+      <a href="index.html" class="brand-group">
+        <img data-kist-brand="logo" src="assets/images/branding/kist-logo.png" alt="KIST Logo" class="brand-logo-img kist-brand-logo" width="44" height="44">
+        <div class="brand-text-block">
+          <span class="brand-title">Konark Institute of Science and Technology</span>
+          <span class="brand-location">KIST • Admissions Gateway 2026-27</span>
+        </div>
+      </a>
+
+      <!-- Mobile Nav Hamburger -->
+      <button class="mobile-nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
+        ☰
+      </button>
+
+      <nav>
+        <ul class="nav-menu">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="index.html#programs" class="nav-link">Programs</a></li>
+          <li><a href="admission.html" class="nav-link active">Admission</a></li>
+          <li><a href="index.html#contact" class="nav-link">Contact</a></li>
+          <li>
+            <a href="login.html" class="btn btn-sm btn-outline-primary" style="margin-left: 0.5rem;">Student/Faculty Login</a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="main-content" style="position: relative; z-index: 1; padding: 2.5rem 0 4rem;">
+    <div class="container" style="max-width: 860px;">
+      
+      <!-- Top Hero Header -->
+      <div class="kist-hero-stagger-1 text-center" style="text-align: center; margin-bottom: 2rem;">
+        <div class="kist-scale-in" style="display: inline-flex; align-items: center; gap: 0.5rem; background-color: var(--bg-surface); padding: 0.375rem 0.875rem; border-radius: var(--radius-full); border: 1px solid var(--border-color); font-size: 0.8125rem; font-weight: 700; color: #0284c7; margin-bottom: 1rem; box-shadow: var(--shadow-sm);">
+          🎓 Admissions Open for Academic Year 2026–2027 • AICTE Approved • BPUT Affiliated
+        </div>
+        <h1 class="kist-fade-in" style="font-size: 2.25rem; color: var(--text-main); margin-bottom: 0.5rem;">
+          KIST Online Admission Application
+        </h1>
+        <p class="kist-slide-up" style="color: var(--text-muted); font-size: 1.05rem; max-width: 650px; margin: 0 auto;">
+          Begin your journey in engineering, technology, and management. Fill out this official application form to apply directly. No account registration is required.
+        </p>
+      </div>
+
+      <!-- Application Card Form -->
+      <div id="admission-form-card" class="card kist-scale-in" style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); overflow: hidden; padding: 2.25rem;">
+        
+        <!-- Info Banner -->
+        <div style="display: flex; align-items: flex-start; gap: 0.875rem; background: rgba(2, 132, 199, 0.08); border: 1px solid rgba(2, 132, 199, 0.25); border-radius: var(--radius-md); padding: 1rem 1.25rem; margin-bottom: 2rem;">
+          <span style="font-size: 1.5rem; line-height: 1;">ℹ️</span>
+          <div style="font-size: 0.875rem; color: var(--text-main);">
+            <strong>Public Application Notice:</strong> Anyone may apply for admission without logging in. All information submitted is saved securely and reviewed directly by the KIST Office of Admissions. Applying does not automatically create a student account.
+          </div>
+        </div>
+
+        <!-- Alert Container -->
+        <div id="admission-alert" style="display: none; padding: 1rem; border-radius: var(--radius-md); margin-bottom: 1.5rem; font-size: 0.875rem; font-weight: 600;"></div>
+
+        <!-- Form Elements -->
+        <form id="admission-form" novalidate>
+          
+          <!-- Step 1: Personal Details -->
+          <div style="margin-bottom: 2rem;">
+            <h3 style="font-size: 1.15rem; color: #0284c7; border-bottom: 2px solid rgba(2, 132, 199, 0.2); padding-bottom: 0.5rem; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.5rem;">
+              <span>1. Applicant Personal Information</span>
+            </h3>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem;">
+              <div class="form-group">
+                <label for="fullName" style="display: block; font-weight: 600; font-size: 0.875rem; margin-bottom: 0.35rem;">
+                  Full Name <span style="color: #ef4444;">*</span>
+                </label>
+                <input type="text" id="fullName" class="form-control kist-input-glow" placeholder="e.g. Rahul Sharma" required maxlength="120" style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-main); color: var(--text-main);">
+              </div>
+
+              <div class="form-group">
+                <label for="email" style="display: block; font-weight: 600; font-size: 0.875rem; margin-bottom: 0.35rem;">
+                  Email Address <span style="color: #ef4444;">*</span>
+                </label>
+                <input type="email" id="email" class="form-control kist-input-glow" placeholder="e.g. rahul.sharma@example.com" required style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-main); color: var(--text-main);">
+              </div>
+
+              <div class="form-group">
+                <label for="phone" style="display: block; font-weight: 600; font-size: 0.875rem; margin-bottom: 0.35rem;">
+                  Mobile Phone Number <span style="color: #ef4444;">*</span>
+                </label>
+                <input type="tel" id="phone" class="form-control kist-input-glow" placeholder="e.g. +91 9876543210" required maxlength="20" style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-main); color: var(--text-main);">
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.25rem; margin-top: 1rem;">
+              <div class="form-group">
+                <label for="dateOfBirth" style="display: block; font-weight: 600; font-size: 0.875rem; margin-bottom: 0.35rem;">Date of Birth</label>
+                <input type="date" id="dateOfBirth" class="form-control kist-input-glow" style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-main); color: var(--text-main);">
+              </div>
+
+              <div class="form-group">
+                <label for="gender" style="display: block; font-weight: 600; font-size: 0.875rem; margin-bottom: 0.35rem;">Gender</label>
+                <select id="gender" class="form-control kist-input-glow" style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-main); color: var(--text-main);">
+                  <option value="">-- Select Gender --</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="guardianName" style="display: block; font-weight: 600; font-size: 0.875rem; margin-bottom: 0.35rem;">Guardian / Parent Name</label>
+                <input type="text" id="guardianName" class="form-control kist-input-glow" placeholder="e.g. Rajesh Sharma" style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-main); color: var(--text-main);">
+              </div>
+
+              <div class="form-group">
+                <label for="guardianPhone" style="display: block; font-weight: 600; font-size: 0.875rem; margin-bottom: 0.35rem;">Guardian Mobile Phone</label>
+                <input type="tel" id="guardianPhone" class="form-control kist-input-glow" placeholder="e.g. +91 9437012345" style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-main); color: var(--text-main);">
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2: Academic Program Selection -->
+          <div style="margin-bottom: 2rem;">
+            <h3 style="font-size: 1.15rem; color: #0284c7; border-bottom: 2px solid rgba(2, 132, 199, 0.2); padding-bottom: 0.5rem; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.5rem;">
+              <span>2. Program & Branch Preference</span>
+            </h3>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem;">
+              <div class="form-group">
+                <label for="program" style="display: block; font-weight: 600; font-size: 0.875rem; margin-bottom: 0.35rem;">
+                  Degree Program <span style="color: #ef4444;">*</span>
+                </label>
+                <select id="program" class="form-control kist-input-glow" required style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-main); color: var(--text-main);">
+                  <option value="">-- Choose Program --</option>
+                  <option value="B.Tech" selected>B.Tech — Bachelor of Technology (4 Years)</option>
+                  <option value="M.Tech">M.Tech — Master of Technology (2 Years)</option>
+                  <option value="MBA">MBA — Master of Business Administration (2 Years)</option>
+                  <option value="MCA">MCA — Master of Computer Applications (2 Years)</option>
+                  <option value="Diploma">Diploma in Engineering (3 Years / Lateral)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="branch" style="display: block; font-weight: 600; font-size: 0.875rem; margin-bottom: 0.35rem;">
+                  Branch / Specialization <span style="color: #ef4444;">*</span>
+                </label>
+                <select id="branch" class="form-control kist-input-glow" required style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-main); color: var(--text-main);">
+                  <option value="">-- Choose Branch --</option>
+                  <option value="Computer Science & Engineering (CSE)" selected>Computer Science & Engineering (CSE)</option>
+                  <option value="Artificial Intelligence & Machine Learning (AI & ML)">Artificial Intelligence & Machine Learning (AI & ML)</option>
+                  <option value="Electronics & Telecommunication Engineering (ETC)">Electronics & Telecommunication Engineering (ETC)</option>
+                  <option value="Mechanical Engineering (ME)">Mechanical Engineering (ME)</option>
+                  <option value="Civil Engineering (CE)">Civil Engineering (CE)</option>
+                  <option value="Electrical Engineering (EE)">Electrical Engineering (EE)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 3: Academic Qualifications & Entrance Details -->
+          <div style="margin-bottom: 2rem;">
+            <h3 style="font-size: 1.15rem; color: #0284c7; border-bottom: 2px solid rgba(2, 132, 199, 0.2); padding-bottom: 0.5rem; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.5rem;">
+              <span>3. Academic Background & Entrance Exam</span>
+            </h3>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1.25rem;">
+              <div class="form-group">
+                <label for="tenthPercentage" style="display: block; font-weight: 600; font-size: 0.875rem; margin-bottom: 0.35rem;">
+                  10th (Matriculation) %
+                </label>
+                <input type="number" id="tenthPercentage" min="0" max="100" step="0.01" placeholder="e.g. 84.5" class="form-control kist-input-glow" style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-main); color: var(--text-main);">
+              </div>
+
+              <div class="form-group">
+                <label for="twelfthPercentage" style="display: block; font-weight: 600; font-size: 0.875rem; margin-bottom: 0.35rem;">
+                  12th / +2 Science %
+                </label>
+                <input type="number" id="twelfthPercentage" min="0" max="100" step="0.01" placeholder="e.g. 82.0" class="form-control kist-input-glow" style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-main); color: var(--text-main);">
+              </div>
+
+              <div class="form-group">
+                <label for="entranceExam" style="display: block; font-weight: 600; font-size: 0.875rem; margin-bottom: 0.35rem;">
+                  Entrance Exam
+                </label>
+                <select id="entranceExam" class="form-control kist-input-glow" style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-main); color: var(--text-main);">
+                  <option value="None">None / Direct Admission</option>
+                  <option value="JEE Main">JEE Main</option>
+                  <option value="OJEE">OJEE (Odisha JEE)</option>
+                  <option value="GATE">GATE (for M.Tech)</option>
+                  <option value="MAT / CAT / OJEE-MBA">MAT / CAT / OJEE-MBA</option>
+                  <option value="Other">Other State Entrance</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="entranceScore" style="display: block; font-weight: 600; font-size: 0.875rem; margin-bottom: 0.35rem;">
+                  Entrance Score / Rank
+                </label>
+                <input type="text" id="entranceScore" placeholder="e.g. Rank 14205" class="form-control kist-input-glow" style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-main); color: var(--text-main);">
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 4: Permanent Address -->
+          <div style="margin-bottom: 2rem;">
+            <h3 style="font-size: 1.15rem; color: #0284c7; border-bottom: 2px solid rgba(2, 132, 199, 0.2); padding-bottom: 0.5rem; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.5rem;">
+              <span>4. Permanent Address</span>
+            </h3>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.25rem;">
+              <div class="form-group">
+                <label for="city" style="display: block; font-weight: 600; font-size: 0.875rem; margin-bottom: 0.35rem;">City / District</label>
+                <input type="text" id="city" placeholder="e.g. Bhubaneswar" class="form-control kist-input-glow" style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-main); color: var(--text-main);">
+              </div>
+
+              <div class="form-group">
+                <label for="state" style="display: block; font-weight: 600; font-size: 0.875rem; margin-bottom: 0.35rem;">State</label>
+                <input type="text" id="state" placeholder="e.g. Odisha" class="form-control kist-input-glow" style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-main); color: var(--text-main);">
+              </div>
+
+              <div class="form-group">
+                <label for="pincode" style="display: block; font-weight: 600; font-size: 0.875rem; margin-bottom: 0.35rem;">Pincode</label>
+                <input type="text" id="pincode" placeholder="e.g. 751024" maxlength="10" class="form-control kist-input-glow" style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-main); color: var(--text-main);">
+              </div>
+            </div>
+          </div>
+
+          <!-- Submit Button & Disclaimer -->
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 1rem; margin-top: 2rem;">
+            <button type="submit" id="btn-submit-admission" class="btn btn-lg btn-primary kist-btn-interactive kist-button-ripple" style="padding: 0.85rem 3rem; font-size: 1.05rem; font-weight: 700; border-radius: var(--radius-full); box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);">
+              🚀 Submit Admission Application
+            </button>
+            <p style="font-size: 0.8125rem; color: var(--text-muted); text-align: center; max-width: 500px; margin: 0;">
+              By submitting this form, you confirm that all details provided are accurate to the best of your knowledge. KIST will not share your data with third parties.
+            </p>
+          </div>
+
+        </form>
+      </div>
+
+      <!-- Success Confirmation Receipt View (Hidden by default) -->
+      <div id="admission-success-card" class="card kist-scale-in" style="display: none; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); padding: 3rem 2rem; text-align: center;">
+        <div class="kist-success-pop" style="width: 72px; height: 72px; border-radius: 50%; background: rgba(16, 185, 129, 0.15); border: 2px solid #10b981; display: inline-flex; align-items: center; justify-content: center; font-size: 2.25rem; color: #10b981; margin-bottom: 1.25rem;">
+          ✓
+        </div>
+        <h2 style="font-size: 1.75rem; color: var(--text-main); margin-bottom: 0.5rem;">
+          Application Submitted Successfully!
+        </h2>
+        <p style="color: var(--text-muted); font-size: 1rem; max-width: 600px; margin: 0 auto 1.5rem;">
+          Thank you for applying to Konark Institute of Science and Technology. Your admission application has been registered in the KIST admissions repository.
+        </p>
+
+        <!-- Reference Box -->
+        <div style="background: rgba(2, 132, 199, 0.06); border: 2px dashed rgba(2, 132, 199, 0.35); border-radius: var(--radius-md); padding: 1.5rem; max-width: 540px; margin: 0 auto 2rem; text-align: left;">
+          <div style="font-size: 0.8125rem; font-weight: 700; color: #0284c7; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.35rem;">
+            Official Application Reference ID
+          </div>
+          <div id="receipt-application-id" style="font-size: 1.65rem; font-weight: 800; font-family: monospace; color: var(--text-main); margin-bottom: 0.75rem; letter-spacing: 0.05em;">
+            ADM-2026-XXXXX
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; font-size: 0.875rem;">
+            <div><strong>Candidate:</strong> <span id="receipt-candidate-name">-</span></div>
+            <div><strong>Program:</strong> <span id="receipt-program">-</span></div>
+            <div><strong>Branch:</strong> <span id="receipt-branch">-</span></div>
+            <div><strong>Date:</strong> <span id="receipt-date">-</span></div>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
+          <a href="index.html" class="btn btn-primary kist-btn-interactive">
+            Return to College Home
+          </a>
+          <button onclick="window.print()" class="btn btn-outline kist-btn-interactive">
+            🖨️ Print Application Receipt
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="kist-footer" style="margin-top: 3rem;">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>KIST Admissions Office</h4>
+          <p>Admissions Helpline: +91 674 2490964 / 2490965<br>Email: admissions@kist.ac.in<br>Post: Jatni, Bhubaneswar, Odisha - 752050</p>
+        </div>
+        <div class="footer-col">
+          <h4>Portal Links</h4>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="index.html#programs">Programs</a></li>
+            <li><a href="login.html">Login Portal</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div>© 2026 Konark Institute of Science and Technology (KIST). All rights reserved.</div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="scripts/api.js"></script>
+  <script src="config/brand.js"></script>
+  <script src="scripts/brand.js"></script>
+  <script src="scripts/animations.js"></script>
+  <script src="scripts/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const form = document.getElementById('admission-form');
+      const formCard = document.getElementById('admission-form-card');
+      const successCard = document.getElementById('admission-success-card');
+      const alertBox = document.getElementById('admission-alert');
+      const submitBtn = document.getElementById('btn-submit-admission');
+
+      function showAlert(msg, isError = true) {
+        alertBox.style.display = 'block';
+        alertBox.style.backgroundColor = isError ? '#fee2e2' : '#d1fae5';
+        alertBox.style.color = isError ? '#b91c1c' : '#065f46';
+        alertBox.style.border = `1px solid ${isError ? '#fca5a5' : '#6ee7b7'}`;
+        alertBox.textContent = msg;
+        alertBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        alertBox.style.display = 'none';
+
+        const fullName = document.getElementById('fullName').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        const program = document.getElementById('program').value;
+        const branch = document.getElementById('branch').value;
+
+        if (!fullName) {
+          showAlert('Please enter your full name.');
+          if (window.KistAnimations) window.KistAnimations.triggerErrorShake(formCard);
+          return;
+        }
+
+        if (!email) {
+          showAlert('Please enter your email address.');
+          if (window.KistAnimations) window.KistAnimations.triggerErrorShake(formCard);
+          return;
+        }
+
+        if (!phone) {
+          showAlert('Please enter your mobile phone number.');
+          if (window.KistAnimations) window.KistAnimations.triggerErrorShake(formCard);
+          return;
+        }
+
+        if (!program) {
+          showAlert('Please select a degree program.');
+          if (window.KistAnimations) window.KistAnimations.triggerErrorShake(formCard);
+          return;
+        }
+
+        if (!branch) {
+          showAlert('Please select a branch or specialization.');
+          if (window.KistAnimations) window.KistAnimations.triggerErrorShake(formCard);
+          return;
+        }
+
+        const payload = {
+          fullName,
+          email,
+          phone,
+          dateOfBirth: document.getElementById('dateOfBirth').value,
+          gender: document.getElementById('gender').value,
+          guardianName: document.getElementById('guardianName').value.trim(),
+          guardianPhone: document.getElementById('guardianPhone').value.trim(),
+          program,
+          branch,
+          tenthPercentage: document.getElementById('tenthPercentage').value,
+          twelfthPercentage: document.getElementById('twelfthPercentage').value,
+          entranceExam: document.getElementById('entranceExam').value,
+          entranceScore: document.getElementById('entranceScore').value.trim(),
+          city: document.getElementById('city').value.trim(),
+          state: document.getElementById('state').value.trim(),
+          pincode: document.getElementById('pincode').value.trim(),
+        };
+
+        if (window.KistAnimations) {
+          window.KistAnimations.setButtonLoading(submitBtn, true);
+        } else {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Submitting...';
+        }
+
+        try {
+          const res = await fetch('/api/admission/apply', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(payload),
+          });
+
+          const data = await res.json();
+
+          if (window.KistAnimations) {
+            window.KistAnimations.setButtonLoading(submitBtn, false, '🚀 Submit Admission Application');
+          } else {
+            submitBtn.disabled = false;
+            submitBtn.textContent = '🚀 Submit Admission Application';
+          }
+
+          if (res.ok && data.success) {
+            formCard.style.display = 'none';
+            successCard.style.display = 'block';
+
+            document.getElementById('receipt-application-id').textContent = data.applicationId || 'ADM-2026-SUCCESS';
+            document.getElementById('receipt-candidate-name').textContent = fullName;
+            document.getElementById('receipt-program').textContent = program;
+            document.getElementById('receipt-branch').textContent = branch;
+            document.getElementById('receipt-date').textContent = new Date().toLocaleDateString();
+
+            if (window.KistAnimations) {
+              window.KistAnimations.triggerSuccess(successCard);
+            }
+            successCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          } else {
+            showAlert(data.message || 'Submission failed. Please check your details and try again.');
+            if (window.KistAnimations) {
+              window.KistAnimations.triggerErrorShake(formCard);
+            }
+          }
+        } catch (err) {
+          console.error('Submission error:', err);
+          if (window.KistAnimations) {
+            window.KistAnimations.setButtonLoading(submitBtn, false, '🚀 Submit Admission Application');
+            window.KistAnimations.triggerErrorShake(formCard);
+          } else {
+            submitBtn.disabled = false;
+            submitBtn.textContent = '🚀 Submit Admission Application';
+          }
+          showAlert('Network or server error while submitting. Please check your connection and try again.');
+        }
+      });
+    });
+  </script>
+</body>
+</html>

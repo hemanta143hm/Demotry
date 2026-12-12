@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs>
+    <linearGradient id="kistGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b2545" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+  </defs>
+  <!-- Background Shield/Badge -->
+  <rect width="100" height="100" rx="20" fill="url(#kistGrad)" />
+  
+  <!-- Konark Chakra Ring -->
+  <circle cx="50" cy="50" r="32" fill="none" stroke="#f59e0b" stroke-width="2.5" />
+  <circle cx="50" cy="50" r="26" fill="none" stroke="#f59e0b" stroke-width="1.5" />
+  
+  <!-- Sun Rays / Spokes -->
+  <path d="M50 18 L50 24 M50 76 L50 82 M18 50 L24 50 M76 50 L82 50 M28 28 L32 32 M68 68 L72 72 M28 72 L32 68 M68 32 L72 28" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" />
+  
+  <!-- Graduation Cap -->
+  <polygon points="50,33 68,42 50,51 32,42" fill="#ffffff" />
+  <polygon points="41,46 41,53 59,53 59,46 50,51" fill="#e2e8f0" />
+  <line x1="66" y1="43" x2="70" y2="54" stroke="#f59e0b" stroke-width="1.8" stroke-linecap="round" />
+  
+  <!-- Open Book Base -->
+  <path d="M35 60 C40 58 46 59 50 62 C54 59 60 58 65 60 L65 69 C60 67 54 68 50 71 C46 68 40 67 35 69 Z" fill="#ffffff" />
+  <line x1="50" y1="62" x2="50" y2="71" stroke="#0284c7" stroke-width="1.5" />
+</svg>

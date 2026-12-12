@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Internships | Student Portal | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .internship-card {
+      background: var(--bg-card, #ffffff);
+      border: 1px solid var(--border-color, #e2e8f0);
+      border-radius: var(--radius-md, 8px);
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .internship-card:hover {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.75rem;
+      margin: 1rem 0;
+      background: #f8fafc;
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+    .badge-status {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .status-PLANNED { background: #e0e7ff; color: #3730a3; }
+    .status-ONGOING { background: #fef3c7; color: #92400e; }
+    .status-COMPLETED { background: #dcfce7; color: #166534; }
+    .status-ARCHIVED { background: #f1f5f9; color: #475569; }
+
+    .verify-PENDING { background: #fef3c7; color: #92400e; }
+    .verify-VERIFIED { background: #dcfce7; color: #166534; }
+    .verify-REJECTED { background: #fee2e2; color: #991b1b; }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Student Portal</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="profile.html" class="sidebar-link">
+            <span class="sidebar-icon">👤</span>
+            <span>My Profile</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="academic.html" class="sidebar-link">
+            <span class="sidebar-icon">🏛️</span>
+            <span>Academic Info</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="subjects.html" class="sidebar-link">
+            <span class="sidebar-icon">📚</span>
+            <span>My Subjects</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="materials.html" class="sidebar-link">
+            <span class="sidebar-icon">📁</span>
+            <span>Study Materials</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="assignments.html" class="sidebar-link">
+            <span class="sidebar-icon">📝</span>
+            <span>My Assignments</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="projects.html" class="sidebar-link">
+            <span class="sidebar-icon">💡</span>
+            <span>My Projects</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="internships.html" class="sidebar-link active">
+            <span class="sidebar-icon">💼</span>
+            <span>My Internships</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 12</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="attendance.html" class="sidebar-link">
+            <span class="sidebar-icon">📅</span>
+            <span>Attendance</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="exam-schedule.html" class="sidebar-link">
+            <span class="sidebar-icon">🗓️</span>
+            <span>Exam Schedule</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="marks.html" class="sidebar-link">
+            <span class="sidebar-icon">✍️</span>
+            <span>My Marks</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="results.html" class="sidebar-link">
+            <span class="sidebar-icon">🏆</span>
+            <span>Results</span>
+          </a>
+        </li>
+        <li class="sidebar-item" style="margin-top: 2rem;">
+          <a href="#" class="sidebar-link" id="logout-btn" style="color: var(--kist-danger, #ef4444);">
+            <span class="sidebar-icon">🚪</span>
+            <span>Logout</span>
+          </a>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="portal-main">
+      <header class="portal-header">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; width: 100%;">
+          <div style="display: flex; align-items: center; gap: 1rem;">
+            <button class="mobile-nav-toggle" id="mobile-sidebar-toggle" aria-label="Toggle Sidebar">☰</button>
+            <div>
+              <h1 class="page-title" style="margin-bottom: 0.25rem;">My Internships</h1>
+              <p class="text-muted" style="font-size: 0.875rem;">Track industry experience, certificates, and institutional verification</p>
+            </div>
+          </div>
+          <div>
+            <a href="add-internship.html" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.5rem;">
+              <span>+</span> Add Internship
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <main class="portal-content">
+        <!-- Filter and Summary Bar -->
+        <div class="card" style="margin-bottom: 1.5rem; padding: 1rem 1.25rem;">
+          <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; justify-content: space-between;">
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+              <select id="filter-status" class="form-control" style="width: auto; font-size: 0.875rem;">
+                <option value="">All Statuses</option>
+                <option value="PLANNED">Planned</option>
+                <option value="ONGOING">Ongoing</option>
+                <option value="COMPLETED">Completed</option>
+                <option value="ARCHIVED">Archived</option>
+              </select>
+              <select id="filter-verification" class="form-control" style="width: auto; font-size: 0.875rem;">
+                <option value="">All Verification</option>
+                <option value="PENDING">Pending Verification</option>
+                <option value="VERIFIED">Verified</option>
+                <option value="REJECTED">Rejected</option>
+              </select>
+            </div>
+            <div id="internship-count" style="font-size: 0.875rem; font-weight: 600; color: #64748b;">
+              Loading internships...
+            </div>
+          </div>
+        </div>
+
+        <!-- Internship List Container -->
+        <div id="internships-container">
+          <div style="text-align: center; padding: 3rem 1rem; color: #64748b;">
+            <p>Loading your internships...</p>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../scripts/auth.js"></script>
+  <script src="../scripts/step9-cloudflare-compat.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const token = localStorage.getItem('token');
+      const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+      if (!token || user.role !== 'STUDENT') {
+        window.location.href = '../login.html';
+        return;
+      }
+
+      // Sidebar mobile toggle
+      const sidebarToggle = document.getElementById('mobile-sidebar-toggle');
+      const sidebar = document.getElementById('portal-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (sidebarToggle && sidebar && backdrop) {
+        sidebarToggle.addEventListener('click', () => {
+          sidebar.classList.toggle('open');
+          backdrop.classList.toggle('open');
+        });
+        backdrop.addEventListener('click', () => {
+          sidebar.classList.remove('open');
+          backdrop.classList.remove('open');
+        });
+      }
+
+      // Logout
+      const logoutBtn = document.getElementById('logout-btn');
+      if (logoutBtn) {
+        logoutBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          localStorage.removeItem('token');
+          localStorage.removeItem('user');
+          window.location.href = '../login.html';
+        });
+      }
+
+      let allInternships = [];
+
+      async function loadInternships() {
+        const container = document.getElementById('internships-container');
+        const countEl = document.getElementById('internship-count');
+        const statusFilter = document.getElementById('filter-status').value;
+        const verifyFilter = document.getElementById('filter-verification').value;
+
+        try {
+          let url = '/api/internships/my';
+          const params = new URLSearchParams();
+          if (statusFilter) params.append('status', statusFilter);
+          if (verifyFilter) params.append('verificationStatus', verifyFilter);
+          if (params.toString()) url += `?${params.toString()}`;
+
+          const res = await fetch(url, {
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+          const data = await res.json();
+
+          if (!res.ok) throw new Error(data.message || 'Failed to load internships');
+
+          allInternships = data.internships || [];
+          countEl.textContent = `${allInternships.length} Internship${allInternships.length === 1 ? '' : 's'}`;
+
+          if (allInternships.length === 0) {
+            container.innerHTML = `
+              <div class="card" style="text-align: center; padding: 3rem 1rem; color: #64748b;">
+                <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">💼</div>
+                <h3 style="margin-bottom: 0.5rem; font-size: 1.1rem; color: #334155;">No internships found</h3>
+                <p style="font-size: 0.875rem; margin-bottom: 1.25rem;">You have not registered any internships matching this criteria.</p>
+                <a href="add-internship.html" class="btn btn-primary btn-sm">+ Add Your First Internship</a>
+              </div>
+            `;
+            return;
+          }
+
+          container.innerHTML = allInternships.map(item => {
+            const facultyMentor = item.mentorFacultyId ? escapeHtml(item.mentorFacultyId.name) : '<span style="color: #94a3b8;">Unassigned</span>';
+            const companyLink = item.companyWebsite ? `<a href="${escapeHtml(item.companyWebsite)}" target="_blank" rel="noopener noreferrer" style="color: #4f46e5; text-decoration: underline;">🌐 Website</a>` : '';
+
+            return `
+              <div class="internship-card">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap;">
+                  <div>
+                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+                      <span style="font-size: 0.8rem; font-weight: 700; color: #4338ca; background: #e0e7ff; padding: 2px 6px; border-radius: 4px;">${escapeHtml(item.internshipId)}</span>
+                      <span class="badge-status status-${item.status}">${escapeHtml(item.status)}</span>
+                      <span class="badge-status verify-${item.verificationStatus}">Verification: ${escapeHtml(item.verificationStatus)}</span>
+                    </div>
+                    <h3 style="margin: 0.25rem 0 0.15rem 0; font-size: 1.15rem; color: #1e293b;">${escapeHtml(item.role)} at ${escapeHtml(item.companyName)}</h3>
+                    <div style="font-size: 0.85rem; color: #64748b; margin-bottom: 0.5rem;">Domain: <strong>${escapeHtml(item.domain)}</strong> &bull; Location: ${escapeHtml(item.location || 'Remote/TBD')} ${companyLink ? `&bull; ${companyLink}` : ''}</div>
+                  </div>
+                  <div style="display: flex; gap: 0.5rem;">
+                    <a href="internship-details.html?id=${item._id}" class="btn btn-outline btn-sm">View Details</a>
+                    ${item.status !== 'ARCHIVED' ? `<button onclick="archiveInternship('${item._id}')" class="btn btn-sm" style="color: #64748b; border: 1px solid #cbd5e1;">Archive</button>` : ''}
+                  </div>
+                </div>
+
+                <div class="meta-grid">
+                  <div><strong>Type:</strong> ${escapeHtml(item.internshipType)}</div>
+                  <div><strong>Duration:</strong> ${escapeHtml(item.duration || 'N/A')}</div>
+                  <div><strong>Timeline:</strong> ${item.startDate ? new Date(item.startDate).toLocaleDateString() : ''} &rarr; ${item.endDate ? new Date(item.endDate).toLocaleDateString() : ''}</div>
+                  <div><strong>Faculty Mentor:</strong> ${facultyMentor}</div>
+                </div>
+
+                ${item.verificationRemarks ? `
+                  <div style="margin-top: 0.75rem; background: ${item.verificationStatus === 'VERIFIED' ? '#ecfdf5' : '#fff1f2'}; border-left: 3px solid ${item.verificationStatus === 'VERIFIED' ? '#10b981' : '#f43f5e'}; padding: 0.5rem 0.75rem; border-radius: 4px; font-size: 0.85rem; color: ${item.verificationStatus === 'VERIFIED' ? '#065f46' : '#9f1239'};">
+                    <strong>Admin Verification Remarks:</strong> ${escapeHtml(item.verificationRemarks)}
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('');
+
+        } catch (err) {
+          container.innerHTML = `
+            <div class="card" style="padding: 1.5rem; text-align: center; color: #ef4444;">
+              <p>Error loading internships: ${escapeHtml(err.message)}</p>
+              <button onclick="location.reload()" class="btn btn-primary btn-sm" style="margin-top: 0.5rem;">Retry</button>
+            </div>
+          `;
+        }
+      }
+
+      window.archiveInternship = async function(id) {
+        if (!confirm('Are you sure you want to archive this internship? It will remain in academic records.')) return;
+        try {
+          const res = await fetch(`/api/internships/${id}`, {
+            method: 'DELETE',
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.message || 'Failed to archive');
+          loadInternships();
+        } catch (e) {
+          alert('Error: ' + e.message);
+        }
+      };
+
+      function escapeHtml(str) {
+        if (!str) return '';
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      document.getElementById('filter-status').addEventListener('change', loadInternships);
+      document.getElementById('filter-verification').addEventListener('change', loadInternships);
+
+      loadInternships();
+    });
+  </script>
+  <script src="../scripts/app.js"></script>
+</body>
+</html>

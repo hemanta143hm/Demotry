@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mark Attendance | Faculty Portal | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .status-btn-group {
+      display: inline-flex;
+      background: var(--bg-tertiary, #f1f5f9);
+      border-radius: var(--radius-sm, 6px);
+      padding: 3px;
+      gap: 4px;
+    }
+    .status-opt-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border-radius: 4px;
+      cursor: pointer;
+      min-height: 38px;
+      min-width: 65px;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .status-opt-btn:hover {
+      background: rgba(0,0,0,0.05);
+    }
+    .status-opt-btn.active-present {
+      background: #10b981 !important;
+      color: #ffffff !important;
+      box-shadow: 0 1px 3px rgba(16, 185, 129, 0.3);
+    }
+    .status-opt-btn.active-absent {
+      background: #ef4444 !important;
+      color: #ffffff !important;
+      box-shadow: 0 1px 3px rgba(239, 68, 68, 0.3);
+    }
+    .status-opt-btn.active-late {
+      background: #f59e0b !important;
+      color: #ffffff !important;
+      box-shadow: 0 1px 3px rgba(245, 158, 11, 0.3);
+    }
+    .status-opt-btn.active-excused {
+      background: #6366f1 !important;
+      color: #ffffff !important;
+      box-shadow: 0 1px 3px rgba(99, 102, 241, 0.3);
+    }
+    .sticky-attendance-footer {
+      position: sticky;
+      bottom: 0;
+      background: var(--bg-card, #ffffff);
+      border-top: 2px solid var(--border-color, #e2e8f0);
+      padding: 1rem 1.5rem;
+      box-shadow: 0 -4px 12px rgba(0,0,0,0.08);
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      border-radius: var(--radius-md, 8px);
+      margin-top: 1.5rem;
+    }
+    .attendance-stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      background: var(--bg-secondary, #f8fafc);
+      border: 1px solid var(--border-color, #e2e8f0);
+    }
+    .roster-card {
+      margin-top: 1.5rem;
+    }
+    .touch-target {
+      min-height: 44px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Faculty Portal</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="profile.html" class="sidebar-link">
+            <span class="sidebar-icon">👤</span>
+            <span>My Profile</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="subjects.html" class="sidebar-link">
+            <span class="sidebar-icon">📚</span>
+            <span>My Subjects</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="classes.html" class="sidebar-link">
+            <span class="sidebar-icon">🏫</span>
+            <span>My Classes</span>
+          </a>
+        </li>
+        <!-- Phase 9: Attendance Management -->
+        <li class="sidebar-item">
+          <a href="attendance.html" class="sidebar-link active">
+            <span class="sidebar-icon">📝</span>
+            <span>Mark Attendance</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 9</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="attendance-history.html" class="sidebar-link">
+            <span class="sidebar-icon">📅</span>
+            <span>Attendance History</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 9</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="materials.html" class="sidebar-link">
+            <span class="sidebar-icon">📁</span>
+            <span>Study Materials</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="syllabus.html" class="sidebar-link">
+            <span class="sidebar-icon">📖</span>
+            <span>Course Syllabus</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="settings.html" class="sidebar-link">
+            <span class="sidebar-icon">⚙️</span>
+            <span>Settings</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <button class="sidebar-user-card" id="logout-btn" title="Sign Out">
+          <div class="user-avatar" id="nav-user-avatar" style="background-color: var(--primary); color: white;">F</div>
+          <div class="user-info">
+            <div class="user-name" id="nav-user-name">Faculty</div>
+            <div class="user-role" id="nav-user-email">faculty@kist.ac.in</div>
+          </div>
+          <span style="margin-left: auto; font-size: 1.1rem;">🚪</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="portal-main">
+      <header class="portal-topbar">
+        <button class="menu-toggle" id="sidebar-toggle" aria-label="Toggle menu">☰</button>
+        <div class="topbar-title">
+          <h1>Student Attendance Entry</h1>
+          <p class="text-secondary" style="font-size: 0.85rem; margin-top: 0.2rem;">
+            Record class session attendance for your assigned subjects and sections
+          </p>
+        </div>
+        <div class="topbar-actions" style="margin-left: auto; display: flex; gap: 0.5rem;">
+          <a href="attendance-history.html" class="btn btn-secondary btn-sm">
+            📅 View History
+          </a>
+        </div>
+      </header>
+
+      <div class="portal-content">
+        <!-- Notification Alert -->
+        <div id="alert-box" style="display: none; margin-bottom: 1.25rem;"></div>
+
+        <!-- Class & Date Selection Card -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">1. Select Assigned Class & Date</h2>
+          </div>
+          <div class="card-body">
+            <form id="class-select-form">
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem;">
+                <!-- Teaching Assignment Dropdown -->
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label class="form-label" for="select-assignment">Assigned Class / Subject <span style="color:red;">*</span></label>
+                  <select id="select-assignment" class="form-control touch-target" required>
+                    <option value="">-- Loading Assigned Classes... --</option>
+                  </select>
+                  <span class="form-text" style="font-size: 0.75rem; color: var(--text-secondary);">
+                    Shows only active assignments allocated to your faculty profile
+                  </span>
+                </div>
+
+                <!-- Attendance Date -->
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label class="form-label" for="input-date">Attendance Date <span style="color:red;">*</span></label>
+                  <input type="date" id="input-date" class="form-control touch-target" required>
+                  <span class="form-text" style="font-size: 0.75rem; color: var(--text-secondary);">
+                    Defaults to today. Future dates are strictly restricted.
+                  </span>
+                </div>
+
+                <!-- Load Students Button -->
+                <div class="form-group" style="margin-bottom: 0; display: flex; align-items: flex-end;">
+                  <button type="submit" id="btn-load-roster" class="btn btn-primary touch-target" style="width: 100%;">
+                    👥 Load Student Roster
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Session Status Banner (Dynamic) -->
+        <div id="session-status-banner" style="display: none; margin-top: 1.25rem;" class="alert alert-info">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+            <div id="session-banner-text">
+              <strong>Previously Recorded:</strong> Attendance for this session has already been saved. You can update records below.
+            </div>
+            <span class="badge badge-info" id="session-banner-badge">EDIT MODE</span>
+          </div>
+        </div>
+
+        <!-- Student Attendance Roster Card -->
+        <div class="card roster-card" id="roster-card" style="display: none;">
+          <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+            <div>
+              <h2 class="card-title" id="roster-header-title">Student Attendance Roster</h2>
+              <p class="text-secondary" id="roster-header-sub" style="font-size: 0.8rem; margin-top: 0.2rem;"></p>
+            </div>
+            
+            <!-- Quick Action Controls -->
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <button type="button" class="btn btn-sm btn-secondary" id="btn-mark-all-present" title="Set all to Present">
+                ✅ Mark All Present
+              </button>
+              <button type="button" class="btn btn-sm btn-secondary" id="btn-mark-all-absent" title="Set all to Absent">
+                ❌ Mark All Absent
+              </button>
+              <button type="button" class="btn btn-sm btn-secondary" id="btn-reset-roster" title="Reset Changes">
+                ↺ Reset
+              </button>
+            </div>
+          </div>
+
+          <!-- Roster Table -->
+          <div class="table-container">
+            <table class="data-table" id="roster-table">
+              <thead>
+                <tr>
+                  <th style="width: 60px;">#</th>
+                  <th>Roll No</th>
+                  <th>Student Name</th>
+                  <th>Student ID</th>
+                  <th>Section</th>
+                  <th style="min-width: 280px;">Attendance Status</th>
+                  <th style="min-width: 180px;">Remarks (Optional)</th>
+                </tr>
+              </thead>
+              <tbody id="roster-table-body">
+                <!-- Injected via JavaScript -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Sticky Bottom Summary & Save Bar -->
+          <div class="sticky-attendance-footer">
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
+              <div class="attendance-stat-pill">
+                <span>Total:</span> <span id="stat-total" style="color: var(--text-primary);">0</span>
+              </div>
+              <div class="attendance-stat-pill" style="border-color: #10b981;">
+                <span style="color: #10b981;">Present:</span> <span id="stat-present">0</span>
+              </div>
+              <div class="attendance-stat-pill" style="border-color: #ef4444;">
+                <span style="color: #ef4444;">Absent:</span> <span id="stat-absent">0</span>
+              </div>
+              <div class="attendance-stat-pill" style="border-color: #f59e0b;">
+                <span style="color: #f59e0b;">Late:</span> <span id="stat-late">0</span>
+              </div>
+              <div class="attendance-stat-pill" style="border-color: #6366f1;">
+                <span style="color: #6366f1;">Excused:</span> <span id="stat-excused">0</span>
+              </div>
+              <div class="attendance-stat-pill" style="background: var(--bg-tertiary);">
+                <span>Attendance:</span> <span id="stat-percentage" style="color: var(--primary);">0.00%</span>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 0.75rem;">
+              <button type="button" class="btn btn-primary touch-target" id="btn-save-attendance" style="padding-left: 2rem; padding-right: 2rem;">
+                💾 Save Attendance
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../scripts/auth.js"></script>
+  <script>
+    // Authentication & Access Protection
+    const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+    const userRole = localStorage.getItem('userRole') || sessionStorage.getItem('userRole');
+
+    if (!token || (userRole !== 'TEACHER' && userRole !== 'OWNER')) {
+      window.location.href = '../login.html';
+    }
+
+    // Populate user profile info in sidebar
+    const userName = localStorage.getItem('userName') || 'Faculty Member';
+    const userEmail = localStorage.getItem('userEmail') || 'faculty@kist.ac.in';
+    const navName = document.getElementById('nav-user-name');
+    const navEmail = document.getElementById('nav-user-email');
+    const navAvatar = document.getElementById('nav-user-avatar');
+    if (navName) navName.textContent = userName;
+    if (navEmail) navEmail.textContent = userEmail;
+    if (navAvatar) navAvatar.textContent = userName.charAt(0).toUpperCase();
+
+    // Mobile sidebar toggle
+    const sidebar = document.getElementById('portal-sidebar');
+    const toggleBtn = document.getElementById('sidebar-toggle');
+    const backdrop = document.getElementById('sidebar-backdrop');
+    if (toggleBtn && sidebar && backdrop) {
+      toggleBtn.addEventListener('click', () => {
+        sidebar.classList.toggle('open');
+        backdrop.classList.toggle('active');
+      });
+      backdrop.addEventListener('click', () => {
+        sidebar.classList.remove('open');
+        backdrop.classList.remove('active');
+      });
+    }
+
+    // Logout
+    const logoutBtn = document.getElementById('logout-btn');
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', () => {
+        localStorage.clear();
+        sessionStorage.clear();
+        window.location.href = '../login.html';
+      });
+    }
+
+    // DOM Elements
+    const alertBox = document.getElementById('alert-box');
+    const selectAssignment = document.getElementById('select-assignment');
+    const inputDate = document.getElementById('input-date');
+    const classSelectForm = document.getElementById('class-select-form');
+    const btnLoadRoster = document.getElementById('btn-load-roster');
+    const rosterCard = document.getElementById('roster-card');
+    const rosterTableBody = document.getElementById('roster-table-body');
+    const sessionStatusBanner = document.getElementById('session-status-banner');
+    const sessionBannerText = document.getElementById('session-banner-text');
+    const rosterHeaderTitle = document.getElementById('roster-header-title');
+    const rosterHeaderSub = document.getElementById('roster-header-sub');
+    const btnSaveAttendance = document.getElementById('btn-save-attendance');
+
+    const statTotal = document.getElementById('stat-total');
+    const statPresent = document.getElementById('stat-present');
+    const statAbsent = document.getElementById('stat-absent');
+    const statLate = document.getElementById('stat-late');
+    const statExcused = document.getElementById('stat-excused');
+    const statPercentage = document.getElementById('stat-percentage');
+
+    // State
+    let currentRoster = [];
+    let currentAssignment = null;
+    let isAlreadyMarked = false;
+    let isSessionLocked = false;
+
+    // Set default date to today and configure max date to prevent future selection
+    const todayStr = new Date().toISOString().split('T')[0];
+    inputDate.value = todayStr;
+    inputDate.max = todayStr;
+
+    function showAlert(msg, type = 'danger') {
+      alertBox.className = `alert alert-${type}`;
+      alertBox.textContent = msg;
+      alertBox.style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function hideAlert() {
+      alertBox.style.display = 'none';
+      alertBox.textContent = '';
+    }
+
+    // Load Faculty's Active Teaching Assignments
+    async function loadMyClasses() {
+      try {
+        const res = await fetch('/api/attendance/my-classes', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const json = await res.json();
+        if (!json.success) throw new Error(json.message || 'Failed to load assignments.');
+
+        selectAssignment.innerHTML = '<option value="">-- Choose Assigned Class & Subject --</option>';
+        if (json.data.length === 0) {
+          selectAssignment.innerHTML = '<option value="">No active teaching assignments found</option>';
+          showAlert('You have no active teaching assignments allocated. Contact the Academic Administrator / Owner.', 'warning');
+          btnLoadRoster.disabled = true;
+          return;
+        }
+
+        json.data.forEach(asg => {
+          const prog = asg.programId ? (asg.programId.shortName || asg.programId.name) : 'B.Tech';
+          const branch = asg.branchId ? (asg.branchId.code || asg.branchId.name) : 'CSE';
+          const sem = asg.semesterId ? `Sem ${asg.semesterId.semesterNumber}` : 'Sem';
+          const sub = asg.subjectId ? `${asg.subjectId.subjectName} (${asg.subjectId.subjectCode})` : 'Subject';
+          const sec = asg.section || 'A';
+          const comp = asg.component || 'THEORY';
+
+          const opt = document.createElement('option');
+          opt.value = asg._id;
+          opt.textContent = `[${prog} / ${branch} / ${sem} / Sec ${sec}] - ${sub} (${comp})`;
+          selectAssignment.appendChild(opt);
+        });
+
+        // Check if query params pre-select assignment
+        const urlParams = new URLSearchParams(window.location.search);
+        const preselect = urlParams.get('assignmentId');
+        if (preselect) {
+          selectAssignment.value = preselect;
+          const preDate = urlParams.get('date');
+          if (preDate) inputDate.value = preDate;
+          loadRoster();
+        }
+      } catch (err) {
+        showAlert(err.message, 'danger');
+      }
+    }
+
+    // Load Student Roster
+    async function loadRoster() {
+      hideAlert();
+      const assignmentId = selectAssignment.value;
+      const targetDate = inputDate.value;
+
+      if (!assignmentId) {
+        showAlert('Please choose an assigned class and subject.', 'warning');
+        return;
+      }
+      if (!targetDate) {
+        showAlert('Please select an attendance date.', 'warning');
+        return;
+      }
+
+      btnLoadRoster.disabled = true;
+      btnLoadRoster.textContent = '⏳ Loading Students...';
+
+      try {
+        const res = await fetch(`/api/attendance/roster?assignmentId=${assignmentId}&date=${targetDate}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const json = await res.json();
+        if (!json.success) throw new Error(json.message || 'Failed to fetch class roster.');
+
+        const data = json.data;
+        currentAssignment = data.assignment;
+        isAlreadyMarked = data.isAlreadyMarked;
+        isSessionLocked = data.isSessionLocked;
+        currentRoster = data.students;
+
+        // Render header sub info
+        rosterHeaderTitle.textContent = `Student Attendance Roster (${currentAssignment.subject})`;
+        rosterHeaderSub.textContent = `${currentAssignment.program} | ${currentAssignment.branch} | ${currentAssignment.semester} | Section ${currentAssignment.section} | Date: ${targetDate}`;
+
+        // Show session status banner
+        if (isAlreadyMarked) {
+          sessionStatusBanner.style.display = 'block';
+          if (isSessionLocked) {
+            sessionBannerText.innerHTML = '🔒 <strong>Session Locked:</strong> This attendance session has been locked by administration. Only the Owner can modify records.';
+            btnSaveAttendance.disabled = true;
+            btnSaveAttendance.textContent = '🔒 Session Locked';
+          } else {
+            sessionBannerText.innerHTML = '📝 <strong>Existing Session:</strong> Attendance for this class was previously recorded on this date. You may modify and update below.';
+            btnSaveAttendance.disabled = false;
+            btnSaveAttendance.textContent = '🔄 Update Attendance';
+          }
+        } else {
+          sessionStatusBanner.style.display = 'none';
+          btnSaveAttendance.disabled = false;
+          btnSaveAttendance.textContent = '💾 Save Attendance';
+        }
+
+        renderRosterTable();
+        rosterCard.style.display = 'block';
+        updateStats();
+
+      } catch (err) {
+        showAlert(err.message, 'danger');
+        rosterCard.style.display = 'none';
+      } finally {
+        btnLoadRoster.disabled = false;
+        btnLoadRoster.textContent = '👥 Load Student Roster';
+      }
+    }
+
+    function renderRosterTable() {
+      rosterTableBody.innerHTML = '';
+
+      if (currentRoster.length === 0) {
+        rosterTableBody.innerHTML = `
+          <tr>
+            <td colspan="7" style="text-align: center; padding: 2rem; color: var(--text-secondary);">
+              No active students enrolled in ${currentAssignment.program} ${currentAssignment.branch} ${currentAssignment.semester} Section ${currentAssignment.section}.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      currentRoster.forEach((student, index) => {
+        const tr = document.createElement('tr');
+
+        tr.innerHTML = `
+          <td>${index + 1}</td>
+          <td><strong>${student.rollNumber || '—'}</strong></td>
+          <td>
+            <div style="font-weight: 600;">${student.name}</div>
+            <div style="font-size: 0.75rem; color: var(--text-secondary);">${student.email}</div>
+          </td>
+          <td><code>${student.studentId}</code></td>
+          <td><span class="badge badge-secondary">${student.section}</span></td>
+          <td>
+            <div class="status-btn-group" data-student-id="${student._id}">
+              <button type="button" class="status-opt-btn ${student.status === 'PRESENT' ? 'active-present' : ''}" data-val="PRESENT" ${isSessionLocked ? 'disabled' : ''}>P</button>
+              <button type="button" class="status-opt-btn ${student.status === 'ABSENT' ? 'active-absent' : ''}" data-val="ABSENT" ${isSessionLocked ? 'disabled' : ''}>A</button>
+              <button type="button" class="status-opt-btn ${student.status === 'LATE' ? 'active-late' : ''}" data-val="LATE" ${isSessionLocked ? 'disabled' : ''}>L</button>
+              <button type="button" class="status-opt-btn ${student.status === 'EXCUSED' ? 'active-excused' : ''}" data-val="EXCUSED" ${isSessionLocked ? 'disabled' : ''}>E</button>
+            </div>
+          </td>
+          <td>
+            <input type="text" class="form-control form-control-sm remarks-input" 
+              data-student-id="${student._id}" 
+              value="${student.remarks || ''}" 
+              placeholder="e.g. Leave, Medical"
+              ${isSessionLocked ? 'disabled' : ''}
+              maxlength="500">
+          </td>
+        `;
+
+        rosterTableBody.appendChild(tr);
+      });
+
+      // Bind button group click handlers
+      document.querySelectorAll('.status-btn-group').forEach(group => {
+        group.addEventListener('click', (e) => {
+          const btn = e.target.closest('.status-opt-btn');
+          if (!btn || isSessionLocked) return;
+          const studentId = group.getAttribute('data-student-id');
+          const newStatus = btn.getAttribute('data-val');
+
+          // Update UI buttons in group
+          group.querySelectorAll('.status-opt-btn').forEach(b => {
+            b.classList.remove('active-present', 'active-absent', 'active-late', 'active-excused');
+          });
+          btn.classList.add(`active-${newStatus.toLowerCase()}`);
+
+          // Update in state
+          const studentObj = currentRoster.find(s => s._id === studentId);
+          if (studentObj) {
+            studentObj.status = newStatus;
+          }
+          updateStats();
+        });
+      });
+
+      // Bind remarks input handlers
+      document.querySelectorAll('.remarks-input').forEach(input => {
+        input.addEventListener('change', (e) => {
+          const studentId = e.target.getAttribute('data-student-id');
+          const studentObj = currentRoster.find(s => s._id === studentId);
+          if (studentObj) {
+            studentObj.remarks = e.target.value.trim();
+          }
+        });
+      });
+    }
+
+    function updateStats() {
+      let present = 0;
+      let absent = 0;
+      let late = 0;
+      let excused = 0;
+
+      currentRoster.forEach(s => {
+        if (s.status === 'PRESENT') present++;
+        else if (s.status === 'ABSENT') absent++;
+        else if (s.status === 'LATE') late++;
+        else if (s.status === 'EXCUSED') excused++;
+      });
+
+      const total = currentRoster.length;
+      const attended = present + late;
+      const totalApplicable = present + late + absent;
+      const percentage = totalApplicable > 0 ? ((attended / totalApplicable) * 100).toFixed(2) : '0.00';
+
+      statTotal.textContent = total;
+      statPresent.textContent = present;
+      statAbsent.textContent = absent;
+      statLate.textContent = late;
+      statExcused.textContent = excused;
+      statPercentage.textContent = `${percentage}%`;
+    }
+
+    // Quick Action: Mark All Present
+    document.getElementById('btn-mark-all-present').addEventListener('click', () => {
+      if (isSessionLocked) return;
+      currentRoster.forEach(s => s.status = 'PRESENT');
+      document.querySelectorAll('.status-btn-group').forEach(g => {
+        g.querySelectorAll('.status-opt-btn').forEach(b => {
+          b.classList.remove('active-present', 'active-absent', 'active-late', 'active-excused');
+          if (b.getAttribute('data-val') === 'PRESENT') b.classList.add('active-present');
+        });
+      });
+      updateStats();
+    });
+
+    // Quick Action: Mark All Absent
+    document.getElementById('btn-mark-all-absent').addEventListener('click', () => {
+      if (isSessionLocked) return;
+      currentRoster.forEach(s => s.status = 'ABSENT');
+      document.querySelectorAll('.status-btn-group').forEach(g => {
+        g.querySelectorAll('.status-opt-btn').forEach(b => {
+          b.classList.remove('active-present', 'active-absent', 'active-late', 'active-excused');
+          if (b.getAttribute('data-val') === 'ABSENT') b.classList.add('active-absent');
+        });
+      });
+      updateStats();
+    });
+
+    // Reset Roster
+    document.getElementById('btn-reset-roster').addEventListener('click', () => {
+      if (confirm('Reset changes and reload original state for this session?')) {
+        loadRoster();
+      }
+    });
+
+    // Save Attendance Form Submit
+    classSelectForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      loadRoster();
+    });
+
+    // Save Attendance Button
+    btnSaveAttendance.addEventListener('click', async () => {
+      if (isSessionLocked) {
+        showAlert('Cannot save: This attendance session is locked.', 'danger');
+        return;
+      }
+
+      if (currentRoster.length === 0) {
+        showAlert('No students to save.', 'warning');
+        return;
+      }
+
+      const assignmentId = selectAssignment.value;
+      const attendanceDate = inputDate.value;
+
+      const confirmMsg = isAlreadyMarked
+        ? `Are you sure you want to update attendance for ${currentRoster.length} students on ${attendanceDate}?`
+        : `Save attendance for ${currentRoster.length} students on ${attendanceDate}?`;
+
+      if (!confirm(confirmMsg)) return;
+
+      const payload = {
+        assignmentId,
+        attendanceDate,
+        records: currentRoster.map(s => ({
+          studentId: s._id,
+          status: s.status,
+          remarks: s.remarks || '',
+        })),
+      };
+
+      btnSaveAttendance.disabled = true;
+      btnSaveAttendance.textContent = '⏳ Saving...';
+      hideAlert();
+
+      try {
+        const method = isAlreadyMarked ? 'PUT' : 'POST';
+        const res = await fetch('/api/attendance/bulk', {
+          method,
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify(payload),
+        });
+
+        const json = await res.json();
+        if (!json.success) throw new Error(json.message || 'Failed to save attendance.');
+
+        showAlert(`Success! ${json.message}`, 'success');
+        isAlreadyMarked = true;
+        btnSaveAttendance.textContent = '🔄 Update Attendance';
+        sessionStatusBanner.style.display = 'block';
+        sessionBannerText.innerHTML = '📝 <strong>Saved:</strong> Attendance has been successfully stored in the database.';
+
+      } catch (err) {
+        showAlert(err.message, 'danger');
+      } finally {
+        btnSaveAttendance.disabled = false;
+      }
+    });
+
+    // Initialize
+    loadMyClasses();
+  </script>
+</body>
+</html>

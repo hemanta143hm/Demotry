@@ -1,0 +1,12 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const worker=fs.readFileSync(new URL('../src/index.js',import.meta.url),'utf8');
+const service=fs.readFileSync(new URL('../src/step7.js',import.meta.url),'utf8');
+const migration=fs.readFileSync(new URL('../migrations/0013_assignment_drive_storage.sql',import.meta.url),'utf8');
+for(const token of ['path===\'/api/assignments\'','/api/assignments/student/me','/api/assignments/my','/api/assignment-submissions/owner/all','/resubmit$/','/evaluate$/','const download='])assert.ok(service.includes(token),`route family missing: ${token}`);
+for(const token of ['handleStep7','d1_assignment','d1_assignment_submission','GOOGLE_DRIVE','storage_reference','late_submission','maximum_marks','evaluated_by'])assert.ok(service.includes(token),`missing ${token}`);
+assert.ok(worker.includes('import { handleStep7 } from "./step7.js";'));
+assert.ok(worker.includes('if (step7Response) return step7Response;'));
+assert.ok(migration.includes("'GOOGLE_DRIVE'"));
+assert.ok(service.includes('Only the assigned faculty or Owner can update this assignment.'));
+console.log('Cloudflare assignment/submission route contract: PASS');

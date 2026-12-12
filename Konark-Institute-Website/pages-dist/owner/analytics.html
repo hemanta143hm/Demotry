@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Institutional Analytics | Owner Control Center | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .metric-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 1.25rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .metric-card-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.5rem;
+    }
+    .metric-card-val {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .metric-sub {
+      font-size: 0.78rem;
+      color: #94a3b8;
+      margin-top: 0.25rem;
+    }
+    .section-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .section-card-header {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid #f1f5f9;
+      padding-bottom: 0.5rem;
+    }
+    .bars-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+    .stat-pill {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.5rem 0.75rem;
+      background: #f8fafc;
+      border-radius: 6px;
+      margin-bottom: 0.5rem;
+      font-size: 0.875rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="portal-layout">
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div><div class="sidebar-brand-name">KIST Portal</div><div class="sidebar-brand-sub">Owner Control Center</div></div>
+      </div>
+      <ul class="sidebar-nav">
+        <li class="sidebar-item"><a href="dashboard.html" class="sidebar-link"><span class="sidebar-icon">📊</span><span>Dashboard</span></a></li>
+        <li class="sidebar-item"><a href="analytics.html" class="sidebar-link active"><span class="sidebar-icon">📈</span><span>Analytics</span></a></li>
+        <li class="sidebar-item"><a href="search.html" class="sidebar-link"><span class="sidebar-icon">🔍</span><span>Global Search</span></a></li>
+        <li class="sidebar-item"><a href="users.html" class="sidebar-link"><span class="sidebar-icon">👥</span><span>User Management</span></a></li>
+        <li class="sidebar-item"><a href="students.html" class="sidebar-link"><span class="sidebar-icon">🎓</span><span>Students</span></a></li>
+        <li class="sidebar-item"><a href="faculty.html" class="sidebar-link"><span class="sidebar-icon">👨‍🏫</span><span>Faculty</span></a></li>
+        <li class="sidebar-item"><a href="audit-logs.html" class="sidebar-link"><span class="sidebar-icon">📜</span><span>Audit Logs</span></a></li>
+        <li class="sidebar-item"><a href="settings.html" class="sidebar-link"><span class="sidebar-icon">⚙️</span><span>Settings</span></a></li>
+      </ul>
+    </aside>
+
+    <div class="portal-main">
+      <header class="portal-header">
+        <div class="header-left">
+          <h1 class="header-title">Institutional Analytics & Performance Intelligence</h1>
+        </div>
+        <div class="header-right">
+          <button class="btn btn-primary" onclick="loadAnalytics()">Refresh Live Metrics</button>
+        </div>
+      </header>
+
+      <main class="portal-content" id="analytics-content">
+        <!-- Top KPI Row -->
+        <div class="metrics-row">
+          <div class="metric-card">
+            <div class="metric-card-title">Total Enrolled Students</div>
+            <div class="metric-card-val" id="metric-total-students">—</div>
+            <div class="metric-sub"><span id="metric-active-students">—</span> Active Students</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-card-title">Academic Faculty</div>
+            <div class="metric-card-val" id="metric-total-faculty">—</div>
+            <div class="metric-sub"><span id="metric-active-faculty">—</span> Active Staff</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-card-title">Attendance Shortage (&lt;75%)</div>
+            <div class="metric-card-val" style="color: #ef4444;" id="metric-attendance-shortage">—</div>
+            <div class="metric-sub">Requires remedial intervention</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-card-title">Library Circulation</div>
+            <div class="metric-card-val" id="metric-issued-books">—</div>
+            <div class="metric-sub"><span id="metric-overdue-books" style="color: #ef4444;">—</span> Overdue Loans</div>
+          </div>
+        </div>
+
+        <!-- Academic & Demographics Breakdown -->
+        <div class="bars-grid">
+          <div class="section-card">
+            <div class="section-card-header">Students by Engineering Branch</div>
+            <div id="branch-breakdown">Loading branch distribution...</div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-card-header">Faculty by Department</div>
+            <div id="faculty-breakdown">Loading department distribution...</div>
+          </div>
+        </div>
+
+        <!-- Campus Services & Communication -->
+        <div class="bars-grid">
+          <div class="section-card">
+            <div class="section-card-header">Training, Placement & Financial Aid</div>
+            <div class="stat-pill"><span>Active Placement Drives</span><strong id="metric-active-drives">—</strong></div>
+            <div class="stat-pill"><span>Total Placement Applications</span><strong id="metric-total-placement-apps">—</strong></div>
+            <div class="stat-pill"><span>Institutional Scholarships</span><strong id="metric-total-scholarships">—</strong></div>
+            <div class="stat-pill"><span>Scholarship Grant Requests</span><strong id="metric-total-scholarship-apps">—</strong></div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-card-header">Campus Life & Communication</div>
+            <div class="stat-pill"><span>Upcoming Campus Events</span><strong id="metric-upcoming-events">—</strong></div>
+            <div class="stat-pill"><span>Total Event Attendees</span><strong id="metric-event-reg">—</strong></div>
+            <div class="stat-pill"><span>Broadcast Notices</span><strong id="metric-total-notices">—</strong></div>
+            <div class="stat-pill"><span>Active Course Discussions</span><strong id="metric-total-discussions">—</strong></div>
+            <div class="stat-pill"><span>Private Academic Messages</span><strong id="metric-total-messages">—</strong></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../scripts/app.js"></script>
+  <script src="../scripts/api.js"></script>
+  <script src="../scripts/auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!window.auth.protectPage('OWNER')) return;
+      loadAnalytics();
+    });
+
+    async function loadAnalytics() {
+      try {
+        const res = await api.get('/api/owner/analytics');
+        if (res.success && res.data) {
+          const d = res.data;
+
+          document.getElementById('metric-total-students').textContent = d.students.total;
+          document.getElementById('metric-active-students').textContent = d.students.active;
+          document.getElementById('metric-total-faculty').textContent = d.faculty.total;
+          document.getElementById('metric-active-faculty').textContent = d.faculty.active;
+          document.getElementById('metric-attendance-shortage').textContent = d.academics.shortageAttendanceCount;
+
+          document.getElementById('metric-issued-books').textContent = d.campusServices.library.issuedLoans;
+          document.getElementById('metric-overdue-books').textContent = `${d.campusServices.library.overdueLoans} Overdue`;
+
+          document.getElementById('metric-active-drives').textContent = d.campusServices.placements.activeDrives;
+          document.getElementById('metric-total-placement-apps').textContent = d.campusServices.placements.totalApplications;
+          document.getElementById('metric-total-scholarships').textContent = d.campusServices.scholarships.totalSchemes;
+          document.getElementById('metric-total-scholarship-apps').textContent = d.campusServices.scholarships.totalApplications;
+
+          document.getElementById('metric-upcoming-events').textContent = d.campusServices.events.upcomingEvents;
+          document.getElementById('metric-event-reg').textContent = d.campusServices.events.totalRegistrations;
+          document.getElementById('metric-total-notices').textContent = d.communication.notices;
+          document.getElementById('metric-total-discussions').textContent = d.communication.discussions;
+          document.getElementById('metric-total-messages').textContent = d.communication.messages;
+
+          // Branch breakdown
+          const branchDiv = document.getElementById('branch-breakdown');
+          if (d.students.byBranch && d.students.byBranch.length > 0) {
+            branchDiv.innerHTML = d.students.byBranch.map(b => `
+              <div class="stat-pill">
+                <span>${b.branch}</span>
+                <strong>${b.count}</strong>
+              </div>
+            `).join('');
+          } else {
+            branchDiv.innerHTML = '<div style="color: #64748b;">No branch records found.</div>';
+          }
+
+          // Faculty breakdown
+          const deptDiv = document.getElementById('faculty-breakdown');
+          if (d.faculty.byDepartment && d.faculty.byDepartment.length > 0) {
+            deptDiv.innerHTML = d.faculty.byDepartment.map(dept => `
+              <div class="stat-pill">
+                <span>${dept.department}</span>
+                <strong>${dept.count}</strong>
+              </div>
+            `).join('');
+          } else {
+            deptDiv.innerHTML = '<div style="color: #64748b;">No faculty records found.</div>';
+          }
+        }
+      } catch (err) {
+        console.error('Analytics load failure:', err);
+      }
+    }
+  </script>
+</body>
+</html>

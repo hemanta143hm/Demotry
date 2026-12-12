@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Profile Dossier | KIST Digital College Portal</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+</head>
+<body>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Owner / Admin</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="students.html" class="sidebar-link active">
+            <span class="sidebar-icon">🎓</span>
+            <span>Student Management</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="add-student.html" class="sidebar-link">
+            <span class="sidebar-icon">➕</span>
+            <span>Add Student</span>
+          </a>
+        </li>
+
+        <!-- Phase 3: Active Faculty Management -->
+        <li class="sidebar-item">
+          <a href="faculty.html" class="sidebar-link">
+            <span class="sidebar-icon">👨‍🏫</span>
+            <span>Faculty</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 3</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="add-faculty.html" class="sidebar-link">
+            <span class="sidebar-icon">➕</span>
+            <span>Add Faculty</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <a href="#" class="sidebar-link" data-action="logout" style="color: #fca5a5;">
+          <span class="sidebar-icon">🚪</span>
+          <span>Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="portal-main">
+      <!-- Topbar -->
+      <header class="portal-topbar">
+        <div class="portal-topbar-left">
+          <button class="mobile-sidebar-toggle" id="btn-toggle-sidebar" aria-label="Toggle sidebar">
+            ☰
+          </button>
+          <h1 class="portal-page-title">Student Profile Dossier</h1>
+        </div>
+
+        <div class="portal-topbar-right">
+          <button id="theme-toggle" class="btn btn-sm btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">
+            🌙 Dark
+          </button>
+          <div class="user-badge-pill">
+            <div class="user-avatar-tiny">🛡️</div>
+            <span class="user-name-text" data-user-name style="font-weight: 600; font-size: 0.8125rem;">Owner</span>
+            <span class="badge badge-role">OWNER</span>
+          </div>
+          <button class="btn btn-sm btn-danger" data-action="logout">Logout</button>
+        </div>
+      </header>
+
+      <!-- Content Body -->
+      <main class="portal-content" style="max-width: 1040px; margin: 0 auto; width: 100%;">
+        <!-- Breadcrumb & Actions -->
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+          <div>
+            <div style="font-size: 0.8125rem; color: var(--text-muted); margin-bottom: 0.25rem;">
+              <a href="dashboard.html" style="color: var(--kist-primary);">Dashboard</a> / 
+              <a href="students.html" style="color: var(--kist-primary);">Students</a> / Profile
+            </div>
+            <h2 style="font-size: 1.5rem; font-weight: 800;" id="dossier-student-name">Student Dossier</h2>
+          </div>
+          <div style="display: flex; gap: 0.5rem;">
+            <a href="students.html" class="btn btn-outline">← Back to List</a>
+            <a href="#" id="btn-edit-student" class="btn btn-primary" style="font-weight: 700; display: inline-flex; align-items: center; gap: 0.5rem;">
+              <span>Edit Student</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Success Alert for Updated Student -->
+        <div id="profile-success-alert" style="display: none; padding: 0.875rem 1.25rem; border-radius: var(--radius-sm); margin-bottom: 1.25rem; font-size: 0.875rem; font-weight: 700; background-color: rgba(16, 185, 129, 0.12); color: #059669; border: 1px solid #10b981;">
+          ✓ Student updated successfully
+        </div>
+
+        <!-- Student Hero Summary Card -->
+        <div class="card" style="margin-bottom: 1.5rem; overflow: hidden;">
+          <div style="height: 60px; background: linear-gradient(90deg, var(--kist-primary), var(--kist-secondary));"></div>
+          <div class="card-body" style="padding: 1.5rem; margin-top: -30px;">
+            <div style="display: flex; gap: 1.5rem; align-items: flex-end; flex-wrap: wrap;">
+              <div style="width: 76px; height: 76px; border-radius: var(--radius-md); background-color: var(--bg-surface); border: 3px solid var(--bg-surface); box-shadow: var(--shadow-md); display: flex; align-items: center; justify-content: center; font-size: 2rem;">
+                🎓
+              </div>
+              <div style="flex: 1; min-width: 200px;">
+                <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+                  <h3 style="font-size: 1.375rem; font-weight: 800; margin: 0;" id="hero-name">—</h3>
+                  <span id="hero-status-badge" class="badge badge-active">ACTIVE</span>
+                </div>
+                <div style="font-size: 0.875rem; color: var(--text-muted); margin-top: 0.25rem;">
+                  <span id="hero-branch">—</span> • <span id="hero-program">B.Tech</span> • <span id="hero-batch">Batch 2024-2028</span>
+                </div>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.8125rem;">
+                <div><span style="color: var(--text-muted);">Student ID:</span> <strong id="hero-student-id" style="font-family: monospace;">—</strong></div>
+                <div><span style="color: var(--text-muted);">BPUT Reg No:</span> <strong id="hero-reg-no">—</strong></div>
+                <div><span style="color: var(--text-muted);">College Roll:</span> <strong id="hero-roll-no">—</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Detail Sections Grid -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+          
+          <!-- Academic Information Card -->
+          <div class="card">
+            <div class="card-header">
+              <h4 style="font-size: 1rem; font-weight: 700;">🏛️ Academic Details (BPUT)</h4>
+            </div>
+            <div class="card-body" style="padding: 1.25rem; display: flex; flex-direction: column; gap: 0.875rem; font-size: 0.875rem;">
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Program</span>
+                <strong id="card-program">B.Tech</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Engineering Branch</span>
+                <strong id="card-branch" style="text-align: right; max-width: 60%;">—</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Current Standing</span>
+                <strong id="card-semester">—</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Section</span>
+                <strong id="card-section">A</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Batch</span>
+                <strong id="card-batch">—</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Admission Number</span>
+                <strong id="card-adm-no">—</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Affiliated University</span>
+                <strong id="card-university" style="text-align: right; font-size: 0.75rem; max-width: 60%;">BPUT Odisha</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Personal Information Card -->
+          <div class="card">
+            <div class="card-header">
+              <h4 style="font-size: 1rem; font-weight: 700;">👤 Personal Details</h4>
+            </div>
+            <div class="card-body" style="padding: 1.25rem; display: flex; flex-direction: column; gap: 0.875rem; font-size: 0.875rem;">
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Gender</span>
+                <strong id="card-gender">—</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Date of Birth</span>
+                <strong id="card-dob">—</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Blood Group</span>
+                <strong id="card-blood">—</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Social Category</span>
+                <strong id="card-category">GEN</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Nationality</span>
+                <strong id="card-nationality">Indian</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Contact & Residential Card -->
+          <div class="card">
+            <div class="card-header">
+              <h4 style="font-size: 1rem; font-weight: 700;">📍 Contact & Address</h4>
+            </div>
+            <div class="card-body" style="padding: 1.25rem; display: flex; flex-direction: column; gap: 0.875rem; font-size: 0.875rem;">
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Mobile Phone</span>
+                <strong id="card-phone">—</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Alternate Phone</span>
+                <strong id="card-alt-phone">—</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Portal Email</span>
+                <strong id="card-email">—</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Location</span>
+                <strong id="card-city-state">—</strong>
+              </div>
+              <div>
+                <span style="color: var(--text-muted); display: block; margin-bottom: 0.25rem;">Address:</span>
+                <p id="card-address" style="margin: 0; font-size: 0.8125rem; color: var(--text-main);">—</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Guardian Information Card -->
+          <div class="card">
+            <div class="card-header">
+              <h4 style="font-size: 1rem; font-weight: 700;">👨‍👩‍👦 Parent & Guardian</h4>
+            </div>
+            <div class="card-body" style="padding: 1.25rem; display: flex; flex-direction: column; gap: 0.875rem; font-size: 0.875rem;">
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Father's Name</span>
+                <strong id="card-father">—</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Mother's Name</span>
+                <strong id="card-mother">—</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Local Guardian</span>
+                <strong id="card-guardian">—</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Guardian Phone</span>
+                <strong id="card-guardian-phone">—</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Guardian Email</span>
+                <strong id="card-guardian-email">—</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../scripts/api.js"></script>
+  <script src="../scripts/auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      // 1. Guard Page: Strictly OWNER only
+      const user = auth.guard('OWNER');
+      if (!user) return;
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const studentIdParam = urlParams.get('id');
+
+      if (!studentIdParam) {
+        window.location.href = 'students.html';
+        return;
+      }
+
+      document.getElementById('btn-edit-student').href = `add-student.html?id=${studentIdParam}`;
+
+      // Check if arriving from successful edit
+      if (urlParams.get('updated') === 'true') {
+        const alertBox = document.getElementById('profile-success-alert');
+        if (alertBox) {
+          alertBox.style.display = 'block';
+          setTimeout(() => {
+            alertBox.style.display = 'none';
+          }, 5000);
+        }
+      }
+
+      try {
+        const res = await api.get(`/api/students/${studentIdParam}`);
+        if (!res.success || !res.student) {
+          throw new Error('Student not found');
+        }
+
+        const s = res.student;
+
+        // Populate Hero
+        document.getElementById('dossier-student-name').textContent = `${s.name} (${s.studentId})`;
+        document.getElementById('hero-name').textContent = s.name;
+        document.getElementById('hero-branch').textContent = s.branch;
+        document.getElementById('hero-program').textContent = s.program || 'B.Tech';
+        document.getElementById('hero-batch').textContent = `Batch ${s.batch || '—'}`;
+        document.getElementById('hero-student-id').textContent = s.studentId;
+        document.getElementById('hero-reg-no').textContent = s.universityRegistrationNumber || 'Not Registered';
+        document.getElementById('hero-roll-no').textContent = s.rollNumber || 'Not Assigned';
+
+        // Hero Status Badge
+        const statusBadge = document.getElementById('hero-status-badge');
+        statusBadge.textContent = s.status || 'ACTIVE';
+        statusBadge.className = `badge ${s.status === 'ACTIVE' ? 'badge-active' : s.status === 'SUSPENDED' ? 'badge-suspended' : 'badge-inactive'}`;
+
+        // Academic Card
+        document.getElementById('card-program').textContent = s.program || 'B.Tech';
+        document.getElementById('card-branch').textContent = s.branch;
+        document.getElementById('card-semester').textContent = `Semester ${s.currentSemester} (Year ${s.currentYear || Math.ceil(s.currentSemester / 2)})`;
+        document.getElementById('card-section').textContent = s.section || 'A';
+        document.getElementById('card-batch').textContent = s.batch || '—';
+        document.getElementById('card-adm-no').textContent = s.admissionNumber || '—';
+        document.getElementById('card-university').textContent = s.university || 'BPUT Odisha';
+
+        // Personal Card
+        document.getElementById('card-gender').textContent = s.gender || '—';
+        document.getElementById('card-dob').textContent = s.dateOfBirth ? s.dateOfBirth.split('T')[0] : '—';
+        document.getElementById('card-blood').textContent = s.bloodGroup || '—';
+        document.getElementById('card-category').textContent = s.category || 'GEN';
+        document.getElementById('card-nationality').textContent = s.nationality || 'Indian';
+
+        // Contact Card
+        document.getElementById('card-phone').textContent = s.phone || '—';
+        document.getElementById('card-alt-phone').textContent = s.alternatePhone || '—';
+        document.getElementById('card-email').textContent = s.email;
+        const locParts = [s.city, s.district, s.state, s.pincode].filter(Boolean);
+        document.getElementById('card-city-state').textContent = locParts.join(', ') || '—';
+        document.getElementById('card-address').textContent = s.address || 'No street address recorded.';
+
+        // Guardian Card
+        document.getElementById('card-father').textContent = s.fatherName || '—';
+        document.getElementById('card-mother').textContent = s.motherName || '—';
+        document.getElementById('card-guardian').textContent = s.guardianName || '—';
+        document.getElementById('card-guardian-phone').textContent = s.guardianPhone || '—';
+        document.getElementById('card-guardian-email').textContent = s.guardianEmail || '—';
+
+      } catch (err) {
+        alert('Failed to load student profile: ' + err.message);
+        window.location.href = 'students.html';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Assign Faculty to Class | KIST Digital College Portal</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+</head>
+<body>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Owner / Admin</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="students.html" class="sidebar-link">
+            <span class="sidebar-icon">🎓</span>
+            <span>Student Management</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="faculty.html" class="sidebar-link">
+            <span class="sidebar-icon">👨‍🏫</span>
+            <span>Faculty Management</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="programs.html" class="sidebar-link">
+            <span class="sidebar-icon">🏛️</span>
+            <span>Programs</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="departments.html" class="sidebar-link">
+            <span class="sidebar-icon">🏢</span>
+            <span>Departments</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="branches.html" class="sidebar-link">
+            <span class="sidebar-icon">🌿</span>
+            <span>Branches</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="academic-years.html" class="sidebar-link">
+            <span class="sidebar-icon">📅</span>
+            <span>Academic Years</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="semesters.html" class="sidebar-link">
+            <span class="sidebar-icon">🗓️</span>
+            <span>Semesters</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="subjects.html" class="sidebar-link">
+            <span class="sidebar-icon">📚</span>
+            <span>Subject Repository</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="curriculum.html" class="sidebar-link">
+            <span class="sidebar-icon">📑</span>
+            <span>Curriculum</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="teaching-assignments.html" class="sidebar-link active">
+            <span class="sidebar-icon">📋</span>
+            <span>Teaching Assignments</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 7</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <a href="#" class="sidebar-link" data-action="logout" style="color: #fca5a5;">
+          <span class="sidebar-icon">🚪</span>
+          <span>Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="portal-main">
+      <!-- Topbar -->
+      <header class="portal-topbar">
+        <div class="portal-topbar-left">
+          <button class="mobile-sidebar-toggle" id="btn-toggle-sidebar" aria-label="Toggle sidebar">
+            ☰
+          </button>
+          <div class="portal-breadcrumb">
+            <a href="teaching-assignments.html" style="color: inherit; text-decoration: none;">Teaching Assignments</a>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-active">New Allocation</span>
+          </div>
+        </div>
+
+        <div class="portal-topbar-right">
+          <div class="user-chip">
+            <div class="user-chip-avatar">👑</div>
+            <div class="user-chip-info">
+              <span class="user-chip-name" id="user-display-name">Owner / Admin</span>
+              <span class="user-chip-role">INSTITUTION OWNER</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Content Body -->
+      <main class="portal-content">
+        <div style="max-width: 860px; margin: 0 auto;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <div>
+              <h2>Assign Faculty to Subject & Class</h2>
+              <p style="color: var(--text-muted); font-size: 0.875rem; margin-top: 0.25rem;">
+                Select the academic scheme, subject, and faculty member to establish the central teaching assignment.
+              </p>
+            </div>
+            <a href="teaching-assignments.html" class="btn btn-outline">← Back to List</a>
+          </div>
+
+          <div id="alert-box" style="display: none; margin-bottom: 1.5rem; padding: 1rem; border-radius: var(--radius-md);"></div>
+
+          <form id="assignment-form">
+            <!-- Step 1: Academic Hierarchy Card -->
+            <div class="card" style="margin-bottom: 1.5rem;">
+              <div class="card-header">
+                <h3 class="card-title">1. Academic Context</h3>
+              </div>
+              <div class="card-body" style="padding: 1.5rem;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem;">
+                  <!-- Program -->
+                  <div class="form-group">
+                    <label class="form-label" for="select-program">Academic Program <span style="color: #ef4444;">*</span></label>
+                    <select id="select-program" class="form-input" required>
+                      <option value="">Select Program...</option>
+                    </select>
+                  </div>
+
+                  <!-- Branch -->
+                  <div class="form-group">
+                    <label class="form-label" for="select-branch">Branch / Department <span style="color: #ef4444;">*</span></label>
+                    <select id="select-branch" class="form-input" required disabled>
+                      <option value="">Select Program first...</option>
+                    </select>
+                  </div>
+
+                  <!-- Academic Year -->
+                  <div class="form-group">
+                    <label class="form-label" for="select-academic-year">Academic Year <span style="color: #ef4444;">*</span></label>
+                    <select id="select-academic-year" class="form-input" required>
+                      <option value="">Select Academic Year...</option>
+                    </select>
+                  </div>
+
+                  <!-- Semester -->
+                  <div class="form-group">
+                    <label class="form-label" for="select-semester">Academic Semester <span style="color: #ef4444;">*</span></label>
+                    <select id="select-semester" class="form-input" required disabled>
+                      <option value="">Select Program first...</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 2: Subject & Faculty Allocation Card -->
+            <div class="card" style="margin-bottom: 1.5rem;">
+              <div class="card-header">
+                <h3 class="card-title">2. Subject & Faculty Allocation</h3>
+              </div>
+              <div class="card-body" style="padding: 1.5rem;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem;">
+                  <!-- Subject Dropdown -->
+                  <div class="form-group" style="grid-column: 1 / -1;">
+                    <label class="form-label" for="select-subject">Subject To Teach <span style="color: #ef4444;">*</span></label>
+                    <select id="select-subject" class="form-input" required disabled>
+                      <option value="">Select Branch & Semester first to load subjects...</option>
+                    </select>
+                    <small id="subject-hint" style="color: var(--text-muted); font-size: 0.75rem; display: block; margin-top: 0.25rem;">
+                      Subject must belong to the selected Branch and active Curriculum scheme.
+                    </small>
+                  </div>
+
+                  <!-- Faculty Dropdown -->
+                  <div class="form-group" style="grid-column: 1 / -1;">
+                    <label class="form-label" for="select-faculty">Faculty Member <span style="color: #ef4444;">*</span></label>
+                    <select id="select-faculty" class="form-input" required>
+                      <option value="">Loading Active Faculty Members...</option>
+                    </select>
+                    <small style="color: var(--text-muted); font-size: 0.75rem; display: block; margin-top: 0.25rem;">
+                      Only active faculty members are eligible for teaching assignment.
+                    </small>
+                  </div>
+
+                  <!-- Section -->
+                  <div class="form-group">
+                    <label class="form-label" for="input-section">Class Section <span style="color: #ef4444;">*</span></label>
+                    <select id="input-section" class="form-input" required>
+                      <option value="A" selected>Section A</option>
+                      <option value="B">Section B</option>
+                      <option value="C">Section C</option>
+                      <option value="D">Section D</option>
+                    </select>
+                  </div>
+
+                  <!-- Component -->
+                  <div class="form-group">
+                    <label class="form-label" for="select-component">Teaching Component <span style="color: #ef4444;">*</span></label>
+                    <select id="select-component" class="form-input" required>
+                      <option value="THEORY" selected>THEORY</option>
+                      <option value="LAB">LAB</option>
+                      <option value="PRACTICAL">PRACTICAL</option>
+                      <option value="TUTORIAL">TUTORIAL</option>
+                      <option value="PROJECT">PROJECT</option>
+                      <option value="SEMINAR">SEMINAR</option>
+                    </select>
+                  </div>
+
+                  <!-- Batch (Optional) -->
+                  <div class="form-group">
+                    <label class="form-label" for="input-batch">Batch / Subgroup (Optional)</label>
+                    <input type="text" id="input-batch" class="form-input" placeholder="e.g. Batch 1, Group A (or leave blank)">
+                  </div>
+
+                  <!-- Notes -->
+                  <div class="form-group" style="grid-column: 1 / -1;">
+                    <label class="form-label" for="input-notes">Assignment Notes (Optional)</label>
+                    <textarea id="input-notes" class="form-input" rows="2" placeholder="e.g. Primary instructor, lab coordinator, special schedule..."></textarea>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div style="display: flex; justify-content: flex-end; gap: 1rem;">
+              <a href="teaching-assignments.html" class="btn btn-outline">Cancel</a>
+              <button type="submit" id="btn-submit" class="btn btn-primary" style="padding: 0.75rem 2rem;">
+                Establish Teaching Assignment
+              </button>
+            </div>
+          </form>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../scripts/api.js"></script>
+  <script src="../scripts/auth.js"></script>
+  <script src="../scripts/app.js"></script>
+  <script>
+    let allPrograms = [];
+    let allBranches = [];
+    let allAcademicYears = [];
+    let allSemesters = [];
+    let allFaculty = [];
+    let branchSubjects = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (!window.auth.protectPage('OWNER')) return;
+      window.auth.populateDashboardUI();
+
+      // Mobile Drawer
+      const toggleBtn = document.getElementById('btn-toggle-sidebar');
+      const sidebar = document.getElementById('portal-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (toggleBtn && sidebar && backdrop) {
+        toggleBtn.addEventListener('click', () => {
+          sidebar.classList.toggle('show');
+          backdrop.classList.toggle('show');
+        });
+        backdrop.addEventListener('click', () => {
+          sidebar.classList.remove('show');
+          backdrop.classList.remove('show');
+        });
+      }
+
+      await loadInitialData();
+
+      // Event Listeners for cascading dropdowns
+      document.getElementById('select-program').addEventListener('change', onProgramChange);
+      document.getElementById('select-branch').addEventListener('change', onBranchOrSemesterChange);
+      document.getElementById('select-semester').addEventListener('change', onBranchOrSemesterChange);
+      document.getElementById('select-subject').addEventListener('change', onSubjectChange);
+      document.getElementById('assignment-form').addEventListener('submit', handleAssignmentSubmit);
+    });
+
+    async function loadInitialData() {
+      try {
+        const [progRes, ayRes, facultyRes] = await Promise.all([
+          api.get('/api/programs?status=ACTIVE'),
+          api.get('/api/academic-years?status=ACTIVE'),
+          api.get('/api/faculty?status=ACTIVE'),
+        ]);
+
+        // 1. Programs
+        const progSelect = document.getElementById('select-program');
+        if (progRes.success && progRes.programs) {
+          allPrograms = progRes.programs;
+          progRes.programs.forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = p._id;
+            opt.textContent = `${p.name} (${p.shortName || 'Degree'})`;
+            progSelect.appendChild(opt);
+          });
+        }
+
+        // 2. Academic Years
+        const aySelect = document.getElementById('select-academic-year');
+        if (ayRes.success && ayRes.academicYears) {
+          allAcademicYears = ayRes.academicYears;
+          ayRes.academicYears.forEach(ay => {
+            const opt = document.createElement('option');
+            opt.value = ay._id;
+            opt.textContent = `${ay.name}${ay.isCurrent ? ' (Current Academic Year)' : ''}`;
+            if (ay.isCurrent) opt.selected = true;
+            aySelect.appendChild(opt);
+          });
+        }
+
+        // 3. Faculty Members
+        const facSelect = document.getElementById('select-faculty');
+        facSelect.innerHTML = '<option value="">Select Faculty Member...</option>';
+        if (facultyRes.success && facultyRes.faculty) {
+          allFaculty = facultyRes.faculty;
+          facultyRes.faculty.forEach(f => {
+            const opt = document.createElement('option');
+            opt.value = f._id;
+            const empId = f.employeeId || f.facultyId || '';
+            const dept = f.department || f.designation || '';
+            opt.textContent = `${f.name} [${empId}] — ${dept}`;
+            facSelect.appendChild(opt);
+          });
+        }
+      } catch (err) {
+        showAlert('Error loading setup data: ' + err.message, 'danger');
+      }
+    }
+
+    async function onProgramChange() {
+      const progId = document.getElementById('select-program').value;
+      const branchSelect = document.getElementById('select-branch');
+      const semSelect = document.getElementById('select-semester');
+      const subSelect = document.getElementById('select-subject');
+
+      branchSelect.innerHTML = '<option value="">Loading branches...</option>';
+      branchSelect.disabled = true;
+      semSelect.innerHTML = '<option value="">Loading semesters...</option>';
+      semSelect.disabled = true;
+      subSelect.innerHTML = '<option value="">Select Branch & Semester first...</option>';
+      subSelect.disabled = true;
+
+      if (!progId) {
+        branchSelect.innerHTML = '<option value="">Select Program first...</option>';
+        semSelect.innerHTML = '<option value="">Select Program first...</option>';
+        return;
+      }
+
+      try {
+        const [branchRes, semRes] = await Promise.all([
+          api.get(`/api/branches?programId=${progId}&status=ACTIVE`),
+          api.get(`/api/semesters?programId=${progId}&status=ACTIVE`),
+        ]);
+
+        // Populate Branches
+        branchSelect.innerHTML = '<option value="">Select Branch...</option>';
+        if (branchRes.success && branchRes.branches) {
+          allBranches = branchRes.branches;
+          branchRes.branches.forEach(b => {
+            const opt = document.createElement('option');
+            opt.value = b._id;
+            opt.textContent = `${b.name} (${b.code || b.shortName})`;
+            branchSelect.appendChild(opt);
+          });
+          branchSelect.disabled = false;
+        }
+
+        // Populate Semesters
+        semSelect.innerHTML = '<option value="">Select Semester...</option>';
+        if (semRes.success && semRes.semesters) {
+          allSemesters = semRes.semesters.sort((a, b) => a.semesterNumber - b.semesterNumber);
+          allSemesters.forEach(s => {
+            const opt = document.createElement('option');
+            opt.value = s._id;
+            opt.textContent = `Semester ${s.semesterNumber} (${s.semesterName || 'Regular'})`;
+            semSelect.appendChild(opt);
+          });
+          semSelect.disabled = false;
+        }
+      } catch (err) {
+        showAlert('Could not load program branches: ' + err.message, 'danger');
+      }
+    }
+
+    async function onBranchOrSemesterChange() {
+      const branchId = document.getElementById('select-branch').value;
+      const semId = document.getElementById('select-semester').value;
+      const subSelect = document.getElementById('select-subject');
+
+      if (!branchId || !semId) {
+        subSelect.innerHTML = '<option value="">Select Branch and Semester to load subjects...</option>';
+        subSelect.disabled = true;
+        return;
+      }
+
+      subSelect.innerHTML = '<option value="">Searching active subjects & curriculum...</option>';
+      subSelect.disabled = true;
+
+      try {
+        // Check curriculum first
+        const [currRes, subRes] = await Promise.all([
+          api.get(`/api/curriculums?branchId=${branchId}&semesterId=${semId}&status=ACTIVE`),
+          api.get(`/api/subjects?branchId=${branchId}&status=ACTIVE`),
+        ]);
+
+        let subjects = [];
+
+        if (currRes.success && currRes.curriculums && currRes.curriculums.length > 0) {
+          // Extract from active curriculum
+          currRes.curriculums.forEach(c => {
+            if (c.subjects && Array.isArray(c.subjects)) {
+              c.subjects.forEach(s => {
+                if (typeof s === 'object' && s._id) {
+                  if (!subjects.some(x => x._id === s._id)) subjects.push(s);
+                }
+              });
+            }
+          });
+        }
+
+        // Also add all subjects for this branch
+        if (subRes.success && subRes.subjects) {
+          subRes.subjects.forEach(s => {
+            if (!subjects.some(x => x._id === s._id)) {
+              subjects.push(s);
+            }
+          });
+        }
+
+        branchSubjects = subjects;
+        subSelect.innerHTML = '<option value="">Select Subject...</option>';
+
+        if (subjects.length === 0) {
+          subSelect.innerHTML = '<option value="">No subjects found for this branch/semester. Please add subjects first.</option>';
+          subSelect.disabled = true;
+          return;
+        }
+
+        subjects.forEach(s => {
+          const opt = document.createElement('option');
+          opt.value = s._id;
+          opt.textContent = `${s.subjectCode} — ${s.subjectName} [${s.subjectType || 'THEORY'}, ${s.credits} Credits]`;
+          subSelect.appendChild(opt);
+        });
+        subSelect.disabled = false;
+      } catch (err) {
+        showAlert('Could not load subjects: ' + err.message, 'danger');
+      }
+    }
+
+    function onSubjectChange() {
+      const subId = document.getElementById('select-subject').value;
+      const sub = branchSubjects.find(s => s._id === subId);
+      if (sub && sub.subjectType) {
+        const compSelect = document.getElementById('select-component');
+        const targetType = sub.subjectType.toUpperCase();
+        if (['THEORY', 'LAB', 'PRACTICAL', 'TUTORIAL', 'PROJECT'].includes(targetType)) {
+          compSelect.value = targetType;
+        }
+      }
+    }
+
+    async function handleAssignmentSubmit(e) {
+      e.preventDefault();
+      const submitBtn = document.getElementById('btn-submit');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Allocating Faculty...';
+
+      const payload = {
+        programId: document.getElementById('select-program').value,
+        branchId: document.getElementById('select-branch').value,
+        academicYearId: document.getElementById('select-academic-year').value,
+        semesterId: document.getElementById('select-semester').value,
+        subjectId: document.getElementById('select-subject').value,
+        facultyId: document.getElementById('select-faculty').value,
+        section: document.getElementById('input-section').value,
+        component: document.getElementById('select-component').value,
+        batch: document.getElementById('input-batch').value.trim(),
+        notes: document.getElementById('input-notes').value.trim(),
+        status: 'ACTIVE',
+      };
+
+      try {
+        const res = await api.post('/api/teaching-assignments', payload);
+
+        if (res.success) {
+          showAlert(`Teaching Assignment ${res.assignment.assignmentId} created successfully! Redirecting...`, 'success');
+          setTimeout(() => {
+            window.location.href = 'teaching-assignments.html';
+          }, 1200);
+        } else {
+          showAlert(res.message || 'Failed to create teaching assignment.', 'danger');
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Establish Teaching Assignment';
+        }
+      } catch (err) {
+        showAlert(err.message || 'Error creating assignment.', 'danger');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Establish Teaching Assignment';
+      }
+    }
+
+    function showAlert(msg, type) {
+      const box = document.getElementById('alert-box');
+      box.style.display = 'block';
+      box.textContent = msg;
+      if (type === 'success') {
+        box.style.backgroundColor = '#ecfdf5';
+        box.style.color = '#065f46';
+        box.style.border = '1px solid #a7f3d0';
+      } else {
+        box.style.backgroundColor = '#fef2f2';
+        box.style.color = '#991b1b';
+        box.style.border = '1px solid #fecaca';
+      }
+      box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  </script>
+</body>
+</html>

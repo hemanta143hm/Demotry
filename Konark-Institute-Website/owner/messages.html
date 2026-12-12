@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Institutional Messaging Oversight | Owner Portal | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .admin-filters {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #ffffff;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+      font-size: 0.875rem;
+    }
+    .data-table th {
+      background: #f8fafc;
+      padding: 0.75rem 1rem;
+      text-align: left;
+      font-weight: 700;
+      color: #334155;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .data-table td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid #f1f5f9;
+      color: #0f172a;
+    }
+    .data-table tr:hover td {
+      background: #f8fafc;
+    }
+    .badge-status-ACTIVE { background: #dcfce7; color: #15803d; }
+    .badge-status-ARCHIVED { background: #f1f5f9; color: #64748b; }
+    .badge-status-BLOCKED { background: #fee2e2; color: #991b1b; }
+
+    /* Thread Audit Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(15, 23, 42, 0.6);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal-content {
+      background: #ffffff;
+      border-radius: 8px;
+      width: 100%;
+      max-width: 760px;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+    .modal-header {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8fafc;
+    }
+    .modal-body {
+      padding: 1.25rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .audit-bubble {
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      border: 1px solid #e2e8f0;
+    }
+    .audit-bubble.student {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+    }
+    .audit-bubble.faculty {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+    }
+  </style>
+</head>
+<body>
+  <div class="portal-layout">
+    <aside class="portal-sidebar" id="portalSidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">KIST</div>
+        <div class="brand-info">
+          <h2>KIST Admin</h2>
+          <p>Institutional Oversight</p>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html" class="nav-item"><span>Dashboard</span></a>
+        <a href="discussions.html" class="nav-item"><span>Discussions</span></a>
+        <a href="messages.html" class="nav-item active"><span>Private Messages</span></a>
+        <a href="../login.html" class="nav-item nav-logout" onclick="logout()"><span>Logout</span></a>
+      </nav>
+    </aside>
+
+    <div class="portal-main">
+      <header class="portal-header">
+        <div class="header-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle menu">☰</button>
+          <h1>Academic Messaging Oversight</h1>
+        </div>
+      </header>
+
+      <main class="portal-content">
+        <!-- Compliance & Security Notice -->
+        <div class="alert alert-warning" style="margin-bottom: 1.25rem; font-size: 0.85rem; background: #fffbeb; border-color: #fde68a; color: #92400e;">
+          <strong>Institutional Governance:</strong> Read-only compliance audit mode. Administrators cannot send messages, alter thread content, or impersonate participants.
+        </div>
+
+        <div class="admin-filters">
+          <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+            <label for="statusFilter" style="font-weight: 600; font-size: 0.875rem;">Status:</label>
+            <select id="statusFilter" class="form-control" style="width: auto; padding: 0.4rem 0.8rem;">
+              <option value="">All Statuses</option>
+              <option value="ACTIVE">Active</option>
+              <option value="ARCHIVED">Archived</option>
+              <option value="BLOCKED">Blocked</option>
+            </select>
+          </div>
+          <div>
+            <input type="text" id="searchInput" placeholder="Search student, faculty, course..." class="form-control" style="width: 250px; padding: 0.4rem 0.8rem;">
+          </div>
+        </div>
+
+        <div class="card" style="padding: 0; overflow-x: auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Conv ID</th>
+                <th>Student</th>
+                <th>Faculty Mentor</th>
+                <th>Subject</th>
+                <th>Last Active</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody">
+              <tr>
+                <td colspan="7" style="text-align: center; padding: 2rem; color: #64748b;">Loading conversations...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Read-Only Audit Modal -->
+  <div class="modal-overlay" id="auditModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <h3 style="margin: 0; font-size: 1.1rem; color: #0f172a;" id="modalConvTitle">Conversation Audit</h3>
+          <small id="modalSubInfo" style="color: #64748b;">Subject Context</small>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal()">Close</button>
+      </div>
+      <div class="modal-body" id="modalMessagesContainer">
+        <!-- Messages rendered here -->
+      </div>
+      <div style="padding: 0.75rem 1.25rem; background: #f8fafc; border-top: 1px solid #e2e8f0; font-size: 0.8rem; color: #64748b; text-align: right;">
+        Institutional Audit Log • Read-Only Mode
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const token = localStorage.getItem('token') || localStorage.getItem('kist_token');
+    if (!token) window.location.href = '../login.html';
+
+    const authHeaders = {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`
+    };
+
+    let allConversations = [];
+
+    async function loadConversations() {
+      const status = document.getElementById('statusFilter').value;
+      let url = '/api/messages/conversations';
+      if (status) url += `?status=${encodeURIComponent(status)}`;
+
+      try {
+        const res = await fetch(url, { headers: authHeaders });
+        const data = await res.json();
+        if (!data.success) {
+          document.getElementById('tableBody').innerHTML = `
+            <tr><td colspan="7" style="color: #ef4444; text-align: center; padding: 1.5rem;">${data.message || 'Failed to load conversations'}</td></tr>
+          `;
+          return;
+        }
+
+        allConversations = data.data || [];
+        renderTable();
+      } catch (err) {
+        document.getElementById('tableBody').innerHTML = `
+          <tr><td colspan="7" style="color: #ef4444; text-align: center; padding: 1.5rem;">Error contacting server</td></tr>
+        `;
+      }
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('tableBody');
+      const query = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+
+      const filtered = allConversations.filter(c => {
+        if (!query) return true;
+        const student = c.studentId ? `${c.studentId.firstName || ''} ${c.studentId.lastName || ''} ${c.studentId.rollNumber || ''}`.toLowerCase() : '';
+        const faculty = c.facultyId ? `${c.facultyId.firstName || ''} ${c.facultyId.lastName || ''} ${c.facultyId.name || ''}`.toLowerCase() : '';
+        const sub = c.subjectId ? `${c.subjectId.name || ''} ${c.subjectId.code || ''}`.toLowerCase() : '';
+        const cid = (c.conversationId || '').toLowerCase();
+        return student.includes(query) || faculty.includes(query) || sub.includes(query) || cid.includes(query);
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = `
+          <tr><td colspan="7" style="text-align: center; padding: 2rem; color: #64748b;">No conversations match your criteria.</td></tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(c => {
+        const sName = c.studentId ? `${c.studentId.firstName || ''} ${c.studentId.lastName || ''}`.trim() || c.studentId.name : 'Student';
+        const sRoll = c.studentId && c.studentId.rollNumber ? ` (${c.studentId.rollNumber})` : '';
+        const fName = c.facultyId ? `${c.facultyId.firstName || ''} ${c.facultyId.lastName || ''}`.trim() || c.facultyId.name : 'Faculty';
+        const sub = c.subjectId ? `${c.subjectId.name} [${c.subjectId.code || ''}]` : 'Subject';
+        const time = c.lastMessageAt ? new Date(c.lastMessageAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+
+        return `
+          <tr>
+            <td><strong>${c.conversationId || c._id}</strong></td>
+            <td>${escapeHtml(sName)}${escapeHtml(sRoll)}</td>
+            <td>${escapeHtml(fName)}</td>
+            <td>${escapeHtml(sub)}</td>
+            <td>${time}</td>
+            <td><span class="badge badge-status-${c.status}">${c.status}</span></td>
+            <td>
+              <div style="display: flex; gap: 0.4rem;">
+                <button class="btn btn-secondary btn-sm" onclick="auditConversation('${c.conversationId || c._id}')">Audit Thread</button>
+                ${c.status !== 'BLOCKED' ? `
+                  <button class="btn btn-danger btn-sm" onclick="changeStatus('${c.conversationId || c._id}', 'BLOCKED')">Block</button>
+                ` : `
+                  <button class="btn btn-primary btn-sm" onclick="changeStatus('${c.conversationId || c._id}', 'ACTIVE')">Restore</button>
+                `}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function auditConversation(id) {
+      try {
+        const res = await fetch(`/api/messages/conversations/${encodeURIComponent(id)}`, { headers: authHeaders });
+        const data = await res.json();
+        if (!data.success) {
+          alert(data.message || 'Failed to load conversation');
+          return;
+        }
+
+        const conv = data.data.conversation;
+        const messages = data.data.messages || [];
+
+        const sName = conv.studentId ? `${conv.studentId.firstName || ''} ${conv.studentId.lastName || ''}`.trim() : 'Student';
+        const fName = conv.facultyId ? `${conv.facultyId.firstName || ''} ${conv.facultyId.lastName || ''}`.trim() : 'Faculty';
+        const sub = conv.subjectId ? conv.subjectId.name : 'Course';
+
+        document.getElementById('modalConvTitle').textContent = `Thread Audit: ${sName} ↔ ${fName}`;
+        document.getElementById('modalSubInfo').textContent = `Subject: ${sub} • Status: ${conv.status}`;
+
+        const container = document.getElementById('modalMessagesContainer');
+        if (!messages.length) {
+          container.innerHTML = `<div style="text-align: center; color: #94a3b8; padding: 2rem;">No messages exchanged yet.</div>`;
+        } else {
+          container.innerHTML = messages.map(m => {
+            const isStudent = m.senderRole === 'STUDENT';
+            const roleLabel = isStudent ? `Student (${sName})` : `Faculty (${fName})`;
+            const time = new Date(m.createdAt).toLocaleString();
+            return `
+              <div class="audit-bubble ${isStudent ? 'student' : 'faculty'}">
+                <div style="display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 0.35rem; font-size: 0.78rem;">
+                  <span>${escapeHtml(roleLabel)}</span>
+                  <span style="font-weight: normal; color: #64748b;">${time}</span>
+                </div>
+                <div>${escapeHtml(m.message)}</div>
+                ${m.attachmentReference ? `<div style="margin-top: 0.35rem; font-size: 0.75rem;">📎 ${escapeHtml(m.attachmentReference)}</div>` : ''}
+              </div>
+            `;
+          }).join('');
+        }
+
+        document.getElementById('auditModal').style.display = 'flex';
+      } catch (err) {
+        alert('Error loading audit log');
+      }
+    }
+
+    async function changeStatus(id, newStatus) {
+      if (!confirm(`Are you sure you want to set this conversation status to ${newStatus}?`)) return;
+
+      try {
+        const res = await fetch(`/api/messages/conversations/${encodeURIComponent(id)}/archive`, {
+          method: 'PATCH',
+          headers: authHeaders,
+          body: JSON.stringify({ status: newStatus })
+        });
+        const data = await res.json();
+        if (data.success) {
+          loadConversations();
+        } else {
+          alert(data.message || 'Status update failed');
+        }
+      } catch (err) {
+        alert('Error updating status');
+      }
+    }
+
+    function closeModal() {
+      document.getElementById('auditModal').style.display = 'none';
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function logout() {
+      localStorage.removeItem('token');
+      localStorage.removeItem('kist_token');
+      window.location.href = '../login.html';
+    }
+
+    document.getElementById('statusFilter').addEventListener('change', loadConversations);
+    document.getElementById('searchInput').addEventListener('input', renderTable);
+
+    loadConversations();
+  </script>
+  <script src="../scripts/app.js"></script>
+</body>
+</html>

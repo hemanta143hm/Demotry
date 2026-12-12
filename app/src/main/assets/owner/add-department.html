@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add / Edit Department | KIST Digital College Portal</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+</head>
+<body>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Owner / Admin</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="students.html" class="sidebar-link">
+            <span class="sidebar-icon">🎓</span>
+            <span>Student Management</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="faculty.html" class="sidebar-link">
+            <span class="sidebar-icon">👨‍🏫</span>
+            <span>Faculty Management</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="programs.html" class="sidebar-link">
+            <span class="sidebar-icon">🏛️</span>
+            <span>Programs</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="departments.html" class="sidebar-link active">
+            <span class="sidebar-icon">🏢</span>
+            <span>Departments</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 4</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="branches.html" class="sidebar-link">
+            <span class="sidebar-icon">🌿</span>
+            <span>Branches</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <a href="#" class="sidebar-link" data-action="logout" style="color: #fca5a5;">
+          <span class="sidebar-icon">🚪</span>
+          <span>Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="portal-main">
+      <!-- Topbar -->
+      <header class="portal-topbar">
+        <div class="portal-topbar-left">
+          <button class="mobile-sidebar-toggle" id="btn-toggle-sidebar" aria-label="Toggle sidebar">
+            ☰
+          </button>
+          <div class="portal-breadcrumb">
+            <a href="departments.html" style="color: inherit; text-decoration: none;">Departments</a>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-active" id="breadcrumb-title">Add Department</span>
+          </div>
+        </div>
+
+        <div class="portal-topbar-right">
+          <button id="theme-toggle" class="btn btn-sm btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">
+            🌙 Dark
+          </button>
+          <div class="user-badge-pill">
+            <div class="user-avatar-tiny">🛡️</div>
+            <span class="user-name-text" data-user-name style="font-weight: 600; font-size: 0.8125rem;">Owner</span>
+            <span class="badge badge-role">OWNER</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Content Body -->
+      <main class="portal-content">
+        <div class="page-title-row">
+          <div>
+            <div style="display: inline-flex; align-items: center; gap: 0.5rem; background-color: rgba(11,37,69,0.08); color: var(--kist-primary); padding: 0.2rem 0.65rem; border-radius: var(--radius-full); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.05em; margin-bottom: 0.5rem;">
+              🏢 ACADEMIC CONFIGURATION
+            </div>
+            <h2 class="portal-section-title" id="page-heading">Add Academic Department</h2>
+            <p class="portal-section-subtitle">
+              Configure a department at KIST. Departments host academic branches and faculty members.
+            </p>
+          </div>
+          <div>
+            <a href="departments.html" class="btn btn-outline">
+              ← Back to Departments
+            </a>
+          </div>
+        </div>
+
+        <!-- Global Alert -->
+        <div id="form-alert" class="alert" style="display: none; margin-bottom: 1.5rem;"></div>
+
+        <div class="card" style="max-width: 800px;">
+          <div class="card-body" style="padding: 2rem;">
+            <form id="dept-form" novalidate>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem;">
+                
+                <div class="form-group" style="grid-column: 1 / -1;">
+                  <label class="form-label" for="dept-name">Department Name <span style="color: var(--danger);">*</span></label>
+                  <input
+                    type="text"
+                    id="dept-name"
+                    name="name"
+                    class="form-control"
+                    placeholder="e.g. Department of Computer Science & Engineering"
+                    required
+                  >
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="dept-short">Short Name / Code <span style="color: var(--danger);">*</span></label>
+                  <input
+                    type="text"
+                    id="dept-short"
+                    name="shortName"
+                    class="form-control"
+                    placeholder="e.g. CSE"
+                    required
+                  >
+                  <div class="form-hint">Used for branch prefix and quick department tagging</div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="dept-id">Department Identifier</label>
+                  <input
+                    type="text"
+                    id="dept-id"
+                    name="departmentId"
+                    class="form-control"
+                    placeholder="Auto-generated (e.g. DEPT-CSE)"
+                  >
+                  <div class="form-hint">Leave blank to auto-generate based on short name</div>
+                </div>
+
+                <!-- Associated Programs -->
+                <div class="form-group" style="grid-column: 1 / -1;">
+                  <label class="form-label">Associated Degree Programs</label>
+                  <div id="programs-checkbox-container" style="display: flex; flex-wrap: wrap; gap: 0.875rem; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--bg-surface-alt);">
+                    <span style="color: var(--text-muted); font-size: 0.875rem;">Loading active programs...</span>
+                  </div>
+                  <div class="form-hint">Select the degree programs offered or supported by this department</div>
+                </div>
+
+                <div class="form-group" style="grid-column: 1 / -1;">
+                  <label class="form-label" for="dept-desc">Description</label>
+                  <textarea
+                    id="dept-desc"
+                    name="description"
+                    class="form-control"
+                    rows="3"
+                    placeholder="Brief description of department laboratories, research areas, and infrastructure..."
+                  ></textarea>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="dept-status">Status</label>
+                  <select id="dept-status" name="status" class="form-control">
+                    <option value="ACTIVE" selected>ACTIVE</option>
+                    <option value="INACTIVE">INACTIVE</option>
+                  </select>
+                </div>
+
+              </div>
+
+              <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: flex-end;">
+                <a href="departments.html" class="btn btn-outline">Cancel</a>
+                <button type="submit" class="btn btn-primary" id="btn-save-dept">
+                  💾 Save Department
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../scripts/auth.js"></script>
+  <script src="../scripts/app.js"></script>
+  <script src="../scripts/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = auth.requireRole(['OWNER'], '../login.html');
+      if (!user) return;
+
+      document.querySelectorAll('[data-user-name]').forEach(el => {
+        el.textContent = user.name || 'Owner';
+      });
+
+      const sidebar = document.getElementById('portal-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      const toggleBtn = document.getElementById('btn-toggle-sidebar');
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => {
+          sidebar.classList.toggle('active');
+          backdrop.classList.toggle('active');
+        });
+      }
+
+      const themeToggle = document.getElementById('theme-toggle');
+      if (themeToggle) {
+        const savedTheme = localStorage.getItem('kist_theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        themeToggle.textContent = savedTheme === 'dark' ? '☀️ Light' : '🌙 Dark';
+        themeToggle.addEventListener('click', () => {
+          const cur = document.documentElement.getAttribute('data-theme');
+          const next = cur === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          localStorage.setItem('kist_theme', next);
+          themeToggle.textContent = next === 'dark' ? '☀️ Light' : '🌙 Dark';
+        });
+      }
+
+      const alertBox = document.getElementById('form-alert');
+      const form = document.getElementById('dept-form');
+      const submitBtn = document.getElementById('btn-save-dept');
+      const progsContainer = document.getElementById('programs-checkbox-container');
+
+      function showAlert(msg, isSuccess = true) {
+        alertBox.textContent = msg;
+        alertBox.className = `alert alert-${isSuccess ? 'success' : 'danger'}`;
+        alertBox.style.display = 'block';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // Load Programs for checkboxes
+      let activePrograms = [];
+      try {
+        const pRes = await api.get('/api/programs?status=ACTIVE');
+        activePrograms = pRes.programs || [];
+        if (activePrograms.length === 0) {
+          progsContainer.innerHTML = '<span style="color: var(--text-muted); font-size: 0.875rem;">No programs configured yet. Defaulting to B.Tech.</span>';
+        } else {
+          progsContainer.innerHTML = activePrograms.map(p => `
+            <label style="display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; cursor: pointer; background: var(--bg-surface); padding: 0.35rem 0.75rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+              <input type="checkbox" name="programIds" value="${p._id || p.programId}" checked>
+              <span><strong>${p.shortName}</strong> - ${p.name}</span>
+            </label>
+          `).join('');
+        }
+      } catch (pErr) {
+        console.warn('Failed to load programs for checkboxes:', pErr);
+        progsContainer.innerHTML = `
+          <label style="display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; cursor: pointer;">
+            <input type="checkbox" name="programIds" value="prog_btech_001" checked>
+            <span><strong>B.Tech</strong> - Bachelor of Technology</span>
+          </label>
+        `;
+      }
+
+      // Check edit mode
+      const urlParams = new URLSearchParams(window.location.search);
+      const editId = urlParams.get('editId');
+
+      if (editId) {
+        document.getElementById('page-heading').textContent = 'Edit Academic Department';
+        document.getElementById('breadcrumb-title').textContent = 'Edit Department';
+        submitBtn.innerHTML = '💾 Update Department';
+        document.getElementById('dept-id').disabled = true;
+
+        try {
+          const res = await api.get(`/api/departments/${editId}`);
+          if (res.department) {
+            const d = res.department;
+            document.getElementById('dept-name').value = d.name || '';
+            document.getElementById('dept-short').value = d.shortName || '';
+            document.getElementById('dept-id').value = d.departmentId || '';
+            document.getElementById('dept-desc').value = d.description || '';
+            document.getElementById('dept-status').value = d.status || 'ACTIVE';
+
+            // Select program checkboxes
+            if (d.programIds && Array.isArray(d.programIds)) {
+              const selectedIds = d.programIds.map(p => typeof p === 'object' ? (p._id || p.programId) : p);
+              document.querySelectorAll('input[name="programIds"]').forEach(cb => {
+                cb.checked = selectedIds.includes(cb.value);
+              });
+            }
+          }
+        } catch (err) {
+          showAlert(`Failed to load department details: ${err.message}`, false);
+        }
+      }
+
+      // Auto department ID preview
+      document.getElementById('dept-short').addEventListener('input', (e) => {
+        if (!editId) {
+          const clean = e.target.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+          if (clean) {
+            document.getElementById('dept-id').placeholder = `DEPT-${clean}`;
+          }
+        }
+      });
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const name = document.getElementById('dept-name').value.trim();
+        const shortName = document.getElementById('dept-short').value.trim();
+        const departmentId = document.getElementById('dept-id').value.trim();
+        const description = document.getElementById('dept-desc').value.trim();
+        const status = document.getElementById('dept-status').value;
+
+        const selectedProgramIds = Array.from(document.querySelectorAll('input[name="programIds"]:checked'))
+          .map(cb => cb.value);
+
+        if (!name || !shortName) {
+          showAlert('Please fill in both Department Full Name and Short Name / Code.', false);
+          return;
+        }
+
+        const payload = {
+          name,
+          shortName,
+          programIds: selectedProgramIds,
+          description,
+          status,
+        };
+        if (departmentId) payload.departmentId = departmentId;
+
+        try {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Saving...';
+
+          if (editId) {
+            await api.put(`/api/departments/${editId}`, payload);
+            showAlert('Department updated successfully! Redirecting...', true);
+          } else {
+            await api.post('/api/departments', payload);
+            showAlert('Department created successfully! Redirecting...', true);
+          }
+
+          setTimeout(() => {
+            window.location.href = 'departments.html';
+          }, 1200);
+        } catch (err) {
+          showAlert(err.message || 'Failed to save academic department.', false);
+          submitBtn.disabled = false;
+          submitBtn.textContent = editId ? '💾 Update Department' : '💾 Save Department';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

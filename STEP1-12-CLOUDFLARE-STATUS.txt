@@ -1,0 +1,18 @@
+KIST PORTAL — STEP 1–12 CLOUDFLARE MIGRATION WORK PACKAGE
+
+IMPORTANT: THIS IS NOT A FINAL PRODUCTION-HOSTING ZIP.
+
+This package contains the supplied Step 1–12 implementation source and its migration documentation. The automated Cloudflare contract/schema test command was run in the supplied project and passed:
+  npm run test:cloudflare
+
+That test result does NOT prove complete feature parity, live Cloudflare deployment, live Google Drive OAuth/upload permissions, real-data migration, or website + Android end-to-end behavior.
+
+The project's own REMAINING_MIGRATION_WORK.md and MIGRATION_COMPLETION_CHECKLIST.md state that production completion still requires, among other things:
+- Porting and validating all remaining legacy Express routes to Cloudflare Workers.
+- Completing model-by-model D1 data mapping and real data import/reconciliation.
+- Migrating all existing binary files to private Google Drive and validating access controls.
+- Configuring real Cloudflare D1 IDs, Pages domain, Worker secrets, Google OAuth credentials, and Drive folder.
+- Running full browser and Android end-to-end, security, backup/restore, and production smoke tests.
+- Keeping legacy backend/data until parity and rollback are verified.
+
+Do not delete the existing MongoDB/Firebase/legacy data or deploy this archive as a complete replacement until those steps are completed. This package is provided as the current Step 1–12 work-in-progress, not misrepresented as the requested final release.

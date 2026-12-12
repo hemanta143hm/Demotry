@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Exam Timetable | Student Portal | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .exam-card {
+      background: var(--bg-card, #ffffff);
+      border: 1px solid var(--border-color, #e2e8f0);
+      border-radius: var(--radius-md, 8px);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1rem;
+      transition: box-shadow 0.2s ease, transform 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .exam-card:hover {
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+    }
+    .exam-card.cancelled-card {
+      border-left: 5px solid #ef4444;
+      background: #fffafa;
+    }
+    .exam-card.active-card {
+      border-left: 5px solid #2563eb;
+    }
+    .exam-date-badge {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #eff6ff;
+      color: #1e40af;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-weight: 700;
+      min-width: 100px;
+      text-align: center;
+    }
+    .exam-date-badge .day-name {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #3b82f6;
+    }
+    .exam-date-badge .date-num {
+      font-size: 1.25rem;
+      line-height: 1.2;
+    }
+    .badge-published { background: #dcfce7; color: #15803d; font-weight: 600; padding: 3px 8px; border-radius: 4px; font-size: 0.75rem; }
+    .badge-ongoing { background: #e0f2fe; color: #0369a1; font-weight: 600; padding: 3px 8px; border-radius: 4px; font-size: 0.75rem; }
+    .badge-completed { background: #e0e7ff; color: #4338ca; font-weight: 600; padding: 3px 8px; border-radius: 4px; font-size: 0.75rem; }
+    .badge-cancelled { background: #fee2e2; color: #b91c1c; font-weight: 600; padding: 3px 8px; border-radius: 4px; font-size: 0.75rem; }
+    
+    @media print {
+      .portal-sidebar, .portal-header, .sidebar-backdrop, .no-print {
+        display: none !important;
+      }
+      .portal-layout, .portal-main, .portal-content {
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+      }
+      .exam-card {
+        page-break-inside: avoid;
+        border: 1px solid #ccc;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Student Portal</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item"><a href="dashboard.html" class="sidebar-link"><span class="sidebar-icon">📊</span><span>Dashboard</span></a></li>
+        <li class="sidebar-item"><a href="profile.html" class="sidebar-link"><span class="sidebar-icon">👤</span><span>My Profile</span></a></li>
+        <li class="sidebar-item"><a href="academic.html" class="sidebar-link"><span class="sidebar-icon">🏛️</span><span>Academic Info</span></a></li>
+        <li class="sidebar-item"><a href="subjects.html" class="sidebar-link"><span class="sidebar-icon">📚</span><span>My Subjects</span></a></li>
+        <li class="sidebar-item"><a href="attendance.html" class="sidebar-link"><span class="sidebar-icon">📅</span><span>Attendance</span></a></li>
+        <li class="sidebar-item"><a href="materials.html" class="sidebar-link"><span class="sidebar-icon">📁</span><span>Study Materials</span></a></li>
+        <li class="sidebar-item"><a href="syllabus.html" class="sidebar-link"><span class="sidebar-icon">📖</span><span>Course Syllabus</span></a></li>
+        
+        <!-- Phase 10: Examination Timetable -->
+        <li class="sidebar-item">
+          <a href="exam-schedule.html" class="sidebar-link active">
+            <span class="sidebar-icon">📝</span>
+            <span>Exam Timetable</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 10</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div class="user-brief">
+          <div class="user-avatar" id="sidebar-avatar">S</div>
+          <div>
+            <div class="user-name" id="sidebar-user-name">Student</div>
+            <div class="user-role" id="sidebar-student-id">KIST/STU/...</div>
+          </div>
+        </div>
+        <button class="btn btn-outline btn-sm w-full mt-3" id="logout-btn">Log Out</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="portal-main">
+      <header class="portal-header">
+        <div class="header-left">
+          <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle Sidebar">☰</button>
+          <div class="breadcrumb">
+            <a href="dashboard.html">Home</a>
+            <span class="breadcrumb-sep">/</span>
+            <span>Exam Timetable</span>
+          </div>
+        </div>
+        <div class="header-right no-print">
+          <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ Print Timetable</button>
+        </div>
+      </header>
+
+      <div class="portal-content">
+        <div class="page-title-section">
+          <h1 class="page-title">My Examination Timetable</h1>
+          <p class="page-subtitle">Official scheduled examination dates, timings, reporting halls, and instructions for your current semester.</p>
+        </div>
+
+        <div id="alert-container"></div>
+
+        <!-- Student Context Banner -->
+        <div class="card mb-4" id="student-context-card" style="background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%); color: white;">
+          <div class="card-body">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+              <div>
+                <span class="badge" style="background: rgba(255,255,255,0.2); color:white;">Official Examination Schedule</span>
+                <h2 style="margin: 0.4rem 0 0.2rem 0;" id="banner-student-name">Loading Student Schedule...</h2>
+                <div class="text-sm opacity-90" id="banner-academic-info">Program &bull; Branch &bull; Semester &bull; Section</div>
+              </div>
+              <div>
+                <span class="badge" style="background: white; color: #1e3a8a; font-weight: 700;" id="total-exams-count">0 Papers</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Timetable List -->
+        <div id="exam-timetable-container">
+          <div class="text-center py-5 text-muted">Loading your examination timetable...</div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../scripts/auth.js"></script>
+  <script>
+    const token = localStorage.getItem('token');
+    if (!token) {
+      window.location.href = '../login.html';
+    }
+
+    const showAlert = (msg, type = 'danger') => {
+      const container = document.getElementById('alert-container');
+      container.innerHTML = `<div class="alert alert-${type} mb-3" style="padding: 0.75rem 1rem; border-radius: 6px; ${type === 'danger' ? 'background:#fee2e2;color:#b91c1c;' : 'background:#dcfce7;color:#15803d;'}">${msg}</div>`;
+      setTimeout(() => { container.innerHTML = ''; }, 6000);
+    };
+
+    const getStatusBadge = (status) => {
+      switch (status) {
+        case 'PUBLISHED': return '<span class="badge-published">SCHEDULED</span>';
+        case 'ONGOING': return '<span class="badge-ongoing">IN PROGRESS</span>';
+        case 'COMPLETED': return '<span class="badge-completed">COMPLETED</span>';
+        case 'CANCELLED': return '<span class="badge-cancelled">CANCELLED</span>';
+        default: return `<span class="badge badge-neutral">${status}</span>`;
+      }
+    };
+
+    const fetchStudentSchedule = async () => {
+      try {
+        const res = await fetch('/api/students/me/exam-schedule', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          if (data.studentContext) {
+            const ctx = data.studentContext;
+            document.getElementById('banner-student-name').innerText = ctx.name || 'Student Examination Timetable';
+            document.getElementById('banner-academic-info').innerText = `${ctx.branch || 'Branch'} • Semester ${ctx.semester || ''} • Section ${ctx.section || 'ALL'} (${ctx.studentId || ''})`;
+            if (document.getElementById('sidebar-user-name')) document.getElementById('sidebar-user-name').innerText = ctx.name || 'Student';
+            if (document.getElementById('sidebar-student-id')) document.getElementById('sidebar-student-id').innerText = ctx.studentId || '';
+          }
+          renderTimetable(data.data || []);
+        } else {
+          document.getElementById('exam-timetable-container').innerHTML = `
+            <div class="alert alert-danger">${data.message || 'Failed to load examination timetable'}</div>
+          `;
+        }
+      } catch (err) {
+        document.getElementById('exam-timetable-container').innerHTML = `
+          <div class="alert alert-danger">Network error loading examination timetable</div>
+        `;
+      }
+    };
+
+    const renderTimetable = (schedules) => {
+      const container = document.getElementById('exam-timetable-container');
+      document.getElementById('total-exams-count').innerText = `${schedules.length} Paper(s)`;
+
+      if (!schedules || schedules.length === 0) {
+        container.innerHTML = `
+          <div class="card text-center py-5 text-muted">
+            <div style="font-size: 3rem; margin-bottom: 0.5rem;">📝</div>
+            <h3>No Published Examination Timetables</h3>
+            <p>Examination timetables will appear here once published by the examination office.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = schedules.map(item => {
+        const isCancelled = item.status === 'CANCELLED';
+        const cardClass = isCancelled ? 'cancelled-card' : 'active-card';
+
+        return `
+          <div class="exam-card ${cardClass}">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <div class="d-flex align-items-center gap-3">
+                <div class="exam-date-badge">
+                  <span class="day-name">${item.day || 'EXAM DAY'}</span>
+                  <span class="date-num">${item.date || item.examDate?.slice(0, 10)}</span>
+                </div>
+                <div>
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="badge badge-neutral">${item.examType}</span>
+                    <span class="text-sm text-muted">${item.examName}</span>
+                  </div>
+                  <h3 style="margin: 0.25rem 0 0.1rem 0;">${item.subjectName} <span class="text-muted font-normal">(${item.subjectCode})</span></h3>
+                  <div class="text-sm text-muted">${item.subjectCredits} Credits &bull; Type: ${item.subjectType} &bull; Section: ${item.section}</div>
+                </div>
+              </div>
+              <div class="text-right">
+                ${getStatusBadge(item.status)}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 p-3 bg-light rounded text-sm mt-1">
+              <div>
+                <span class="text-muted">⏰ Examination Hours:</span><br>
+                <strong>${item.startTime} - ${item.endTime}</strong>
+              </div>
+              <div>
+                <span class="text-muted">🚪 Reporting Time:</span><br>
+                <strong>${item.reportingTime || item.startTime}</strong>
+              </div>
+              <div>
+                <span class="text-muted">🏛️ Examination Hall / Room:</span><br>
+                <strong>${item.room}</strong> <span class="text-muted">(${item.building || 'Main Campus'}${item.floor ? ', ' + item.floor : ''})</span>
+              </div>
+            </div>
+
+            ${isCancelled ? `
+              <div class="alert alert-danger mb-0" style="padding: 0.5rem 0.75rem; border-radius: 4px; font-size: 0.875rem;">
+                ⚠️ <strong>Examination Postponed / Cancelled:</strong> This examination paper has been cancelled. Look out for the rescheduled date notice.
+              </div>
+            ` : ''}
+
+            ${item.instructions ? `
+              <div class="text-xs text-muted mt-1">
+                <strong>Important Instructions:</strong> ${item.instructions}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    };
+
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      localStorage.clear();
+      window.location.href = '../login.html';
+    });
+
+    fetchStudentSchedule();
+  </script>
+  <script src="../scripts/app.js"></script>
+</body>
+</html>

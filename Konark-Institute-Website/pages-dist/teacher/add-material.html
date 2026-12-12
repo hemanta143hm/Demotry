@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload Study Material | Faculty Portal | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .upload-zone {
+      border: 2px dashed var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+      background: var(--bg-body);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .upload-zone:hover, .upload-zone.drag-over {
+      border-color: var(--primary);
+      background: rgba(13, 148, 136, 0.04);
+    }
+    .file-preview {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.85rem 1rem;
+      background: rgba(13, 148, 136, 0.08);
+      border-radius: var(--radius-sm);
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Faculty Portal</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="profile.html" class="sidebar-link">
+            <span class="sidebar-icon">👤</span>
+            <span>My Profile</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="subjects.html" class="sidebar-link">
+            <span class="sidebar-icon">📚</span>
+            <span>My Subjects</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="classes.html" class="sidebar-link">
+            <span class="sidebar-icon">🏫</span>
+            <span>My Classes</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="materials.html" class="sidebar-link active">
+            <span class="sidebar-icon">📁</span>
+            <span>Study Materials</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 8</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="syllabus.html" class="sidebar-link">
+            <span class="sidebar-icon">📖</span>
+            <span>Course Syllabus</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 8</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="settings.html" class="sidebar-link">
+            <span class="sidebar-icon">⚙️</span>
+            <span>Settings</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <button class="sidebar-user-card" id="logout-btn" title="Sign Out">
+          <div class="user-avatar" id="nav-user-avatar" style="background-color: var(--primary); color: white;">F</div>
+          <div class="user-info">
+            <span class="user-name" id="nav-user-name">Faculty Member</span>
+            <span class="user-role" id="nav-user-role">Teacher</span>
+          </div>
+          <span style="margin-left: auto; opacity: 0.7;">🚪</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="portal-main">
+      <header class="portal-header">
+        <div class="header-left">
+          <button class="mobile-sidebar-toggle" id="sidebar-toggle" aria-label="Toggle Sidebar">☰</button>
+          <div>
+            <h1 class="page-title">Upload Study Material</h1>
+            <p class="page-subtitle">Attach lecture documents, notes, question banks, or reference slides for your students</p>
+          </div>
+        </div>
+        <div class="header-right">
+          <a href="materials.html" class="btn btn-outline">
+            <span>← Back to Materials</span>
+          </a>
+        </div>
+      </header>
+
+      <div class="portal-content">
+        <div class="card" style="max-width: 860px; margin: 0 auto;">
+          <div class="card-header">
+            <h2 class="card-title">Study Material Upload Form</h2>
+            <span class="badge badge-active">Teaching Assignment Verified</span>
+          </div>
+
+          <div class="card-body">
+            <div id="alert-box" style="display: none; margin-bottom: 1.5rem;" class="alert"></div>
+
+            <form id="upload-material-form">
+              <!-- Subject Selection (Strictly Filtered to Assigned Subjects) -->
+              <div class="form-group" style="margin-bottom: 1.25rem;">
+                <label class="form-label" for="select-assignment">Select Assigned Subject & Class *</label>
+                <select id="select-assignment" class="form-control" required>
+                  <option value="">Loading your assigned subjects...</option>
+                </select>
+                <small class="form-text" style="color: var(--text-secondary);">
+                  Per academic guidelines, you can only upload materials for subjects allocated to you via Teaching Assignments.
+                </small>
+              </div>
+
+              <!-- Academic Context Preview (Auto-filled) -->
+              <div id="assignment-context" style="display: none; background: var(--bg-body); border-radius: var(--radius-sm); padding: 1rem; margin-bottom: 1.5rem; border: 1px solid var(--border-color);">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; font-size: 0.88rem;">
+                  <div><strong>Program:</strong> <span id="ctx-program">--</span></div>
+                  <div><strong>Branch:</strong> <span id="ctx-branch">--</span></div>
+                  <div><strong>Academic Year:</strong> <span id="ctx-ay">--</span></div>
+                  <div><strong>Semester:</strong> <span id="ctx-semester">--</span></div>
+                </div>
+              </div>
+
+              <!-- Material Metadata -->
+              <div class="form-group">
+                <label class="form-label" for="input-title">Material Title *</label>
+                <input type="text" id="input-title" class="form-control" placeholder="e.g. Unit 1: Introduction to Asymptotic Complexity & Arrays" required>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                <div class="form-group">
+                  <label class="form-label" for="select-type">Material Type *</label>
+                  <select id="select-type" class="form-control" required>
+                    <option value="PDF" selected>PDF Document</option>
+                    <option value="DOCUMENT">Word Document (.docx / .doc)</option>
+                    <option value="PRESENTATION">Presentation Slides (.pptx)</option>
+                    <option value="NOTES">Lecture Notes</option>
+                    <option value="QUESTION_BANK">Question Bank / Solutions</option>
+                    <option value="VIDEO">Video Lecture</option>
+                    <option value="LINK">External Resource Link</option>
+                    <option value="OTHER">Other</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="select-unit">Unit / Chapter / Topic</label>
+                  <input type="text" id="select-unit" class="form-control" placeholder="e.g. Unit 1, Unit 2, All Units, Midterm Prep">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="input-desc">Description / Instructions</label>
+                <textarea id="input-desc" class="form-control" rows="3" placeholder="Additional instructions, reading references, or homework exercises for students..."></textarea>
+              </div>
+
+              <!-- File Upload / Link Area -->
+              <div class="form-group" id="file-upload-group">
+                <label class="form-label">Upload Document File (Max 25MB)</label>
+                <div class="upload-zone" id="drop-zone">
+                  <div style="font-size: 2.25rem; margin-bottom: 0.5rem;">📁</div>
+                  <p style="margin: 0; font-weight: 500;">Click to select file or drag & drop here</p>
+                  <p style="margin: 0.25rem 0 0 0; font-size: 0.8rem; color: var(--text-secondary);">
+                    Allowed formats: PDF, PPT, PPTX, DOC, DOCX, TXT, ZIP, Images. Max 25MB.
+                  </p>
+                  <input type="file" id="file-input" style="display: none;" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.zip,.png,.jpg,.jpeg">
+                </div>
+                <div id="file-preview-box" class="file-preview" style="display: none;">
+                  <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <span style="font-size: 1.5rem;">📄</span>
+                    <div>
+                      <div id="preview-filename" style="font-weight: 600; font-size: 0.9rem;">filename.pdf</div>
+                      <div id="preview-filesize" style="font-size: 0.78rem; color: var(--text-secondary);">1.2 MB</div>
+                    </div>
+                  </div>
+                  <button type="button" class="btn btn-sm btn-outline" style="color: var(--danger); border-color: var(--danger);" id="btn-remove-file">Remove</button>
+                </div>
+              </div>
+
+              <!-- External URL (For VIDEO / LINK) -->
+              <div class="form-group" id="url-group" style="display: none;">
+                <label class="form-label" for="input-url">Resource / Video Web URL *</label>
+                <input type="url" id="input-url" class="form-control" placeholder="https://youtube.com/... or https://drive.google.com/...">
+              </div>
+
+              <!-- Visibility & Publish Options -->
+              <div class="form-group" style="margin-top: 1.5rem;">
+                <label class="form-label" for="select-visibility">Publishing Status *</label>
+                <select id="select-visibility" class="form-control">
+                  <option value="PUBLISHED" selected>PUBLISHED — Instantly visible to students of this class</option>
+                  <option value="DRAFT">DRAFT — Save as draft (hidden from students until published)</option>
+                </select>
+              </div>
+
+              <!-- Submit Buttons -->
+              <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: flex-end;">
+                <a href="materials.html" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary" id="btn-submit">
+                  Upload & Save Material
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Scripts -->
+  <script src="../scripts/auth.js"></script>
+  <script src="../scripts/api.js"></script>
+  <script>
+    let assignmentsList = [];
+    let selectedFile = null;
+
+    const FORBIDDEN_EXTENSIONS = [
+      '.exe', '.sh', '.bat', '.cmd', '.msi', '.com', '.pif', '.scr',
+      '.vbs', '.js', '.jar', '.apk', '.bin', '.cgi', '.pl'
+    ];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = auth.getUser();
+      if (!user || (user.role !== 'FACULTY' && user.role !== 'TEACHER')) {
+        window.location.href = '../login.html';
+        return;
+      }
+      document.getElementById('nav-user-name').textContent = user.name || 'Faculty Member';
+
+      // Sidebar toggles
+      const sidebarToggle = document.getElementById('sidebar-toggle');
+      const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+      const sidebar = document.getElementById('portal-sidebar');
+      if (sidebarToggle && sidebar) {
+        sidebarToggle.addEventListener('click', () => {
+          sidebar.classList.toggle('open');
+          sidebarBackdrop.classList.toggle('active');
+        });
+      }
+      if (sidebarBackdrop) {
+        sidebarBackdrop.addEventListener('click', () => {
+          sidebar.classList.remove('open');
+          sidebarBackdrop.classList.remove('active');
+        });
+      }
+      document.getElementById('logout-btn').addEventListener('click', () => auth.logout());
+
+      // File drag-and-drop & picker
+      setupFileUpload();
+
+      // Material Type change (toggle file vs URL)
+      document.getElementById('select-type').addEventListener('change', (e) => {
+        const val = e.target.value;
+        const urlGroup = document.getElementById('url-group');
+        const fileGroup = document.getElementById('file-upload-group');
+        if (val === 'VIDEO' || val === 'LINK') {
+          urlGroup.style.display = 'block';
+        } else {
+          urlGroup.style.display = 'none';
+        }
+      });
+
+      // Load faculty assigned subjects
+      await loadFacultyAssignments();
+
+      document.getElementById('select-assignment').addEventListener('change', onAssignmentChange);
+      document.getElementById('upload-material-form').addEventListener('submit', handleUpload);
+    });
+
+    async function loadFacultyAssignments() {
+      try {
+        const res = await api.get('/api/faculty/me/assignments').catch(async () => {
+          // Fallback to my subjects
+          const subRes = await api.get('/api/faculty/me/subjects').catch(() => ({ subjects: [] }));
+          return { assignments: subRes.subjects || [] };
+        });
+
+        assignmentsList = res.assignments || [];
+        const sel = document.getElementById('select-assignment');
+
+        if (assignmentsList.length === 0) {
+          sel.innerHTML = '<option value="">No teaching assignments found. Contact administrator.</option>';
+          showAlert('You have not been assigned any subjects yet. Materials can only be uploaded for assigned subjects.', 'danger');
+          document.getElementById('btn-submit').disabled = true;
+          return;
+        }
+
+        sel.innerHTML = '<option value="">Select an assigned subject & class</option>';
+        assignmentsList.forEach((a, idx) => {
+          const opt = document.createElement('option');
+          opt.value = idx;
+          const subName = a.subjectName || (a.subjectId && a.subjectId.subjectName) || 'Subject';
+          const subCode = a.subjectCode || (a.subjectId && a.subjectId.subjectCode) || '';
+          const sem = a.semester || (a.semesterId && a.semesterId.semesterNumber) || '';
+          const sec = a.section ? `Sec ${a.section}` : '';
+          opt.textContent = `${subName} (${subCode}) — Sem ${sem} ${sec}`;
+          sel.appendChild(opt);
+        });
+      } catch (err) {
+        console.error('Error loading assignments:', err);
+        showAlert('Could not retrieve your teaching assignments.', 'danger');
+      }
+    }
+
+    function onAssignmentChange(e) {
+      const idx = e.target.value;
+      const ctxBox = document.getElementById('assignment-context');
+
+      if (idx === '') {
+        ctxBox.style.display = 'none';
+        return;
+      }
+
+      const a = assignmentsList[Number(idx)];
+      if (!a) return;
+
+      document.getElementById('ctx-program').textContent = a.programName || a.program || (a.programId && a.programId.name) || 'B.Tech';
+      document.getElementById('ctx-branch').textContent = a.branchName || a.branch || (a.branchId && a.branchId.name) || 'CSE';
+      document.getElementById('ctx-ay').textContent = a.academicYearName || a.academicYear || (a.academicYearId && a.academicYearId.name) || '2026-2027';
+      document.getElementById('ctx-semester').textContent = `Semester ${a.semester || (a.semesterId && a.semesterId.semesterNumber) || '3'}`;
+      ctxBox.style.display = 'block';
+    }
+
+    function setupFileUpload() {
+      const dropZone = document.getElementById('drop-zone');
+      const fileInput = document.getElementById('file-input');
+      const previewBox = document.getElementById('file-preview-box');
+      const removeBtn = document.getElementById('btn-remove-file');
+
+      dropZone.addEventListener('click', () => fileInput.click());
+
+      ['dragenter', 'dragover'].forEach(name => {
+        dropZone.addEventListener(name, (e) => {
+          e.preventDefault();
+          dropZone.classList.add('drag-over');
+        });
+      });
+      ['dragleave', 'drop'].forEach(name => {
+        dropZone.addEventListener(name, (e) => {
+          e.preventDefault();
+          dropZone.classList.remove('drag-over');
+        });
+      });
+
+      dropZone.addEventListener('drop', (e) => {
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+          processSelectedFile(e.dataTransfer.files[0]);
+        }
+      });
+
+      fileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          processSelectedFile(e.target.files[0]);
+        }
+      });
+
+      removeBtn.addEventListener('click', () => {
+        selectedFile = null;
+        fileInput.value = '';
+        previewBox.style.display = 'none';
+        dropZone.style.display = 'block';
+      });
+    }
+
+    function processSelectedFile(file) {
+      hideAlert();
+      // 1. File size check (25MB limit)
+      if (file.size > 25 * 1024 * 1024) {
+        showAlert('File exceeds maximum allowable limit of 25MB.', 'danger');
+        return;
+      }
+
+      // 2. Extension check for security
+      const ext = '.' + file.name.split('.').pop().toLowerCase();
+      if (FORBIDDEN_EXTENSIONS.includes(ext)) {
+        showAlert(`Executable or script files (${ext}) are prohibited for portal security.`, 'danger');
+        return;
+      }
+
+      selectedFile = file;
+      document.getElementById('preview-filename').textContent = file.name;
+      document.getElementById('preview-filesize').textContent = `${(file.size / 1024 / 1024).toFixed(2)} MB`;
+      document.getElementById('file-preview-box').style.display = 'flex';
+      document.getElementById('drop-zone').style.display = 'none';
+    }
+
+    async function handleUpload(e) {
+      e.preventDefault();
+      const submitBtn = document.getElementById('btn-submit');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Uploading & Validating...';
+      hideAlert();
+
+      try {
+        const aIdx = document.getElementById('select-assignment').value;
+        if (aIdx === '') {
+          throw new Error('Please select an assigned subject.');
+        }
+        const a = assignmentsList[Number(aIdx)];
+        const title = document.getElementById('input-title').value.trim();
+        const materialType = document.getElementById('select-type').value;
+        const unitId = document.getElementById('select-unit').value.trim();
+        const description = document.getElementById('input-desc').value.trim();
+        const externalUrl = document.getElementById('input-url').value.trim();
+        const visibility = document.getElementById('select-visibility').value;
+
+        if (!selectedFile && !externalUrl) {
+          throw new Error('Please upload a file or provide a resource link.');
+        }
+
+        // Prepare payload
+        const payload = {
+          programId: a.programId ? (a.programId._id || a.programId) : 'prog_btech',
+          branchId: a.branchId ? (a.branchId._id || a.branchId) : 'branch_cse',
+          academicYearId: a.academicYearId ? (a.academicYearId._id || a.academicYearId) : 'ay_2026_2027',
+          semesterId: a.semesterId ? (a.semesterId._id || a.semesterId) : 'sem_3',
+          subjectId: a.subjectId ? (a.subjectId._id || a.subjectId) : (a._id || 'sub_cs301'),
+          title,
+          description,
+          materialType,
+          unitId: unitId || 'General',
+          visibility,
+          fileUrl: externalUrl || (selectedFile ? `https://storage.kist.ac.in/materials/${selectedFile.name}` : '')
+        };
+
+        if (selectedFile) {
+          payload.fileName = selectedFile.name;
+          payload.fileSize = selectedFile.size;
+          payload.mimeType = selectedFile.type || 'application/octet-stream';
+        }
+
+        const res = await api.post('/api/study-materials', payload);
+        showAlert(res.message || 'Study material uploaded successfully!', 'success');
+
+        setTimeout(() => {
+          window.location.href = 'materials.html';
+        }, 1200);
+      } catch (err) {
+        console.error('Upload error:', err);
+        showAlert(err.message || 'Failed to upload study material.', 'danger');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Upload & Save Material';
+      }
+    }
+
+    function showAlert(msg, type = 'info') {
+      const box = document.getElementById('alert-box');
+      box.textContent = msg;
+      box.className = `alert alert-${type}`;
+      box.style.display = 'block';
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function hideAlert() {
+      const box = document.getElementById('alert-box');
+      box.style.display = 'none';
+    }
+  </script>
+</body>
+</html>

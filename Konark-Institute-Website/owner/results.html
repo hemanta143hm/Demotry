@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semester Results & SGPA Generation | KIST Portal</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+</head>
+<body>
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+  <div class="portal-layout">
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Owner / Admin</div>
+        </div>
+      </div>
+      <ul class="sidebar-nav">
+        <li class="sidebar-item"><a href="dashboard.html" class="sidebar-link"><span class="sidebar-icon">📊</span><span>Dashboard</span></a></li>
+        <li class="sidebar-item"><a href="examinations.html" class="sidebar-link"><span class="sidebar-icon">📋</span><span>Examinations</span></a></li>
+        <li class="sidebar-item"><a href="marks.html" class="sidebar-link"><span class="sidebar-icon">📝</span><span>Marks Entry</span></a></li>
+        <li class="sidebar-item"><a href="results.html" class="sidebar-link active"><span class="sidebar-icon">🏆</span><span>Semester Results</span></a></li>
+        <li class="sidebar-item"><a href="backlogs.html" class="sidebar-link"><span class="sidebar-icon">⚠️</span><span>Backlogs Ledger</span></a></li>
+      </ul>
+    </aside>
+
+    <div class="portal-main">
+      <header class="portal-header">
+        <div>
+          <h1 class="page-title">Semester Results & Evaluation Engine</h1>
+          <p class="text-muted" style="font-size: 0.875rem;">Generate semester performance reports, calculate SGPA, track backlogs, and publish grades</p>
+        </div>
+      </header>
+
+      <main class="portal-content">
+        <!-- Result Generation Action Card -->
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <h2 style="font-size: 1.125rem; font-weight: 700; margin-bottom: 1rem; color: var(--kist-primary);">⚙️ Generate Results from Published Marks</h2>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+            <div>
+              <label style="display: block; font-size: 0.8125rem; font-weight: 600; margin-bottom: 0.3rem;">Semester *</label>
+              <select id="gen-semester-select" class="form-control">
+                <option value="">-- Loading Semesters --</option>
+              </select>
+            </div>
+            <div>
+              <label style="display: block; font-size: 0.8125rem; font-weight: 600; margin-bottom: 0.3rem;">Examination Cycle (Optional)</label>
+              <select id="gen-exam-select" class="form-control">
+                <option value="">-- All Examinations --</option>
+              </select>
+            </div>
+            <div style="display: flex; align-items: flex-end;">
+              <button id="btn-generate-results" class="btn btn-primary" style="width: 100%; height: 42px;">
+                ⚡ Generate Semester Results
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="alert-banner" style="display: none; padding: 1rem; border-radius: var(--radius-sm); margin-bottom: 1rem;"></div>
+
+        <!-- Semester Results Ledger -->
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+            <h2 style="font-size: 1.125rem; font-weight: 700;">Semester Results Records</h2>
+            <div>
+              <button id="btn-refresh" class="btn btn-sm btn-outline">🔄 Refresh</button>
+            </div>
+          </div>
+
+          <div style="overflow-x: auto;">
+            <table class="table" style="width: 100%;">
+              <thead>
+                <tr style="border-bottom: 2px solid var(--border-color); text-align: left;">
+                  <th style="padding: 10px;">Result ID</th>
+                  <th style="padding: 10px;">Student</th>
+                  <th style="padding: 10px;">Semester</th>
+                  <th style="padding: 10px; text-align: center;">Credits (Earned / Total)</th>
+                  <th style="padding: 10px; text-align: center;">SGPA</th>
+                  <th style="padding: 10px; text-align: center;">Result Status</th>
+                  <th style="padding: 10px; text-align: center;">Backlogs</th>
+                  <th style="padding: 10px; text-align: center;">Publication</th>
+                  <th style="padding: 10px; text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="results-tbody">
+                <tr><td colspan="9" style="text-align: center; padding: 2rem;">Loading semester results...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../scripts/app.js"></script>
+  <script src="../scripts/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const token = localStorage.getItem('kist_portal_token') || sessionStorage.getItem('kist_portal_token');
+      if (!token) { window.location.href = '../login.html'; return; }
+
+      await loadSemestersAndExams();
+      await loadResults();
+
+      document.getElementById('btn-generate-results').addEventListener('click', handleGenerate);
+      document.getElementById('btn-refresh').addEventListener('click', loadResults);
+    });
+
+    async function loadSemestersAndExams() {
+      try {
+        const [semRes, examRes] = await Promise.all([
+          fetch('/api/semesters', { headers: { 'Authorization': `Bearer ${getToken()}` } }),
+          fetch('/api/examinations', { headers: { 'Authorization': `Bearer ${getToken()}` } })
+        ]);
+        const semData = await semRes.json();
+        const examData = await examRes.json();
+
+        const semSelect = document.getElementById('gen-semester-select');
+        semSelect.innerHTML = '<option value="">-- Choose Semester --</option>';
+        if (semData.data) {
+          semData.data.forEach(s => {
+            const opt = document.createElement('option');
+            opt.value = s._id;
+            opt.textContent = `Semester ${s.semesterNumber} (${s.semesterCode || ''})`;
+            semSelect.appendChild(opt);
+          });
+        }
+
+        const examSelect = document.getElementById('gen-exam-select');
+        examSelect.innerHTML = '<option value="">-- All Examinations --</option>';
+        if (examData.data) {
+          examData.data.forEach(e => {
+            const opt = document.createElement('option');
+            opt.value = e._id;
+            opt.textContent = e.title;
+            examSelect.appendChild(opt);
+          });
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function loadResults() {
+      try {
+        const res = await fetch('/api/results', {
+          headers: { 'Authorization': `Bearer ${getToken()}` }
+        });
+        const data = await res.json();
+        const tbody = document.getElementById('results-tbody');
+        tbody.innerHTML = '';
+
+        if (data.success && data.data && data.data.length > 0) {
+          data.data.forEach(r => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td style="padding: 10px; font-weight: 600; font-size: 0.8125rem;">${r.resultId || r._id}</td>
+              <td style="padding: 10px;">
+                <strong>${r.studentId?.firstName || ''} ${r.studentId?.lastName || ''}</strong>
+                <div class="text-muted" style="font-size: 0.75rem;">Roll: ${r.studentId?.rollNumber || r.studentId?.studentId || 'N/A'}</div>
+              </td>
+              <td style="padding: 10px;">Sem ${r.semesterId?.semesterNumber || ''}</td>
+              <td style="padding: 10px; text-align: center; font-weight: 600;">${r.earnedCredits} / ${r.totalCredits}</td>
+              <td style="padding: 10px; text-align: center; font-weight: 800; color: var(--kist-primary); font-size: 1.05rem;">${r.sgpa.toFixed(2)}</td>
+              <td style="padding: 10px; text-align: center;">
+                <span class="badge" style="background: ${r.resultStatus === 'PASS' ? '#dcfce7; color: #166534' : '#fee2e2; color: #991b1b'};">${r.resultStatus}</span>
+              </td>
+              <td style="padding: 10px; text-align: center;">
+                ${r.backlogCount > 0 ? `<span class="badge" style="background: #fee2e2; color: #991b1b;">${r.backlogCount} Active</span>` : `<span class="text-muted" style="font-size: 0.8rem;">None</span>`}
+              </td>
+              <td style="padding: 10px; text-align: center;">
+                <span class="badge ${r.publicationStatus === 'PUBLISHED' ? 'badge-primary' : 'badge-secondary'}">${r.publicationStatus}</span>
+              </td>
+              <td style="padding: 10px; text-align: right;">
+                ${r.publicationStatus !== 'PUBLISHED' ? `<button class="btn btn-sm btn-primary" onclick="publishResult('${r._id}')">Publish</button>` : `<button class="btn btn-sm btn-outline" onclick="unpublishResult('${r._id}')">Unpublish</button>`}
+              </td>
+            `;
+            tbody.appendChild(tr);
+          });
+        } else {
+          tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; padding: 2rem;" class="text-muted">No semester results generated yet.</td></tr>';
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function handleGenerate() {
+      const semesterId = document.getElementById('gen-semester-select').value;
+      const examinationId = document.getElementById('gen-exam-select').value;
+
+      if (!semesterId) {
+        showBanner('Please select a semester.', 'warning');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/results/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${getToken()}` },
+          body: JSON.stringify({ semesterId, examinationId: examinationId || undefined })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showBanner(data.message, 'success');
+          loadResults();
+        } else {
+          showBanner(data.message, 'danger');
+        }
+      } catch (err) {
+        showBanner(err.message, 'danger');
+      }
+    }
+
+    async function publishResult(id) {
+      try {
+        const res = await fetch(`/api/results/${id}/publish`, {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${getToken()}` }
+        });
+        const data = await res.json();
+        if (data.success) {
+          showBanner('Semester result published successfully! Students can now view it.', 'success');
+          loadResults();
+        } else {
+          showBanner(data.message, 'danger');
+        }
+      } catch (err) {
+        showBanner(err.message, 'danger');
+      }
+    }
+
+    async function unpublishResult(id) {
+      try {
+        const res = await fetch(`/api/results/${id}/unpublish`, {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${getToken()}` }
+        });
+        const data = await res.json();
+        if (data.success) {
+          showBanner('Semester result unpublished.', 'warning');
+          loadResults();
+        } else {
+          showBanner(data.message, 'danger');
+        }
+      } catch (err) {
+        showBanner(err.message, 'danger');
+      }
+    }
+
+    function showBanner(msg, type) {
+      const b = document.getElementById('alert-banner');
+      b.style.display = 'block';
+      b.textContent = msg;
+      b.style.background = type === 'success' ? '#dcfce7' : type === 'warning' ? '#fef9c3' : '#fee2e2';
+      b.style.color = type === 'success' ? '#15803d' : type === 'warning' ? '#854d0e' : '#991b1b';
+    }
+
+    function getToken() {
+      return localStorage.getItem('kist_portal_token') || sessionStorage.getItem('kist_portal_token');
+    }
+  </script>
+</body>
+</html>

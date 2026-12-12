@@ -1,0 +1,15 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const root = path.resolve(__dirname, '..');
+const worker = fs.readFileSync(path.join(root, 'src/index.js'), 'utf8');
+const migration = fs.readFileSync(path.join(root, 'migrations/0008_auth_sessions_security.sql'), 'utf8');
+for (const route of ["/api/auth/login", "/api/auth/logout", "/api/auth/me", "/api/auth/verify-token", "/api/auth/change-password"]) assert.ok(worker.includes(route), `missing ${route}`);
+assert.match(worker, /FROM d1_user WHERE lower\(email\)/);
+assert.match(worker, /FROM auth_sessions WHERE id = \? AND user_id = \? AND token_id = \?/);
+assert.match(worker, /UPDATE auth_sessions SET revoked_at=\? WHERE user_id=\?/);
+assert.match(worker, /bcrypt\.hash\(body\.newPassword,12\)/);
+assert.match(migration, /CREATE TABLE IF NOT EXISTS auth_sessions/);
+assert.match(migration, /CREATE TABLE IF NOT EXISTS auth_security_events/);
+assert.doesNotMatch(worker, /kist_portal_default_secret_key/);
+console.log('PASS: Cloudflare authentication route and persistent-session contract checks');

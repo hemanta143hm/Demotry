@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Internship Institutional Audit | Owner Portal | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .audit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.25rem;
+      background: #f8fafc;
+      padding: 1.25rem;
+      border-radius: 8px;
+      margin-bottom: 1.5rem;
+    }
+    .badge-status {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .status-PLANNED { background: #e0e7ff; color: #3730a3; }
+    .status-ONGOING { background: #fef3c7; color: #92400e; }
+    .status-COMPLETED { background: #dcfce7; color: #166534; }
+    .status-ARCHIVED { background: #f1f5f9; color: #475569; }
+
+    .verify-PENDING { background: #fef3c7; color: #92400e; }
+    .verify-VERIFIED { background: #dcfce7; color: #166534; }
+    .verify-REJECTED { background: #fee2e2; color: #991b1b; }
+  </style>
+</head>
+<body>
+
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Owner / Admin</div>
+        </div>
+      </div>
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="internships.html" class="sidebar-link active">
+            <span class="sidebar-icon">💼</span>
+            <span>Internships</span>
+          </a>
+        </li>
+      </ul>
+    </aside>
+
+    <div class="portal-main">
+      <header class="portal-header">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; width: 100%;">
+          <div style="display: flex; align-items: center; gap: 1rem;">
+            <button class="mobile-nav-toggle" id="mobile-sidebar-toggle" aria-label="Toggle Sidebar">☰</button>
+            <div>
+              <h1 class="page-title" style="margin-bottom: 0.25rem;">Internship Audit & Verification</h1>
+              <p class="text-muted" style="font-size: 0.875rem;">Official verification panel for student industry records</p>
+            </div>
+          </div>
+          <div>
+            <a href="internships.html" class="btn btn-outline btn-sm">&larr; Back to Internships Ledger</a>
+          </div>
+        </div>
+      </header>
+
+      <main class="portal-content" style="max-width: 960px; margin: 0 auto;">
+        <div id="alert-box" style="display: none; padding: 1rem; border-radius: 6px; margin-bottom: 1rem;"></div>
+
+        <div id="loading-state" style="text-align: center; padding: 3rem 1rem; color: #64748b;">
+          <p>Loading internship audit details...</p>
+        </div>
+
+        <div id="content-card" class="card" style="display: none; padding: 1.5rem;">
+          <!-- Top Overview -->
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; border-bottom: 1px solid #e2e8f0; padding-bottom: 1rem; margin-bottom: 1.25rem;">
+            <div>
+              <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.5rem;">
+                <span id="internship-id-badge" style="font-weight: 700; color: #4338ca; background: #e0e7ff; padding: 2px 8px; border-radius: 4px; font-size: 0.85rem;"></span>
+                <span id="status-badge" class="badge-status"></span>
+                <span id="verification-badge" class="badge-status"></span>
+              </div>
+              <h2 id="role-title" style="margin: 0; font-size: 1.35rem; color: #1e293b;"></h2>
+              <div id="company-name-display" style="font-size: 1rem; color: #475569; font-weight: 600; margin-top: 0.25rem;"></div>
+            </div>
+          </div>
+
+          <!-- Student & Academic Context -->
+          <h3 style="font-size: 0.95rem; font-weight: 700; color: #1e3a8a; margin-bottom: 0.75rem;">Student Academic Profile</h3>
+          <div class="audit-grid">
+            <div>
+              <div style="font-size: 0.75rem; color: #64748b; text-transform: uppercase;">Student Name</div>
+              <div id="student-name-val" style="font-weight: 600; color: #1e293b;"></div>
+            </div>
+            <div>
+              <div style="font-size: 0.75rem; color: #64748b; text-transform: uppercase;">Student ID / Roll</div>
+              <div id="student-id-val" style="font-weight: 600; color: #1e293b;"></div>
+            </div>
+            <div>
+              <div style="font-size: 0.75rem; color: #64748b; text-transform: uppercase;">Program & Branch</div>
+              <div id="prog-branch-val" style="font-weight: 600; color: #1e293b;"></div>
+            </div>
+            <div>
+              <div style="font-size: 0.75rem; color: #64748b; text-transform: uppercase;">Semester & Academic Year</div>
+              <div id="sem-ay-val" style="font-weight: 600; color: #1e293b;"></div>
+            </div>
+          </div>
+
+          <!-- Internship Logistics -->
+          <h3 style="font-size: 0.95rem; font-weight: 700; color: #1e3a8a; margin-bottom: 0.75rem;">Internship & Organization Information</h3>
+          <div class="audit-grid">
+            <div>
+              <div style="font-size: 0.75rem; color: #64748b; text-transform: uppercase;">Domain</div>
+              <div id="domain-val" style="font-weight: 600; color: #1e293b;"></div>
+            </div>
+            <div>
+              <div style="font-size: 0.75rem; color: #64748b; text-transform: uppercase;">Internship Type</div>
+              <div id="type-val" style="font-weight: 600; color: #1e293b;"></div>
+            </div>
+            <div>
+              <div style="font-size: 0.75rem; color: #64748b; text-transform: uppercase;">Duration & Timeline</div>
+              <div id="duration-dates-val" style="font-weight: 600; color: #1e293b;"></div>
+            </div>
+            <div>
+              <div style="font-size: 0.75rem; color: #64748b; text-transform: uppercase;">Location</div>
+              <div id="location-val" style="font-weight: 600; color: #1e293b;"></div>
+            </div>
+            <div>
+              <div style="font-size: 0.75rem; color: #64748b; text-transform: uppercase;">Company Website</div>
+              <div id="website-val" style="font-weight: 600; color: #1e293b;"></div>
+            </div>
+            <div>
+              <div style="font-size: 0.75rem; color: #64748b; text-transform: uppercase;">Industry Mentor</div>
+              <div id="mentor-name-val" style="font-weight: 600; color: #1e293b;"></div>
+            </div>
+            <div>
+              <div style="font-size: 0.75rem; color: #64748b; text-transform: uppercase;">Faculty Mentor</div>
+              <div id="faculty-mentor-val" style="font-weight: 600; color: #1e293b;"></div>
+            </div>
+          </div>
+
+          <!-- Description -->
+          <div style="margin-bottom: 1.5rem;">
+            <h3 style="font-size: 0.95rem; font-weight: 700; color: #334155; margin-bottom: 0.5rem;">Description & Responsibilities</h3>
+            <div id="description-val" style="background: #f8fafc; padding: 1rem; border-radius: 6px; font-size: 0.9rem; line-height: 1.6; color: #334155; white-space: pre-wrap;"></div>
+          </div>
+
+          <!-- Document References -->
+          <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; padding: 1rem; margin-bottom: 1.5rem;">
+            <h3 style="font-size: 0.95rem; font-weight: 700; color: #334155; margin-bottom: 0.75rem;">Document References</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+              <div>
+                <div style="font-size: 0.8rem; color: #64748b;">Certificate Reference:</div>
+                <div id="cert-ref-val" style="font-weight: 600; word-break: break-all; color: #1e293b;"></div>
+              </div>
+              <div>
+                <div style="font-size: 0.8rem; color: #64748b;">Offer Letter Reference:</div>
+                <div id="offer-ref-val" style="font-weight: 600; word-break: break-all; color: #1e293b;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Owner Verification Action Box -->
+          <div style="background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; padding: 1.25rem;">
+            <h3 style="font-size: 1rem; font-weight: 700; color: #1e293b; margin-top: 0; margin-bottom: 0.75rem;">Institutional Verification Action</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
+              <div>
+                <label style="font-weight: 600; font-size: 0.85rem;">Decision *</label>
+                <select id="action-verify-status" class="form-control" style="margin-top: 0.25rem;">
+                  <option value="VERIFIED">VERIFIED (Accept)</option>
+                  <option value="REJECTED">REJECTED (Decline)</option>
+                  <option value="PENDING">PENDING (In Review)</option>
+                </select>
+              </div>
+              <div style="grid-column: 1 / -1;">
+                <label style="font-weight: 600; font-size: 0.85rem;">Official Remarks / Verification Note</label>
+                <textarea id="action-verify-remarks" class="form-control" rows="3" placeholder="Enter remarks, approval notes, or reasons for rejection..." style="margin-top: 0.25rem;"></textarea>
+              </div>
+            </div>
+            <div style="display: flex; justify-content: flex-end;">
+              <button id="save-verification-btn" class="btn btn-primary" style="padding: 0.5rem 1.5rem;">Save Institutional Verification</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../scripts/auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const token = localStorage.getItem('token');
+      const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+      if (!token || user.role !== 'OWNER') {
+        window.location.href = '../login.html';
+        return;
+      }
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const internshipId = urlParams.get('id');
+
+      if (!internshipId) {
+        window.location.href = 'internships.html';
+        return;
+      }
+
+      function showAlert(msg, isError = false) {
+        const box = document.getElementById('alert-box');
+        box.style.display = 'block';
+        box.style.background = isError ? '#fee2e2' : '#dcfce7';
+        box.style.color = isError ? '#991b1b' : '#166534';
+        box.style.border = `1px solid ${isError ? '#f87171' : '#86efac'}`;
+        box.textContent = msg;
+      }
+
+      let currentInternship = null;
+
+      async function loadDetails() {
+        try {
+          const res = await fetch(`/api/internships/${internshipId}`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.message || 'Failed to load internship details');
+
+          currentInternship = data.internship || data.data;
+
+          document.getElementById('loading-state').style.display = 'none';
+          document.getElementById('content-card').style.display = 'block';
+
+          document.getElementById('internship-id-badge').textContent = currentInternship.internshipId;
+          document.getElementById('role-title').textContent = currentInternship.role;
+          document.getElementById('company-name-display').textContent = currentInternship.companyName;
+
+          const statusBadge = document.getElementById('status-badge');
+          statusBadge.textContent = currentInternship.status;
+          statusBadge.className = `badge-status status-${currentInternship.status}`;
+
+          const verifyBadge = document.getElementById('verification-badge');
+          verifyBadge.textContent = `Verification: ${currentInternship.verificationStatus}`;
+          verifyBadge.className = `badge-status verify-${currentInternship.verificationStatus}`;
+
+          // Academic context
+          if (currentInternship.studentId) {
+            document.getElementById('student-name-val').textContent = currentInternship.studentId.name || 'N/A';
+            document.getElementById('student-id-val').textContent = `${currentInternship.studentId.studentId || ''} (${currentInternship.studentId.rollNumber || ''})`;
+          } else {
+            document.getElementById('student-name-val').textContent = 'N/A';
+            document.getElementById('student-id-val').textContent = 'N/A';
+          }
+
+          const progName = currentInternship.programId ? (currentInternship.programId.shortName || currentInternship.programId.name) : 'B.Tech';
+          const branchName = currentInternship.branchId ? (currentInternship.branchId.code || currentInternship.branchId.name) : 'Engineering';
+          document.getElementById('prog-branch-val').textContent = `${progName} - ${branchName}`;
+
+          const semNum = currentInternship.semesterId ? `Semester ${currentInternship.semesterId.semesterNumber || ''}` : 'N/A';
+          const ayName = currentInternship.academicYearId ? (currentInternship.academicYearId.name || '') : '';
+          document.getElementById('sem-ay-val').textContent = `${semNum} &bull; ${ayName}`;
+
+          // Details
+          document.getElementById('domain-val').textContent = currentInternship.domain || 'N/A';
+          document.getElementById('type-val').textContent = currentInternship.internshipType || 'N/A';
+          document.getElementById('duration-dates-val').textContent = `${currentInternship.duration || 'N/A'} (${currentInternship.startDate ? new Date(currentInternship.startDate).toLocaleDateString() : ''} to ${currentInternship.endDate ? new Date(currentInternship.endDate).toLocaleDateString() : ''})`;
+          document.getElementById('location-val').textContent = currentInternship.location || 'Remote / Unspecified';
+
+          if (currentInternship.companyWebsite) {
+            document.getElementById('website-val').innerHTML = `<a href="${escapeHtml(currentInternship.companyWebsite)}" target="_blank" rel="noopener noreferrer" style="color: #4f46e5; text-decoration: underline;">${escapeHtml(currentInternship.companyWebsite)}</a>`;
+          } else {
+            document.getElementById('website-val').textContent = 'None';
+          }
+
+          document.getElementById('mentor-name-val').textContent = currentInternship.mentorName || 'None';
+          document.getElementById('faculty-mentor-val').textContent = currentInternship.mentorFacultyId ? `${currentInternship.mentorFacultyId.name} (${currentInternship.mentorFacultyId.designation || 'Faculty'})` : 'Unassigned';
+
+          document.getElementById('description-val').textContent = currentInternship.description || 'No description provided.';
+          document.getElementById('cert-ref-val').textContent = currentInternship.certificateReference || 'Not attached';
+          document.getElementById('offer-ref-val').textContent = currentInternship.offerLetterReference || 'Not attached';
+
+          // Pre-populate action form
+          document.getElementById('action-verify-status').value = currentInternship.verificationStatus || 'VERIFIED';
+          document.getElementById('action-verify-remarks').value = currentInternship.verificationRemarks || '';
+
+        } catch (err) {
+          document.getElementById('loading-state').innerHTML = `<p style="color: #ef4444;">${escapeHtml(err.message)}</p>`;
+        }
+      }
+
+      document.getElementById('save-verification-btn').addEventListener('click', async () => {
+        const vStatus = document.getElementById('action-verify-status').value;
+        const vRemarks = document.getElementById('action-verify-remarks').value.trim();
+        const btn = document.getElementById('save-verification-btn');
+
+        btn.disabled = true;
+        btn.textContent = 'Saving...';
+
+        try {
+          const res = await fetch(`/api/internships/${internshipId}/verification`, {
+            method: 'PATCH',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({
+              verificationStatus: vStatus,
+              verificationRemarks: vRemarks
+            })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.message || 'Verification update failed');
+
+          showAlert(`Verification updated to ${vStatus} successfully!`, false);
+          loadDetails();
+        } catch (err) {
+          showAlert(err.message, true);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Save Institutional Verification';
+        }
+      });
+
+      function escapeHtml(str) {
+        if (!str) return '';
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      loadDetails();
+    });
+  </script>
+  <script src="../scripts/app.js"></script>
+</body>
+</html>

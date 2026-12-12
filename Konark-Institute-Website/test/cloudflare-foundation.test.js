@@ -1,0 +1,13 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const root = path.resolve(__dirname, '..');
+const worker = fs.readFileSync(path.join(root, 'src/index.js'), 'utf8');
+const wrangler = fs.readFileSync(path.join(root, 'wrangler.jsonc'), 'utf8');
+assert.match(worker, /ALLOWED_ORIGINS/);
+assert.doesNotMatch(worker, /Access-Control-Allow-Origin'\s*:\s*env\.ALLOWED_ORIGIN\s*\|\|\s*'\*'/);
+assert.match(worker, /if \(path === '\/api\/drive\/files' && request\.method === 'GET'\)[\s\S]*?verifyAuthToken/);
+assert.match(worker, /www\.googleapis\.com\/drive\/v3\/files/);
+assert.match(wrangler, /REPLACE_WITH_REAL_D1_DATABASE_ID/);
+assert.match(wrangler, /migrations_dir/);
+console.log('Cloudflare foundation static checks passed.');

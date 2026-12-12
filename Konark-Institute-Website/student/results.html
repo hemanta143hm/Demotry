@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semester Results | Student Portal | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+</head>
+<body>
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+  <div class="portal-layout">
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Student Portal</div>
+        </div>
+      </div>
+      <ul class="sidebar-nav">
+        <li class="sidebar-item"><a href="dashboard.html" class="sidebar-link"><span class="sidebar-icon">📊</span><span>Dashboard</span></a></li>
+        <li class="sidebar-item"><a href="attendance.html" class="sidebar-link"><span class="sidebar-icon">📋</span><span>Attendance</span></a></li>
+        <li class="sidebar-item"><a href="marks.html" class="sidebar-link"><span class="sidebar-icon">📝</span><span>My Marks</span></a></li>
+        <li class="sidebar-item"><a href="results.html" class="sidebar-link active"><span class="sidebar-icon">🏆</span><span>Semester Results</span></a></li>
+        <li class="sidebar-item"><a href="cgpa.html" class="sidebar-link"><span class="sidebar-icon">📈</span><span>CGPA Tracking</span></a></li>
+        <li class="sidebar-item"><a href="backlog.html" class="sidebar-link"><span class="sidebar-icon">⚠️</span><span>Backlogs</span></a></li>
+      </ul>
+    </aside>
+
+    <div class="portal-main">
+      <header class="portal-header">
+        <div>
+          <h1 class="page-title">Semester Grade Sheets & Results</h1>
+          <p class="text-muted" style="font-size: 0.875rem;">Official published semester grade reports and academic standing</p>
+        </div>
+      </header>
+
+      <main class="portal-content">
+        <!-- CGPA & Academic Summary Card -->
+        <div id="cgpa-summary-card" class="card" style="margin-bottom: 1.5rem; background: linear-gradient(135deg, var(--kist-primary, #0f4c81), #1e3a8a); color: #ffffff;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <div>
+              <span style="font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.85;">Cumulative Performance</span>
+              <div style="font-size: 2.25rem; font-weight: 800; margin: 0.25rem 0;" id="hero-cgpa">--</div>
+              <span style="font-size: 0.875rem; opacity: 0.9;" id="hero-credits">Total Credits Earned: --</span>
+            </div>
+            <div style="text-align: right;">
+              <span class="badge" id="hero-standing-badge" style="background: rgba(255,255,255,0.2); color: #ffffff; font-size: 0.9rem; padding: 6px 12px;">STANDING: ACTIVE</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Semester Grade Cards Container -->
+        <div id="semester-results-container">
+          <p style="text-align: center; padding: 2rem;" class="text-muted">Loading published semester results...</p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../scripts/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const token = localStorage.getItem('kist_portal_token') || sessionStorage.getItem('kist_portal_token');
+      if (!token) { window.location.href = '../login.html'; return; }
+
+      try {
+        const [resultsRes, cgpaRes] = await Promise.all([
+          fetch('/api/students/me/results', { headers: { 'Authorization': `Bearer ${token}` } }),
+          fetch('/api/students/me/cgpa', { headers: { 'Authorization': `Bearer ${token}` } })
+        ]);
+
+        const resultsData = await resultsRes.json();
+        const cgpaData = await cgpaRes.json();
+
+        if (cgpaData.success && cgpaData.data) {
+          document.getElementById('hero-cgpa').textContent = `CGPA: ${cgpaData.data.cgpa.toFixed(2)}`;
+          document.getElementById('hero-credits').textContent = `Credits Earned: ${cgpaData.data.earnedCredits} / ${cgpaData.data.totalCredits}`;
+          document.getElementById('hero-standing-badge').textContent = `STATUS: ${cgpaData.data.overallStatus}`;
+        }
+
+        const container = document.getElementById('semester-results-container');
+        container.innerHTML = '';
+
+        if (resultsData.success && resultsData.data && resultsData.data.length > 0) {
+          resultsData.data.forEach(sem => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.style.marginBottom = '1.5rem';
+
+            let subjectRowsHtml = '';
+            (sem.subjectResults || []).forEach(sub => {
+              subjectRowsHtml += `
+                <tr style="border-bottom: 1px solid var(--border-color);">
+                  <td style="padding: 8px 10px; font-weight: 600;">${sub.subjectCode || 'SUB'}</td>
+                  <td style="padding: 8px 10px;">${sub.subjectName || 'Subject'}</td>
+                  <td style="padding: 8px 10px; text-align: center;">${sub.credits || 3}</td>
+                  <td style="padding: 8px 10px; text-align: center; font-weight: 600;">${sub.totalMarks} / ${sub.maximumMarks}</td>
+                  <td style="padding: 8px 10px; text-align: center; font-weight: 700;">${sub.grade}</td>
+                  <td style="padding: 8px 10px; text-align: center;">${sub.gradePoint}</td>
+                  <td style="padding: 8px 10px; text-align: center;">
+                    <span class="badge" style="background: ${sub.resultStatus === 'PASS' ? '#dcfce7; color: #166534' : '#fee2e2; color: #991b1b'}; font-size: 0.75rem;">${sub.resultStatus}</span>
+                  </td>
+                </tr>
+              `;
+            });
+
+            card.innerHTML = `
+              <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--border-color); padding-bottom: 0.75rem; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+                <div>
+                  <h2 style="font-size: 1.15rem; font-weight: 700; margin: 0; color: var(--kist-primary);">Semester ${sem.semesterId?.semesterNumber || ''} Grade Sheet</h2>
+                  <span class="text-muted" style="font-size: 0.8125rem;">Academic Year: ${sem.academicYearId?.name || 'Current'}</span>
+                </div>
+                <div style="display: flex; gap: 1rem; align-items: center;">
+                  <span style="font-size: 1.1rem; font-weight: 800; color: var(--kist-primary);">SGPA: ${sem.sgpa.toFixed(2)}</span>
+                  <span class="badge" style="background: ${sem.resultStatus === 'PASS' ? '#dcfce7; color: #166534' : '#fee2e2; color: #991b1b'};">${sem.resultStatus}</span>
+                </div>
+              </div>
+
+              <div style="overflow-x: auto;">
+                <table class="table" style="width: 100%; font-size: 0.875rem;">
+                  <thead>
+                    <tr style="border-bottom: 2px solid var(--border-color); text-align: left;">
+                      <th style="padding: 8px 10px;">Subject Code</th>
+                      <th style="padding: 8px 10px;">Subject Title</th>
+                      <th style="padding: 8px 10px; text-align: center;">Credits</th>
+                      <th style="padding: 8px 10px; text-align: center;">Total Marks</th>
+                      <th style="padding: 8px 10px; text-align: center;">Grade</th>
+                      <th style="padding: 8px 10px; text-align: center;">Grade Point</th>
+                      <th style="padding: 8px 10px; text-align: center;">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${subjectRowsHtml}
+                  </tbody>
+                </table>
+              </div>
+            `;
+            container.appendChild(card);
+          });
+        } else {
+          container.innerHTML = '<div class="card" style="text-align: center; padding: 3rem;"><p class="text-muted">No published semester grade sheets available yet.</p></div>';
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    });
+  </script>
+</body>
+</html>

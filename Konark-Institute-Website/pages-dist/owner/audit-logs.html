@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Institutional Audit Logs | Owner Control Center | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.75rem;
+      background: #ffffff;
+      padding: 1.25rem;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 1.5rem;
+    }
+    .filter-field label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 0.25rem;
+    }
+    .filter-field input, .filter-field select {
+      width: 100%;
+      padding: 0.5rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #ffffff;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+      font-size: 0.85rem;
+    }
+    .data-table th {
+      background: #f8fafc;
+      padding: 0.75rem 1rem;
+      text-align: left;
+      font-weight: 700;
+      color: #334155;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .data-table td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid #f1f5f9;
+      color: #0f172a;
+    }
+    .badge-module {
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 0.75rem;
+    }
+    .badge-action {
+      background: #f1f5f9;
+      color: #334155;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 0.75rem;
+    }
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(15, 23, 42, 0.6);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal-box {
+      background: #ffffff;
+      border-radius: 8px;
+      max-width: 650px;
+      width: 100%;
+      padding: 1.5rem;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div><div class="sidebar-brand-name">KIST Portal</div><div class="sidebar-brand-sub">Owner Control Center</div></div>
+      </div>
+      <ul class="sidebar-nav">
+        <li class="sidebar-item"><a href="dashboard.html" class="sidebar-link"><span class="sidebar-icon">📊</span><span>Dashboard</span></a></li>
+        <li class="sidebar-item"><a href="analytics.html" class="sidebar-link"><span class="sidebar-icon">📈</span><span>Analytics</span></a></li>
+        <li class="sidebar-item"><a href="search.html" class="sidebar-link"><span class="sidebar-icon">🔍</span><span>Global Search</span></a></li>
+        <li class="sidebar-item"><a href="users.html" class="sidebar-link"><span class="sidebar-icon">👥</span><span>User Management</span></a></li>
+        <li class="sidebar-item"><a href="students.html" class="sidebar-link"><span class="sidebar-icon">🎓</span><span>Students</span></a></li>
+        <li class="sidebar-item"><a href="faculty.html" class="sidebar-link"><span class="sidebar-icon">👨‍🏫</span><span>Faculty</span></a></li>
+        <li class="sidebar-item"><a href="audit-logs.html" class="sidebar-link active"><span class="sidebar-icon">📜</span><span>Audit Logs</span></a></li>
+        <li class="sidebar-item"><a href="settings.html" class="sidebar-link"><span class="sidebar-icon">⚙️</span><span>Settings</span></a></li>
+      </ul>
+    </aside>
+
+    <div class="portal-main">
+      <header class="portal-header">
+        <div class="header-left">
+          <h1 class="header-title">Institutional Audit Logs & Security Trails</h1>
+        </div>
+        <div class="header-right">
+          <button class="btn btn-outline" onclick="exportAuditLogs()">Export CSV</button>
+        </div>
+      </header>
+
+      <main class="portal-content">
+        <!-- Filter Bar -->
+        <div class="filter-grid">
+          <div class="filter-field">
+            <label>Search Keyword / ID</label>
+            <input type="text" id="filter-search" placeholder="Log ID, User ID, entity...">
+          </div>
+          <div class="filter-field">
+            <label>Module</label>
+            <select id="filter-module">
+              <option value="">All Modules</option>
+              <option value="AUTH">AUTH</option>
+              <option value="STUDENTS">STUDENTS</option>
+              <option value="FACULTY">FACULTY</option>
+              <option value="ACADEMIC">ACADEMIC</option>
+              <option value="ATTENDANCE">ATTENDANCE</option>
+              <option value="EXAMINATIONS">EXAMINATIONS</option>
+              <option value="RESULTS">RESULTS</option>
+              <option value="LIBRARY">LIBRARY</option>
+              <option value="PLACEMENTS">PLACEMENTS</option>
+              <option value="SCHOLARSHIPS">SCHOLARSHIPS</option>
+              <option value="EVENTS">EVENTS</option>
+              <option value="USERS">USERS</option>
+              <option value="SETTINGS">SETTINGS</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label>Action</label>
+            <select id="filter-action">
+              <option value="">All Actions</option>
+              <option value="LOGIN">LOGIN</option>
+              <option value="CREATE">CREATE</option>
+              <option value="UPDATE">UPDATE</option>
+              <option value="DELETE">DELETE</option>
+              <option value="STATUS_CHANGE">STATUS_CHANGE</option>
+              <option value="PASSWORD_RESET">PASSWORD_RESET</option>
+              <option value="ISSUE">ISSUE</option>
+              <option value="RETURN">RETURN</option>
+              <option value="EXPORT">EXPORT</option>
+              <option value="CONFIG_CHANGE">CONFIG_CHANGE</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label>Actor Role</label>
+            <select id="filter-role">
+              <option value="">All Roles</option>
+              <option value="OWNER">OWNER</option>
+              <option value="TEACHER">TEACHER</option>
+              <option value="STUDENT">STUDENT</option>
+              <option value="SYSTEM">SYSTEM</option>
+            </select>
+          </div>
+          <div style="display: flex; align-items: flex-end; gap: 0.5rem;">
+            <button class="btn btn-primary" style="flex: 1;" onclick="applyFilters()">Filter</button>
+            <button class="btn btn-outline" onclick="resetFilters()">Reset</button>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Log ID</th>
+              <th>Timestamp</th>
+              <th>Actor</th>
+              <th>Module</th>
+              <th>Action</th>
+              <th>Description</th>
+              <th>Entity</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="logs-tbody">
+            <tr><td colspan="8" style="text-align: center; padding: 2rem;">Loading audit trail...</td></tr>
+          </tbody>
+        </table>
+
+        <!-- Pagination -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; font-size: 0.85rem; color: #64748b;">
+          <div>Showing page <span id="page-current">1</span> of <span id="page-total">1</span> (<span id="count-total">0</span> entries)</div>
+          <div style="display: flex; gap: 0.5rem;">
+            <button class="btn btn-sm btn-outline" id="btn-prev" onclick="changePage(-1)">Previous</button>
+            <button class="btn btn-sm btn-outline" id="btn-next" onclick="changePage(1)">Next</button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Detail Modal -->
+  <div class="modal-overlay" id="detail-modal">
+    <div class="modal-box">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h3 style="margin: 0;">Audit Log Details</h3>
+        <button onclick="closeDetailModal()" style="background: none; border: none; font-size: 1.25rem; cursor: pointer;">&times;</button>
+      </div>
+      <div id="modal-details-content"></div>
+    </div>
+  </div>
+
+  <script src="../scripts/app.js"></script>
+  <script src="../scripts/api.js"></script>
+  <script src="../scripts/auth.js"></script>
+  <script>
+    let currentPage = 1;
+    let totalPages = 1;
+    let currentLogs = [];
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!window.auth.protectPage('OWNER')) return;
+      loadAuditLogs();
+    });
+
+    async function loadAuditLogs() {
+      const tbody = document.getElementById('logs-tbody');
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 2rem;">Loading audit records...</td></tr>';
+
+      try {
+        const search = document.getElementById('filter-search').value.trim();
+        const moduleVal = document.getElementById('filter-module').value;
+        const actionVal = document.getElementById('filter-action').value;
+        const roleVal = document.getElementById('filter-role').value;
+
+        let q = `?page=${currentPage}&limit=25`;
+        if (search) q += `&search=${encodeURIComponent(search)}`;
+        if (moduleVal) q += `&module=${encodeURIComponent(moduleVal)}`;
+        if (actionVal) q += `&action=${encodeURIComponent(actionVal)}`;
+        if (roleVal) q += `&actorRole=${encodeURIComponent(roleVal)}`;
+
+        const res = await api.get(`/api/owner/audit-logs${q}`);
+        if (res.success) {
+          currentLogs = res.data;
+          totalPages = res.pagination.totalPages;
+          document.getElementById('page-current').textContent = res.pagination.page;
+          document.getElementById('page-total').textContent = totalPages;
+          document.getElementById('count-total').textContent = res.pagination.total;
+
+          document.getElementById('btn-prev').disabled = currentPage <= 1;
+          document.getElementById('btn-next').disabled = currentPage >= totalPages;
+
+          if (currentLogs.length > 0) {
+            tbody.innerHTML = currentLogs.map(l => `
+              <tr>
+                <td><strong style="font-family: monospace;">${l.logId}</strong></td>
+                <td>${new Date(l.createdAt).toLocaleString()}</td>
+                <td>${l.actorName || l.actorUserId} <span style="font-size: 0.75rem; color: #64748b;">(${l.actorRole})</span></td>
+                <td><span class="badge-module">${l.module}</span></td>
+                <td><span class="badge-action">${l.action}</span></td>
+                <td>${l.description}</td>
+                <td>${l.entityType ? `${l.entityType} (${l.entityId || '—'})` : '—'}</td>
+                <td>
+                  <button class="btn btn-sm btn-outline" onclick="openDetailModal('${l.logId}')">View</button>
+                </td>
+              </tr>
+            `).join('');
+          } else {
+            tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 2rem; color: #64748b;">No matching audit logs found.</td></tr>';
+          }
+        }
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: #ef4444;">${err.message}</td></tr>`;
+      }
+    }
+
+    function applyFilters() {
+      currentPage = 1;
+      loadAuditLogs();
+    }
+
+    function resetFilters() {
+      document.getElementById('filter-search').value = '';
+      document.getElementById('filter-module').value = '';
+      document.getElementById('filter-action').value = '';
+      document.getElementById('filter-role').value = '';
+      currentPage = 1;
+      loadAuditLogs();
+    }
+
+    function changePage(delta) {
+      const target = currentPage + delta;
+      if (target >= 1 && target <= totalPages) {
+        currentPage = target;
+        loadAuditLogs();
+      }
+    }
+
+    function openDetailModal(logId) {
+      const item = currentLogs.find(l => l.logId === logId);
+      if (!item) return;
+
+      const container = document.getElementById('modal-details-content');
+      container.innerHTML = `
+        <div style="display: grid; grid-template-columns: 140px 1fr; gap: 0.5rem; font-size: 0.875rem; margin-bottom: 1rem;">
+          <strong>Log ID:</strong> <span>${item.logId}</span>
+          <strong>Timestamp:</strong> <span>${new Date(item.createdAt).toISOString()}</span>
+          <strong>Actor:</strong> <span>${item.actorName} (${item.actorUserId})</span>
+          <strong>Actor Role:</strong> <span>${item.actorRole}</span>
+          <strong>Module:</strong> <span>${item.module}</span>
+          <strong>Action:</strong> <span>${item.action}</span>
+          <strong>Entity:</strong> <span>${item.entityType || '—'} ${item.entityId || ''}</span>
+          <strong>Description:</strong> <span>${item.description}</span>
+          <strong>IP Address:</strong> <span>${item.ipAddress || 'Internal / N/A'}</span>
+          <strong>User Agent:</strong> <span>${item.userAgent || 'Internal'}</span>
+        </div>
+        <div>
+          <label style="display: block; font-weight: 700; margin-bottom: 0.35rem; font-size: 0.8rem;">Metadata Payload</label>
+          <pre style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 0.75rem; border-radius: 6px; font-size: 0.8rem; overflow-x: auto;">${JSON.stringify(item.metadata || {}, null, 2)}</pre>
+        </div>
+      `;
+      document.getElementById('detail-modal').classList.add('active');
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detail-modal').classList.remove('active');
+    }
+
+    function exportAuditLogs() {
+      const token = window.auth.getToken();
+      window.location.href = `/api/owner/export/audit-logs?token=${token}`;
+    }
+  </script>
+</body>
+</html>

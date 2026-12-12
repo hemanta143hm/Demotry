@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teaching Assignments | KIST Digital College Portal</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+</head>
+<body>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Owner / Admin</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="students.html" class="sidebar-link">
+            <span class="sidebar-icon">🎓</span>
+            <span>Student Management</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="faculty.html" class="sidebar-link">
+            <span class="sidebar-icon">👨‍🏫</span>
+            <span>Faculty Management</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="programs.html" class="sidebar-link">
+            <span class="sidebar-icon">🏛️</span>
+            <span>Programs</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="departments.html" class="sidebar-link">
+            <span class="sidebar-icon">🏢</span>
+            <span>Departments</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="branches.html" class="sidebar-link">
+            <span class="sidebar-icon">🌿</span>
+            <span>Branches</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="academic-years.html" class="sidebar-link">
+            <span class="sidebar-icon">📅</span>
+            <span>Academic Years</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="semesters.html" class="sidebar-link">
+            <span class="sidebar-icon">🗓️</span>
+            <span>Semesters</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="subjects.html" class="sidebar-link">
+            <span class="sidebar-icon">📚</span>
+            <span>Subject Repository</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="curriculum.html" class="sidebar-link">
+            <span class="sidebar-icon">📑</span>
+            <span>Curriculum</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="teaching-assignments.html" class="sidebar-link active">
+            <span class="sidebar-icon">📋</span>
+            <span>Teaching Assignments</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 7</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <a href="#" class="sidebar-link" data-action="logout" style="color: #fca5a5;">
+          <span class="sidebar-icon">🚪</span>
+          <span>Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="portal-main">
+      <!-- Topbar -->
+      <header class="portal-topbar">
+        <div class="portal-topbar-left">
+          <button class="mobile-sidebar-toggle" id="btn-toggle-sidebar" aria-label="Toggle sidebar">
+            ☰
+          </button>
+          <div class="portal-breadcrumb">
+            <span>Academic Faculty Operations</span>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-active">Teaching Assignments</span>
+          </div>
+        </div>
+
+        <div class="portal-topbar-right">
+          <div class="user-chip">
+            <div class="user-chip-avatar">👑</div>
+            <div class="user-chip-info">
+              <span class="user-chip-name" id="user-display-name">Owner / Admin</span>
+              <span class="user-chip-role">INSTITUTION OWNER</span>
+            </div>
+          </div>
+          <button id="theme-toggle" class="btn btn-sm btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">
+            🌙 Dark
+          </button>
+          <button class="btn btn-sm btn-danger" data-action="logout">Logout</button>
+        </div>
+      </header>
+
+      <!-- Content Body -->
+      <main class="portal-content">
+        <!-- Header Banner -->
+        <div class="card" style="margin-bottom: 1.5rem; background: linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-surface-alt) 100%);">
+          <div class="card-body" style="padding: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+              <div>
+                <div style="display: inline-flex; align-items: center; gap: 0.5rem; background-color: rgba(99,102,241,0.12); color: var(--kist-primary); padding: 0.2rem 0.6rem; border-radius: var(--radius-full); font-size: 0.75rem; font-weight: 700; margin-bottom: 0.5rem;">
+                  ● Phase 7 Foundation • Faculty + Subject + Class Allocation
+                </div>
+                <h2>Teaching Assignment Management</h2>
+                <p style="margin-top: 0.25rem; font-size: 0.9375rem; color: var(--text-muted);">
+                  Centrally allocate faculty to subjects, semesters, and class sections. Reused everywhere across schedules and academic tracking.
+                </p>
+              </div>
+              <div style="display: flex; gap: 0.75rem;">
+                <a href="add-teaching-assignment.html" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.5rem;">
+                  <span>➕</span>
+                  <span>Assign Faculty to Class</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Metric Stat Cards -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+          <div class="card">
+            <div class="card-body" style="padding: 1.25rem;">
+              <div style="font-size: 0.8125rem; color: var(--text-muted); font-weight: 600;">TOTAL ASSIGNMENTS</div>
+              <div style="font-size: 1.75rem; font-weight: 800; color: var(--kist-primary); margin-top: 0.25rem;" id="stat-total">—</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">Stored across all sessions</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-body" style="padding: 1.25rem;">
+              <div style="font-size: 0.8125rem; color: var(--text-muted); font-weight: 600;">ACTIVE ASSIGNMENTS</div>
+              <div style="font-size: 1.75rem; font-weight: 800; color: #059669; margin-top: 0.25rem;" id="stat-active">—</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">Currently actively teaching</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-body" style="padding: 1.25rem;">
+              <div style="font-size: 0.8125rem; color: var(--text-muted); font-weight: 600;">FACULTY ALLOCATED</div>
+              <div style="font-size: 1.75rem; font-weight: 800; color: #2563eb; margin-top: 0.25rem;" id="stat-faculty">—</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">Distinct faculty with classes</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-body" style="padding: 1.25rem;">
+              <div style="font-size: 0.8125rem; color: var(--text-muted); font-weight: 600;">SUBJECTS COVERED</div>
+              <div style="font-size: 1.75rem; font-weight: 800; color: #d97706; margin-top: 0.25rem;" id="stat-subjects">—</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">Distinct subjects assigned</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter & Search Toolbar -->
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <div class="card-body" style="padding: 1.25rem;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; align-items: flex-end;">
+              
+              <!-- Search -->
+              <div>
+                <label style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.25rem; display: block;">SEARCH ASSIGNMENTS</label>
+                <input type="text" id="filter-search" class="form-input" placeholder="Faculty, subject or assignment ID...">
+              </div>
+
+              <!-- Program Filter -->
+              <div>
+                <label style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.25rem; display: block;">PROGRAM</label>
+                <select id="filter-program" class="form-input">
+                  <option value="">All Programs</option>
+                </select>
+              </div>
+
+              <!-- Branch Filter -->
+              <div>
+                <label style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.25rem; display: block;">BRANCH</label>
+                <select id="filter-branch" class="form-input">
+                  <option value="">All Branches</option>
+                </select>
+              </div>
+
+              <!-- Semester Filter -->
+              <div>
+                <label style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.25rem; display: block;">SEMESTER</label>
+                <select id="filter-semester" class="form-input">
+                  <option value="">All Semesters</option>
+                </select>
+              </div>
+
+              <!-- Academic Year Filter -->
+              <div>
+                <label style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.25rem; display: block;">ACADEMIC YEAR</label>
+                <select id="filter-academic-year" class="form-input">
+                  <option value="">All Years</option>
+                </select>
+              </div>
+
+              <!-- Status Filter -->
+              <div>
+                <label style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.25rem; display: block;">STATUS</label>
+                <select id="filter-status" class="form-input">
+                  <option value="">All Statuses</option>
+                  <option value="ACTIVE" selected>ACTIVE</option>
+                  <option value="INACTIVE">INACTIVE</option>
+                  <option value="COMPLETED">COMPLETED</option>
+                </select>
+              </div>
+
+              <!-- Buttons -->
+              <div style="display: flex; gap: 0.5rem;">
+                <button id="btn-apply-filters" class="btn btn-primary" style="flex: 1;">Filter</button>
+                <button id="btn-reset-filters" class="btn btn-outline" title="Reset Filters">↺</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Assignments Table Card -->
+        <div class="card">
+          <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+            <h3 class="card-title">📋 Active Teaching Assignments</h3>
+            <span id="results-count-badge" class="badge badge-primary">0 Records</span>
+          </div>
+          <div class="card-body" style="padding: 0;">
+            <div class="table-responsive">
+              <table class="table" style="margin: 0;">
+                <thead>
+                  <tr>
+                    <th>Assignment ID</th>
+                    <th>Faculty Member</th>
+                    <th>Subject Code & Name</th>
+                    <th>Branch & Sem</th>
+                    <th>Section / Type</th>
+                    <th>Academic Year</th>
+                    <th>Status</th>
+                    <th style="text-align: right;">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="assignments-tbody">
+                  <tr>
+                    <td colspan="8" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                      Loading teaching assignments...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Detail Modal -->
+  <div id="assignment-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; padding: 1rem;">
+    <div class="card" style="max-width: 600px; width: 100%; max-height: 90vh; overflow-y: auto;">
+      <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <h3 class="card-title" id="modal-title">Assignment Details</h3>
+        <button id="btn-close-modal" class="btn btn-sm btn-outline" style="border: none; font-size: 1.25rem;">✕</button>
+      </div>
+      <div class="card-body" id="modal-body" style="padding: 1.5rem;">
+        <!-- Injected dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <script src="../scripts/api.js"></script>
+  <script src="../scripts/auth.js"></script>
+  <script src="../scripts/app.js"></script>
+  <script>
+    let allPrograms = [];
+    let allBranches = [];
+    let allSemesters = [];
+    let allAcademicYears = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (!window.auth.protectPage('OWNER')) return;
+      window.auth.populateDashboardUI();
+
+      // Mobile Drawer
+      const toggleBtn = document.getElementById('btn-toggle-sidebar');
+      const sidebar = document.getElementById('portal-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (toggleBtn && sidebar && backdrop) {
+        toggleBtn.addEventListener('click', () => {
+          sidebar.classList.toggle('show');
+          backdrop.classList.toggle('show');
+        });
+        backdrop.addEventListener('click', () => {
+          sidebar.classList.remove('show');
+          backdrop.classList.remove('show');
+        });
+      }
+
+      // Load Filter Dropdowns
+      await loadFilterDropdowns();
+
+      // Load Stats
+      loadStats();
+
+      // Load Assignments
+      loadAssignments();
+
+      // Filter events
+      document.getElementById('btn-apply-filters').addEventListener('click', () => loadAssignments());
+      document.getElementById('btn-reset-filters').addEventListener('click', () => {
+        document.getElementById('filter-search').value = '';
+        document.getElementById('filter-program').value = '';
+        document.getElementById('filter-branch').value = '';
+        document.getElementById('filter-semester').value = '';
+        document.getElementById('filter-academic-year').value = '';
+        document.getElementById('filter-status').value = '';
+        loadAssignments();
+      });
+
+      // Close modal
+      document.getElementById('btn-close-modal').addEventListener('click', () => {
+        document.getElementById('assignment-modal').style.display = 'none';
+      });
+    });
+
+    async function loadFilterDropdowns() {
+      try {
+        const [progRes, branchRes, semRes, ayRes] = await Promise.all([
+          api.get('/api/programs'),
+          api.get('/api/branches'),
+          api.get('/api/semesters'),
+          api.get('/api/academic-years'),
+        ]);
+
+        if (progRes.success && progRes.programs) {
+          allPrograms = progRes.programs;
+          const progSel = document.getElementById('filter-program');
+          progRes.programs.forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = p._id;
+            opt.textContent = p.name + (p.shortName ? ` (${p.shortName})` : '');
+            progSel.appendChild(opt);
+          });
+        }
+
+        if (branchRes.success && branchRes.branches) {
+          allBranches = branchRes.branches;
+          const branchSel = document.getElementById('filter-branch');
+          branchRes.branches.forEach(b => {
+            const opt = document.createElement('option');
+            opt.value = b._id;
+            opt.textContent = b.name + (b.code ? ` (${b.code})` : '');
+            branchSel.appendChild(opt);
+          });
+        }
+
+        if (semRes.success && semRes.semesters) {
+          allSemesters = semRes.semesters;
+          const semSel = document.getElementById('filter-semester');
+          semRes.semesters.forEach(s => {
+            const opt = document.createElement('option');
+            opt.value = s._id;
+            opt.textContent = `Semester ${s.semesterNumber}`;
+            semSel.appendChild(opt);
+          });
+        }
+
+        if (ayRes.success && ayRes.academicYears) {
+          allAcademicYears = ayRes.academicYears;
+          const aySel = document.getElementById('filter-academic-year');
+          ayRes.academicYears.forEach(ay => {
+            const opt = document.createElement('option');
+            opt.value = ay._id;
+            opt.textContent = ay.name + (ay.isCurrent ? ' (Current)' : '');
+            aySel.appendChild(opt);
+          });
+        }
+      } catch (err) {
+        console.warn('Could not load filter dropdowns:', err);
+      }
+    }
+
+    async function loadStats() {
+      try {
+        const res = await api.get('/api/teaching-assignments/stats');
+        if (res.success && res.stats) {
+          document.getElementById('stat-total').textContent = res.stats.total || 0;
+          document.getElementById('stat-active').textContent = res.stats.active || 0;
+          document.getElementById('stat-faculty').textContent = res.stats.uniqueFacultyAssigned || 0;
+          document.getElementById('stat-subjects').textContent = res.stats.uniqueSubjectsAssigned || 0;
+        }
+      } catch (err) {
+        console.warn('Could not load assignment stats:', err);
+      }
+    }
+
+    async function loadAssignments() {
+      const tbody = document.getElementById('assignments-tbody');
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; padding: 2rem; color: var(--text-muted);">Loading assignments...</td></tr>`;
+
+      try {
+        const params = new URLSearchParams();
+        const search = document.getElementById('filter-search').value.trim();
+        const prog = document.getElementById('filter-program').value;
+        const branch = document.getElementById('filter-branch').value;
+        const sem = document.getElementById('filter-semester').value;
+        const ay = document.getElementById('filter-academic-year').value;
+        const status = document.getElementById('filter-status').value;
+
+        if (search) params.append('search', search);
+        if (prog) params.append('programId', prog);
+        if (branch) params.append('branchId', branch);
+        if (sem) params.append('semesterId', sem);
+        if (ay) params.append('academicYearId', ay);
+        if (status) params.append('status', status);
+
+        const res = await api.get(`/api/teaching-assignments?${params.toString()}`);
+
+        if (res.success && res.assignments) {
+          const list = res.assignments;
+          document.getElementById('results-count-badge').textContent = `${res.total || list.length} Records`;
+
+          if (list.length === 0) {
+            tbody.innerHTML = `
+              <tr>
+                <td colspan="8" style="text-align: center; padding: 3rem 1.5rem; color: var(--text-muted);">
+                  <div style="font-size: 2rem; margin-bottom: 0.5rem;">📋</div>
+                  <strong>No Teaching Assignments Found</strong>
+                  <p style="font-size: 0.875rem; margin-top: 0.25rem;">Try adjusting the filter criteria or click "Assign Faculty to Class".</p>
+                </td>
+              </tr>
+            `;
+            return;
+          }
+
+          tbody.innerHTML = '';
+          list.forEach(a => {
+            const tr = document.createElement('tr');
+
+            const facultyName = a.facultyId ? a.facultyId.name : 'Unknown Faculty';
+            const facultyEmpId = a.facultyId ? (a.facultyId.employeeId || a.facultyId.facultyId) : '—';
+            const subjectCode = a.subjectId ? a.subjectId.subjectCode : '—';
+            const subjectName = a.subjectId ? a.subjectId.subjectName : '—';
+            const branchName = a.branchId ? (a.branchId.code || a.branchId.shortName || a.branchId.name) : '—';
+            const semNum = a.semesterId ? `Sem ${a.semesterId.semesterNumber}` : '—';
+            const ayName = a.academicYearId ? a.academicYearId.name : (a.academicYear || '2026-27');
+            const statusClass = a.status === 'ACTIVE' ? 'badge-active' : (a.status === 'COMPLETED' ? 'badge-primary' : 'badge-inactive');
+
+            tr.innerHTML = `
+              <td>
+                <strong style="font-family: monospace; color: var(--kist-primary);">${a.assignmentId}</strong>
+              </td>
+              <td>
+                <div style="font-weight: 700; color: var(--text-main);">${facultyName}</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">ID: ${facultyEmpId}</div>
+              </td>
+              <td>
+                <div style="font-weight: 600;">${subjectCode}</div>
+                <div style="font-size: 0.8125rem; color: var(--text-muted); max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${subjectName}">
+                  ${subjectName}
+                </div>
+              </td>
+              <td>
+                <span class="badge" style="background-color: var(--bg-surface-alt); border: 1px solid var(--border-color); font-weight: 600;">
+                  ${branchName} • ${semNum}
+                </span>
+              </td>
+              <td>
+                <span style="font-weight: 700;">Sec ${a.section || 'A'}</span>
+                <span style="font-size: 0.75rem; color: var(--text-muted); display: block;">${a.component || 'THEORY'}</span>
+              </td>
+              <td>
+                <span style="font-size: 0.8125rem;">${ayName}</span>
+              </td>
+              <td>
+                <span class="badge ${statusClass}">${a.status}</span>
+              </td>
+              <td style="text-align: right;">
+                <div style="display: inline-flex; gap: 0.35rem;">
+                  <button class="btn btn-sm btn-outline btn-view" data-id="${a._id}" title="View Details">👁️ View</button>
+                  <button class="btn btn-sm btn-outline btn-edit" data-id="${a._id}" title="Edit Assignment">✏️ Edit</button>
+                  <button class="btn btn-sm ${a.status === 'ACTIVE' ? 'btn-danger' : 'btn-primary'} btn-toggle-status" data-id="${a._id}" data-status="${a.status}">
+                    ${a.status === 'ACTIVE' ? 'Deactivate' : 'Activate'}
+                  </button>
+                </div>
+              </td>
+            `;
+
+            tbody.appendChild(tr);
+          });
+
+          // Bind view buttons
+          document.querySelectorAll('.btn-view').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const id = btn.getAttribute('data-id');
+              const item = list.find(x => x._id === id);
+              if (item) showDetailModal(item);
+            });
+          });
+
+          // Bind edit buttons
+          document.querySelectorAll('.btn-edit').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const id = btn.getAttribute('data-id');
+              const item = list.find(x => x._id === id);
+              if (item) showEditModal(item);
+            });
+          });
+
+          // Bind toggle status
+          document.querySelectorAll('.btn-toggle-status').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const id = btn.getAttribute('data-id');
+              const curStatus = btn.getAttribute('data-status');
+              const nextStatus = curStatus === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
+
+              if (!confirm(`Are you sure you want to set this assignment status to ${nextStatus}?`)) return;
+
+              try {
+                const res = await api.patch(`/api/teaching-assignments/${id}/status`, { status: nextStatus });
+                if (res.success) {
+                  loadAssignments();
+                  loadStats();
+                } else {
+                  alert(res.message || 'Could not update assignment status.');
+                }
+              } catch (err) {
+                alert(err.message || 'Error updating status.');
+              }
+            });
+          });
+        }
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; padding: 2rem; color: #ef4444;">Failed to load assignments: ${err.message}</td></tr>`;
+      }
+    }
+
+    function showDetailModal(a) {
+      const modal = document.getElementById('assignment-modal');
+      const body = document.getElementById('modal-body');
+
+      const facultyName = a.facultyId ? a.facultyId.name : '—';
+      const facultyIdStr = a.facultyId ? (a.facultyId.facultyId || a.facultyId.employeeId) : '—';
+      const facultyDept = a.facultyId ? (a.facultyId.department || a.facultyId.designation) : '—';
+      const subCode = a.subjectId ? a.subjectId.subjectCode : '—';
+      const subName = a.subjectId ? a.subjectId.subjectName : '—';
+      const credits = a.subjectId ? a.subjectId.credits : 0;
+      const progName = a.programId ? a.programId.name : '—';
+      const branchName = a.branchId ? a.branchId.name : '—';
+      const semName = a.semesterId ? `Semester ${a.semesterId.semesterNumber}` : '—';
+      const ayName = a.academicYearId ? a.academicYearId.name : (a.academicYear || '—');
+
+      body.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+          <div>
+            <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">ASSIGNMENT ID</span>
+            <div style="font-size: 1.25rem; font-weight: 800; color: var(--kist-primary); font-family: monospace;">${a.assignmentId}</div>
+          </div>
+          <span class="badge ${a.status === 'ACTIVE' ? 'badge-active' : 'badge-inactive'}">${a.status}</span>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.875rem;">
+          <div style="background-color: var(--bg-surface-alt); padding: 0.75rem; border-radius: var(--radius-sm);">
+            <strong style="display: block; font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Assigned Faculty</strong>
+            <div style="font-size: 1rem; font-weight: 700; color: var(--text-main); margin-top: 0.2rem;">${facultyName}</div>
+            <div style="font-size: 0.8125rem; color: var(--text-muted);">ID: ${facultyIdStr} • Dept: ${facultyDept}</div>
+          </div>
+
+          <div style="background-color: var(--bg-surface-alt); padding: 0.75rem; border-radius: var(--radius-sm);">
+            <strong style="display: block; font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Subject Allocation</strong>
+            <div style="font-size: 1rem; font-weight: 700; color: var(--text-main); margin-top: 0.2rem;">${subCode} — ${subName}</div>
+            <div style="font-size: 0.8125rem; color: var(--text-muted);">Credits: ${credits} • Component: ${a.component || 'THEORY'}</div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+            <div style="border: 1px solid var(--border-color); padding: 0.75rem; border-radius: var(--radius-sm);">
+              <span style="color: var(--text-muted); font-size: 0.75rem; display: block;">PROGRAM & BRANCH</span>
+              <strong>${progName}</strong>
+              <div style="font-size: 0.8125rem; color: var(--text-muted);">${branchName}</div>
+            </div>
+
+            <div style="border: 1px solid var(--border-color); padding: 0.75rem; border-radius: var(--radius-sm);">
+              <span style="color: var(--text-muted); font-size: 0.75rem; display: block;">SEMESTER & SECTION</span>
+              <strong>${semName}</strong>
+              <div style="font-size: 0.8125rem; color: var(--text-muted);">Section: ${a.section || 'A'} • Batch: ${a.batch || 'Entire Section'}</div>
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; border-top: 1px dashed var(--border-color); padding-top: 0.75rem; margin-top: 0.25rem;">
+            <span style="color: var(--text-muted);">Academic Year:</span>
+            <strong>${ayName}</strong>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; border-top: 1px dashed var(--border-color); padding-top: 0.75rem;">
+            <span style="color: var(--text-muted);">Assigned On:</span>
+            <strong>${a.assignedDate ? new Date(a.assignedDate).toLocaleDateString('en-IN') : '—'}</strong>
+          </div>
+
+          ${a.notes ? `
+            <div style="border-top: 1px dashed var(--border-color); padding-top: 0.75rem;">
+              <span style="color: var(--text-muted); font-size: 0.75rem; display: block;">NOTES</span>
+              <p style="font-size: 0.8125rem; margin: 0.25rem 0 0;">${a.notes}</p>
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      modal.style.display = 'flex';
+    }
+
+    function showEditModal(a) {
+      const modal = document.getElementById('assignment-modal');
+      const modalTitle = document.getElementById('modal-title');
+      const body = document.getElementById('modal-body');
+
+      modalTitle.textContent = `Edit Assignment: ${a.assignmentId}`;
+
+      const facultyName = a.facultyId ? a.facultyId.name : '—';
+      const subCode = a.subjectId ? a.subjectId.subjectCode : '—';
+      const subName = a.subjectId ? a.subjectId.subjectName : '—';
+
+      body.innerHTML = `
+        <form id="edit-assignment-form">
+          <div style="margin-bottom: 1rem; padding: 0.75rem; background-color: var(--bg-surface-alt); border-radius: var(--radius-sm);">
+            <strong>${facultyName}</strong>
+            <div style="font-size: 0.8125rem; color: var(--text-muted);">${subCode} — ${subName}</div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1rem;">
+            <div>
+              <label class="form-label" for="edit-section">Class Section</label>
+              <select id="edit-section" class="form-input" required>
+                <option value="A" ${a.section === 'A' ? 'selected' : ''}>Section A</option>
+                <option value="B" ${a.section === 'B' ? 'selected' : ''}>Section B</option>
+                <option value="C" ${a.section === 'C' ? 'selected' : ''}>Section C</option>
+                <option value="D" ${a.section === 'D' ? 'selected' : ''}>Section D</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label" for="edit-batch">Student Batch / Cohort</label>
+              <input type="text" id="edit-batch" class="form-input" value="${a.batch || ''}" placeholder="e.g. Batch 1, Group A, or leave blank">
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1rem;">
+            <div>
+              <label class="form-label" for="edit-component">Component</label>
+              <select id="edit-component" class="form-input">
+                <option value="THEORY" ${a.component === 'THEORY' ? 'selected' : ''}>THEORY</option>
+                <option value="LAB" ${a.component === 'LAB' ? 'selected' : ''}>LAB</option>
+                <option value="PRACTICAL" ${a.component === 'PRACTICAL' ? 'selected' : ''}>PRACTICAL</option>
+                <option value="TUTORIAL" ${a.component === 'TUTORIAL' ? 'selected' : ''}>TUTORIAL</option>
+                <option value="PROJECT" ${a.component === 'PROJECT' ? 'selected' : ''}>PROJECT</option>
+                <option value="SEMINAR" ${a.component === 'SEMINAR' ? 'selected' : ''}>SEMINAR</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label" for="edit-status">Status</label>
+              <select id="edit-status" class="form-input">
+                <option value="ACTIVE" ${a.status === 'ACTIVE' ? 'selected' : ''}>ACTIVE</option>
+                <option value="INACTIVE" ${a.status === 'INACTIVE' ? 'selected' : ''}>INACTIVE</option>
+                <option value="COMPLETED" ${a.status === 'COMPLETED' ? 'selected' : ''}>COMPLETED</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 1.25rem;">
+            <label class="form-label" for="edit-notes">Notes</label>
+            <textarea id="edit-notes" class="form-input" rows="2">${a.notes || ''}</textarea>
+          </div>
+
+          <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+            <button type="button" class="btn btn-outline" onclick="document.getElementById('assignment-modal').style.display='none'">Cancel</button>
+            <button type="submit" id="btn-save-assignment-edit" class="btn btn-primary">Save Changes</button>
+          </div>
+        </form>
+      `;
+
+      modal.style.display = 'flex';
+
+      document.getElementById('edit-assignment-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const submitBtn = document.getElementById('btn-save-assignment-edit');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Saving...';
+
+        const payload = {
+          section: document.getElementById('edit-section').value,
+          batch: document.getElementById('edit-batch').value.trim(),
+          component: document.getElementById('edit-component').value,
+          status: document.getElementById('edit-status').value,
+          notes: document.getElementById('edit-notes').value.trim(),
+        };
+
+        try {
+          const res = await api.put(`/api/teaching-assignments/${a._id}`, payload);
+          if (res.success) {
+            modal.style.display = 'none';
+            loadAssignments();
+            loadStats();
+          } else {
+            alert(res.message || 'Failed to update assignment.');
+          }
+        } catch (err) {
+          alert(err.message || 'Error updating assignment.');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Save Changes';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

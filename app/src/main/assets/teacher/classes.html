@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Classes | KIST Digital College Portal</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+</head>
+<body>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Faculty Portal</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="profile.html" class="sidebar-link">
+            <span class="sidebar-icon">👤</span>
+            <span>My Profile</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="subjects.html" class="sidebar-link">
+            <span class="sidebar-icon">📚</span>
+            <span>My Subjects</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 7</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="classes.html" class="sidebar-link active">
+            <span class="sidebar-icon">🏫</span>
+            <span>My Classes</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 7</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="settings.html" class="sidebar-link">
+            <span class="sidebar-icon">⚙️</span>
+            <span>Settings</span>
+          </a>
+        </li>
+
+        <!-- Future Modules -->
+        <li class="sidebar-item">
+          <a href="#" class="sidebar-link" style="opacity: 0.6; cursor: not-allowed;">
+            <span class="sidebar-icon">📅</span>
+            <span>Attendance</span>
+            <span class="sidebar-tag">Phase 8</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="#" class="sidebar-link" style="opacity: 0.6; cursor: not-allowed;">
+            <span class="sidebar-icon">📖</span>
+            <span>Materials</span>
+            <span class="sidebar-tag">Phase 8</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="#" class="sidebar-link" style="opacity: 0.6; cursor: not-allowed;">
+            <span class="sidebar-icon">📝</span>
+            <span>Assignments</span>
+            <span class="sidebar-tag">Phase 8</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="#" class="sidebar-link" style="opacity: 0.6; cursor: not-allowed;">
+            <span class="sidebar-icon">💯</span>
+            <span>Marks Entry</span>
+            <span class="sidebar-tag">Phase 8</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <a href="#" class="sidebar-link" data-action="logout" style="color: #fca5a5;">
+          <span class="sidebar-icon">🚪</span>
+          <span>Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="portal-main">
+      <!-- Topbar -->
+      <header class="portal-topbar">
+        <div class="portal-topbar-left">
+          <button class="mobile-sidebar-toggle" id="btn-toggle-sidebar" aria-label="Toggle sidebar">
+            ☰
+          </button>
+          <div class="portal-breadcrumb">
+            <a href="dashboard.html" style="color: inherit; text-decoration: none;">Faculty Portal</a>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-active">My Classes</span>
+          </div>
+        </div>
+
+        <div class="portal-topbar-right">
+          <button id="theme-toggle" class="btn btn-sm btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">
+            🌙 Dark
+          </button>
+          <div class="user-chip">
+            <div class="user-chip-avatar" id="topbar-avatar">👨‍🏫</div>
+            <div class="user-chip-info">
+              <span class="user-chip-name" id="user-display-name">Faculty</span>
+              <span class="user-chip-role">TEACHER</span>
+            </div>
+          </div>
+          <button class="btn btn-sm btn-danger" data-action="logout">Logout</button>
+        </div>
+      </header>
+
+      <!-- Content Body -->
+      <main class="portal-content">
+        <!-- Header Banner -->
+        <div class="card" style="margin-bottom: 1.5rem; background: linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-surface-alt) 100%);">
+          <div class="card-body" style="padding: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+              <div>
+                <div style="display: inline-flex; align-items: center; gap: 0.5rem; background-color: rgba(16,185,129,0.12); color: #059669; padding: 0.2rem 0.6rem; border-radius: var(--radius-full); font-size: 0.75rem; font-weight: 700; margin-bottom: 0.5rem;">
+                  ● Class Sections & Batch Allocations • Phase 7
+                </div>
+                <h2>My Assigned Classes & Sections</h2>
+                <p style="margin-top: 0.25rem; font-size: 0.9375rem; color: var(--text-muted);">
+                  Official class allocations connecting your teaching duties with student cohorts and laboratory sections.
+                </p>
+              </div>
+              <div>
+                <a href="subjects.html" class="btn btn-outline" style="display: inline-flex; align-items: center; gap: 0.5rem;">
+                  <span>📚</span>
+                  <span>View My Subjects</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter & Search Toolbar -->
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <div class="card-body" style="padding: 1rem 1.25rem;">
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; justify-content: space-between;">
+              <div style="display: flex; gap: 0.75rem; flex: 1; min-width: 260px;">
+                <input type="text" id="search-classes" class="form-input" placeholder="Search by subject, code, or branch..." style="max-width: 320px;">
+                <select id="filter-section" class="form-input" style="max-width: 160px;">
+                  <option value="">All Sections</option>
+                  <option value="A">Section A</option>
+                  <option value="B">Section B</option>
+                  <option value="C">Section C</option>
+                  <option value="D">Section D</option>
+                </select>
+                <select id="filter-component" class="form-input" style="max-width: 160px;">
+                  <option value="">All Components</option>
+                  <option value="THEORY">Theory</option>
+                  <option value="LAB">Lab</option>
+                  <option value="PRACTICAL">Practical</option>
+                </select>
+              </div>
+              <span id="class-count-badge" class="badge badge-primary">0 Classes Assigned</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Classes Grid -->
+        <div id="classes-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.5rem;">
+          <div style="grid-column: 1 / -1; text-align: center; padding: 3rem; color: var(--text-muted);">
+            Loading assigned classes...
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../scripts/api.js"></script>
+  <script src="../scripts/auth.js"></script>
+  <script src="../scripts/app.js"></script>
+  <script>
+    let assignedClasses = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (!window.auth.protectPage('TEACHER')) return;
+      window.auth.populateDashboardUI();
+
+      // Mobile sidebar
+      const sidebar = document.getElementById('portal-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      const toggleBtn = document.getElementById('btn-toggle-sidebar');
+      if (toggleBtn && sidebar && backdrop) {
+        toggleBtn.addEventListener('click', () => {
+          sidebar.classList.toggle('show');
+          backdrop.classList.toggle('show');
+        });
+        backdrop.addEventListener('click', () => {
+          sidebar.classList.remove('show');
+          backdrop.classList.remove('show');
+        });
+      }
+
+      // Filter events
+      document.getElementById('search-classes').addEventListener('input', renderClasses);
+      document.getElementById('filter-section').addEventListener('change', renderClasses);
+      document.getElementById('filter-component').addEventListener('change', renderClasses);
+
+      // Load Classes
+      loadAssignedClasses();
+    });
+
+    async function loadAssignedClasses() {
+      const container = document.getElementById('classes-container');
+      try {
+        const res = await api.get('/api/faculty/me/classes');
+        if (res.success && res.classes) {
+          assignedClasses = res.classes;
+          renderClasses();
+        } else {
+          container.innerHTML = `
+            <div style="grid-column: 1 / -1; text-align: center; padding: 3rem; color: var(--text-muted);">
+              No classes currently allocated.
+            </div>
+          `;
+        }
+      } catch (err) {
+        container.innerHTML = `
+          <div style="grid-column: 1 / -1; text-align: center; padding: 3rem; color: #ef4444;">
+            Error loading classes: ${err.message}
+          </div>
+        `;
+      }
+    }
+
+    function renderClasses() {
+      const container = document.getElementById('classes-container');
+      const search = document.getElementById('search-classes').value.toLowerCase().trim();
+      const sec = document.getElementById('filter-section').value;
+      const comp = document.getElementById('filter-component').value;
+
+      let filtered = assignedClasses.filter(c => {
+        const matchSearch = !search ||
+          (c.subjectName && c.subjectName.toLowerCase().includes(search)) ||
+          (c.subjectCode && c.subjectCode.toLowerCase().includes(search)) ||
+          (c.branch && c.branch.toLowerCase().includes(search));
+        const matchSec = !sec || c.section === sec;
+        const matchComp = !comp || c.component === comp;
+        return matchSearch && matchSec && matchComp;
+      });
+
+      document.getElementById('class-count-badge').textContent = `${filtered.length} Classes Assigned`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="card" style="grid-column: 1 / -1; text-align: center; padding: 3rem; color: var(--text-muted);">
+            <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🏫</div>
+            <h3 style="margin-bottom: 0.25rem;">No Classes Match Criteria</h3>
+            <p style="font-size: 0.875rem;">Try adjusting your search query or filters.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = '';
+      filtered.forEach(c => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.style.display = 'flex';
+        card.style.flexDirection = 'column';
+
+        const compBadgeClass = (c.component === 'LAB' || c.component === 'PRACTICAL') ? 'badge-primary' : 'badge-active';
+
+        card.innerHTML = `
+          <div class="card-header" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem;">
+            <div>
+              <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.35rem;">
+                <span class="badge" style="font-family: monospace; font-size: 0.75rem; background-color: var(--bg-surface-alt); border: 1px solid var(--border-color); color: var(--kist-primary);">
+                  ${c.assignmentId || 'TA'}
+                </span>
+                <span class="badge badge-role" style="font-size: 0.7rem;">${c.academicYear || '2026-2027'}</span>
+              </div>
+              <h3 class="card-title" style="font-size: 1.125rem; font-weight: 800; line-height: 1.3;">
+                ${c.program ? `${c.program} — ` : ''}${c.branch}
+              </h3>
+              <div style="font-size: 0.8125rem; color: var(--text-muted); margin-top: 0.2rem;">
+                Semester ${c.semester} • <strong>Section ${c.section}</strong> ${c.batch && c.batch !== 'All' ? `(${c.batch})` : ''}
+              </div>
+            </div>
+            <span class="badge ${compBadgeClass}">${c.component || 'THEORY'}</span>
+          </div>
+
+          <div class="card-body" style="padding: 1.25rem; flex: 1; display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+              <!-- Subject Box -->
+              <div style="background-color: var(--bg-surface-alt); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.875rem; margin-bottom: 1rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.25rem;">
+                  <strong style="font-family: monospace; color: var(--kist-primary); font-size: 0.875rem;">${c.subjectCode}</strong>
+                  <span class="badge badge-active" style="font-size: 0.7rem;">${c.credits} Credits</span>
+                </div>
+                <div style="font-weight: 700; font-size: 0.9375rem; color: var(--text-main);">
+                  ${c.subjectName}
+                </div>
+              </div>
+
+              <!-- Allocation Details List -->
+              <div style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.8125rem;">
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border-color); padding-bottom: 0.35rem;">
+                  <span style="color: var(--text-muted);">Academic Program:</span>
+                  <strong>${c.program || 'B.Tech'}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border-color); padding-bottom: 0.35rem;">
+                  <span style="color: var(--text-muted);">Academic Year:</span>
+                  <strong>${c.academicYear || '2026-2027'}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border-color); padding-bottom: 0.35rem;">
+                  <span style="color: var(--text-muted);">Semester & Branch:</span>
+                  <strong>Sem ${c.semester} (${c.branch})</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border-color); padding-bottom: 0.35rem;">
+                  <span style="color: var(--text-muted);">Class Section:</span>
+                  <strong>Section ${c.section}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border-color); padding-bottom: 0.35rem;">
+                  <span style="color: var(--text-muted);">Assignment Type:</span>
+                  <strong>${c.component}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border-color); padding-bottom: 0.35rem;">
+                  <span style="color: var(--text-muted);">Student Cohort:</span>
+                  <strong>${c.batch || 'All Students in Section'}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border-color); padding-bottom: 0.35rem;">
+                  <span style="color: var(--text-muted);">Teaching Component:</span>
+                  <strong>${c.component}</strong>
+                </div>
+                ${c.notes ? `
+                  <div style="margin-top: 0.35rem; color: var(--text-muted); font-style: italic;">
+                    "${c.notes}"
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+
+            <!-- Future Module Actions Badged -->
+            <div style="margin-top: 1.25rem; padding-top: 0.875rem; border-top: 1px solid var(--border-color); display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <button class="btn btn-sm btn-outline" style="flex: 1; opacity: 0.6; cursor: not-allowed;" title="Attendance tracking will be enabled in Phase 8">
+                📅 Take Attendance <span style="font-size: 0.65rem; opacity: 0.8;">(P8)</span>
+              </button>
+              <button class="btn btn-sm btn-outline" style="flex: 1; opacity: 0.6; cursor: not-allowed;" title="Course notes upload will be enabled in Phase 8">
+                📖 Notes <span style="font-size: 0.65rem; opacity: 0.8;">(P8)</span>
+              </button>
+            </div>
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+    }
+  </script>
+</body>
+</html>

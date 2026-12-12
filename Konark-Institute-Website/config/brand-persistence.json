@@ -1,0 +1,28 @@
+{
+  "version": 1789494691343,
+  "updatedAt": "2026-09-15T17:51:31.344Z",
+  "logo": {
+    "filename": "kist-logo.png",
+    "mime": "image/png",
+    "sizeBytes": 70,
+    "dimensions": {
+      "width": 1,
+      "height": 1
+    },
+    "base64": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+    "updatedAt": "2026-09-15T17:51:31.332Z",
+    "version": 1789494691332
+  },
+  "campus": {
+    "filename": "kist-campus.jpg",
+    "mime": "image/jpeg",
+    "sizeBytes": 134,
+    "dimensions": {
+      "width": 1,
+      "height": 1
+    },
+    "base64": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=",
+    "updatedAt": "2026-09-15T17:51:31.341Z",
+    "version": 1789494691341
+  }
+}

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Faculty Account Settings | KIST Digital College Portal</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+</head>
+<body>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Faculty Portal</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="profile.html" class="sidebar-link">
+            <span class="sidebar-icon">👤</span>
+            <span>My Profile</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="subjects.html" class="sidebar-link">
+            <span class="sidebar-icon">📚</span>
+            <span>My Subjects</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 7</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="classes.html" class="sidebar-link">
+            <span class="sidebar-icon">🏫</span>
+            <span>My Classes</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 7</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="settings.html" class="sidebar-link active">
+            <span class="sidebar-icon">⚙️</span>
+            <span>Settings</span>
+          </a>
+        </li>
+
+        <!-- Future Modules -->
+        <li class="sidebar-item">
+          <a href="#" class="sidebar-link" style="opacity: 0.6; cursor: not-allowed;">
+            <span class="sidebar-icon">📅</span>
+            <span>Attendance</span>
+            <span class="sidebar-tag">Phase 8</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="#" class="sidebar-link" style="opacity: 0.6; cursor: not-allowed;">
+            <span class="sidebar-icon">📖</span>
+            <span>Materials</span>
+            <span class="sidebar-tag">Phase 8</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="#" class="sidebar-link" style="opacity: 0.6; cursor: not-allowed;">
+            <span class="sidebar-icon">📝</span>
+            <span>Assignments</span>
+            <span class="sidebar-tag">Phase 8</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="#" class="sidebar-link" style="opacity: 0.6; cursor: not-allowed;">
+            <span class="sidebar-icon">💯</span>
+            <span>Marks Entry</span>
+            <span class="sidebar-tag">Phase 8</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <a href="#" class="sidebar-link" data-action="logout" style="color: #fca5a5;">
+          <span class="sidebar-icon">🚪</span>
+          <span>Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="portal-main">
+      <!-- Topbar -->
+      <header class="portal-topbar">
+        <div class="portal-topbar-left">
+          <button class="mobile-sidebar-toggle" id="btn-toggle-sidebar" aria-label="Toggle sidebar">
+            ☰
+          </button>
+          <div class="portal-breadcrumb">
+            <a href="dashboard.html" style="color: inherit; text-decoration: none;">Faculty Portal</a>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-active">Settings</span>
+          </div>
+        </div>
+
+        <div class="portal-topbar-right">
+          <button id="theme-toggle" class="btn btn-sm btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">
+            🌙 Dark
+          </button>
+          <div class="user-chip">
+            <div class="user-chip-avatar" id="topbar-avatar">👨‍🏫</div>
+            <div class="user-chip-info">
+              <span class="user-chip-name" id="user-display-name">Faculty</span>
+              <span class="user-chip-role">TEACHER</span>
+            </div>
+          </div>
+          <button class="btn btn-sm btn-danger" data-action="logout">Logout</button>
+        </div>
+      </header>
+
+      <!-- Content Body -->
+      <main class="portal-content">
+        <div style="max-width: 760px; margin: 0 auto;">
+          <div style="margin-bottom: 1.5rem;">
+            <h2>Account & Security Settings</h2>
+            <p style="color: var(--text-muted); font-size: 0.875rem; margin-top: 0.25rem;">
+              Manage your password, login credentials, and session preferences.
+            </p>
+          </div>
+
+          <div id="settings-alert" style="display: none; padding: 1rem; border-radius: var(--radius-sm); margin-bottom: 1.5rem;"></div>
+
+          <!-- Password Change Card -->
+          <div class="card" style="margin-bottom: 1.5rem;">
+            <div class="card-header">
+              <h3 class="card-title">🔑 Change Account Password</h3>
+            </div>
+            <div class="card-body" style="padding: 1.5rem;">
+              <form id="change-password-form">
+                <div class="form-group" style="margin-bottom: 1rem;">
+                  <label class="form-label" for="current-password">Current Password <span style="color: #ef4444;">*</span></label>
+                  <input type="password" id="current-password" class="form-input" required placeholder="Enter current password">
+                </div>
+
+                <div class="form-group" style="margin-bottom: 1rem;">
+                  <label class="form-label" for="new-password">New Password <span style="color: #ef4444;">*</span></label>
+                  <input type="password" id="new-password" class="form-input" required minlength="6" placeholder="At least 6 characters">
+                </div>
+
+                <div class="form-group" style="margin-bottom: 1.25rem;">
+                  <label class="form-label" for="confirm-password">Confirm New Password <span style="color: #ef4444;">*</span></label>
+                  <input type="password" id="confirm-password" class="form-input" required minlength="6" placeholder="Re-enter new password">
+                </div>
+
+                <button type="submit" id="btn-submit-password" class="btn btn-primary">
+                  Update Password
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Session & Security Details Card -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">🛡️ Security & Session Profile</h3>
+            </div>
+            <div class="card-body" style="padding: 1.5rem;">
+              <div style="display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.875rem;">
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border-color); padding-bottom: 0.5rem;">
+                  <span style="color: var(--text-muted);">Account Role:</span>
+                  <strong>TEACHER (Faculty Member)</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border-color); padding-bottom: 0.5rem;">
+                  <span style="color: var(--text-muted);">Authentication Type:</span>
+                  <strong>JWT Bearer Token + Bcrypt</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border-color); padding-bottom: 0.5rem;">
+                  <span style="color: var(--text-muted);">Self-Service Scope:</span>
+                  <span>Contact info, profile photo, subject & class rosters</span>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                  <span style="color: var(--text-muted);">Institution:</span>
+                  <strong>Konark Institute of Science and Technology (KIST)</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../scripts/api.js"></script>
+  <script src="../scripts/auth.js"></script>
+  <script src="../scripts/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (!window.auth.protectPage('TEACHER')) return;
+      window.auth.populateDashboardUI();
+
+      // Mobile sidebar
+      const sidebar = document.getElementById('portal-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      const toggleBtn = document.getElementById('btn-toggle-sidebar');
+      if (toggleBtn && sidebar && backdrop) {
+        toggleBtn.addEventListener('click', () => {
+          sidebar.classList.toggle('show');
+          backdrop.classList.toggle('show');
+        });
+        backdrop.addEventListener('click', () => {
+          sidebar.classList.remove('show');
+          backdrop.classList.remove('show');
+        });
+      }
+
+      document.getElementById('change-password-form').addEventListener('submit', handleChangePassword);
+    });
+
+    async function handleChangePassword(e) {
+      e.preventDefault();
+      const currentPassword = document.getElementById('current-password').value;
+      const newPassword = document.getElementById('new-password').value;
+      const confirmPassword = document.getElementById('confirm-password').value;
+      const alertBox = document.getElementById('settings-alert');
+      const submitBtn = document.getElementById('btn-submit-password');
+
+      alertBox.style.display = 'none';
+
+      if (newPassword !== confirmPassword) {
+        alertBox.style.display = 'block';
+        alertBox.style.backgroundColor = '#fef2f2';
+        alertBox.style.color = '#991b1b';
+        alertBox.textContent = 'New passwords do not match.';
+        return;
+      }
+
+      if (newPassword.length < 6) {
+        alertBox.style.display = 'block';
+        alertBox.style.backgroundColor = '#fef2f2';
+        alertBox.style.color = '#991b1b';
+        alertBox.textContent = 'Password must be at least 6 characters.';
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Updating...';
+
+      try {
+        const res = await api.post('/api/auth/change-password', {
+          currentPassword,
+          newPassword,
+        });
+
+        if (res.success) {
+          alertBox.style.display = 'block';
+          alertBox.style.backgroundColor = '#ecfdf5';
+          alertBox.style.color = '#065f46';
+          alertBox.textContent = 'Password changed successfully!';
+          document.getElementById('change-password-form').reset();
+        } else {
+          alertBox.style.display = 'block';
+          alertBox.style.backgroundColor = '#fef2f2';
+          alertBox.style.color = '#991b1b';
+          alertBox.textContent = res.message || 'Could not change password.';
+        }
+      } catch (err) {
+        alertBox.style.display = 'block';
+        alertBox.style.backgroundColor = '#fef2f2';
+        alertBox.style.color = '#991b1b';
+        alertBox.textContent = err.message || 'Failed to update password.';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Update Password';
+      }
+    }
+  </script>
+</body>
+</html>

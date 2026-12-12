@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Global Institutional Search | Owner Control Center | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .search-box-wrap {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .search-input-group {
+      display: flex;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .search-input-group input {
+      flex: 1;
+      padding: 0.75rem 1rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 1rem;
+    }
+    .category-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .cat-btn {
+      padding: 0.4rem 0.85rem;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #475569;
+    }
+    .cat-btn.active {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #0284c7;
+    }
+    .results-group {
+      margin-bottom: 2rem;
+    }
+    .results-group-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .result-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 1rem;
+      margin-bottom: 0.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="portal-layout">
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div><div class="sidebar-brand-name">KIST Portal</div><div class="sidebar-brand-sub">Owner Control Center</div></div>
+      </div>
+      <ul class="sidebar-nav">
+        <li class="sidebar-item"><a href="dashboard.html" class="sidebar-link"><span class="sidebar-icon">📊</span><span>Dashboard</span></a></li>
+        <li class="sidebar-item"><a href="analytics.html" class="sidebar-link"><span class="sidebar-icon">📈</span><span>Analytics</span></a></li>
+        <li class="sidebar-item"><a href="search.html" class="sidebar-link active"><span class="sidebar-icon">🔍</span><span>Global Search</span></a></li>
+        <li class="sidebar-item"><a href="users.html" class="sidebar-link"><span class="sidebar-icon">👥</span><span>User Management</span></a></li>
+        <li class="sidebar-item"><a href="students.html" class="sidebar-link"><span class="sidebar-icon">🎓</span><span>Students</span></a></li>
+        <li class="sidebar-item"><a href="faculty.html" class="sidebar-link"><span class="sidebar-icon">👨‍🏫</span><span>Faculty</span></a></li>
+        <li class="sidebar-item"><a href="audit-logs.html" class="sidebar-link"><span class="sidebar-icon">📜</span><span>Audit Logs</span></a></li>
+        <li class="sidebar-item"><a href="settings.html" class="sidebar-link"><span class="sidebar-icon">⚙️</span><span>Settings</span></a></li>
+      </ul>
+    </aside>
+
+    <div class="portal-main">
+      <header class="portal-header">
+        <div class="header-left">
+          <h1 class="header-title">Institutional Global Search</h1>
+        </div>
+      </header>
+
+      <main class="portal-content">
+        <div class="search-box-wrap">
+          <form onsubmit="handleSearch(event)" class="search-input-group">
+            <input type="text" id="search-query" placeholder="Search by student name, roll number, registration, faculty, subject code, notice, book..." autofocus>
+            <button type="submit" class="btn btn-primary">Search</button>
+          </form>
+
+          <div class="category-pills">
+            <button class="cat-btn active" data-type="all" onclick="selectCategory('all', this)">All Categories</button>
+            <button class="cat-btn" data-type="students" onclick="selectCategory('students', this)">Students</button>
+            <button class="cat-btn" data-type="faculty" onclick="selectCategory('faculty', this)">Faculty</button>
+            <button class="cat-btn" data-type="subjects" onclick="selectCategory('subjects', this)">Subjects</button>
+            <button class="cat-btn" data-type="notices" onclick="selectCategory('notices', this)">Notices</button>
+            <button class="cat-btn" data-type="library" onclick="selectCategory('library', this)">Library</button>
+            <button class="cat-btn" data-type="placements" onclick="selectCategory('placements', this)">Placements</button>
+            <button class="cat-btn" data-type="scholarships" onclick="selectCategory('scholarships', this)">Scholarships</button>
+            <button class="cat-btn" data-type="events" onclick="selectCategory('events', this)">Events</button>
+          </div>
+        </div>
+
+        <div id="results-container">
+          <div style="text-align: center; color: #94a3b8; padding: 3rem 0;">
+            Enter keywords or an institutional ID to query records across the college portal.
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../scripts/api.js"></script>
+  <script src="../scripts/auth.js"></script>
+  <script>
+    let activeCategory = 'all';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!window.auth.protectPage('OWNER')) return;
+      const urlParams = new URLSearchParams(window.location.search);
+      const initialQ = urlParams.get('q');
+      if (initialQ) {
+        document.getElementById('search-query').value = initialQ;
+        executeSearch(initialQ);
+      }
+    });
+
+    function selectCategory(cat, btn) {
+      activeCategory = cat;
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const q = document.getElementById('search-query').value.trim();
+      if (q) executeSearch(q);
+    }
+
+    function handleSearch(e) {
+      e.preventDefault();
+      const q = document.getElementById('search-query').value.trim();
+      if (!q) return;
+      executeSearch(q);
+    }
+
+    async function executeSearch(q) {
+      const container = document.getElementById('results-container');
+      container.innerHTML = '<div style="text-align: center; padding: 2rem;">Searching institutional database...</div>';
+
+      try {
+        const res = await api.get(`/api/owner/search?q=${encodeURIComponent(q)}&type=${activeCategory}`);
+        if (!res.success) throw new Error(res.message);
+
+        if (res.totalMatches === 0) {
+          container.innerHTML = `<div style="text-align: center; padding: 3rem; color: #64748b;">No results found matching "<strong>${q}</strong>".</div>`;
+          return;
+        }
+
+        let html = `<div style="font-size: 0.9rem; color: #64748b; margin-bottom: 1.5rem;">Found <strong>${res.totalMatches}</strong> matching records:</div>`;
+
+        for (const [cat, items] of Object.entries(res.data)) {
+          if (!items || items.length === 0) continue;
+
+          html += `
+            <div class="results-group">
+              <div class="results-group-title">
+                <span>${cat.toUpperCase()}</span>
+                <span style="font-size: 0.8rem; background: #f1f5f9; padding: 2px 8px; border-radius: 12px;">${items.length}</span>
+              </div>
+          `;
+
+          items.forEach(item => {
+            html += `
+              <div class="result-card">
+                <div>
+                  <div style="font-weight: 700; color: #0f172a; font-size: 0.95rem;">${item.title}</div>
+                  <div style="font-size: 0.8rem; color: #64748b; margin-top: 0.2rem;">${item.subtitle}</div>
+                  ${item.email ? `<div style="font-size: 0.75rem; color: #94a3b8;">Email: ${item.email} ${item.phone ? `| Phone: ${item.phone}` : ''}</div>` : ''}
+                </div>
+                <div>
+                  <a href="${item.url}" class="btn btn-sm btn-outline">Open Record</a>
+                </div>
+              </div>
+            `;
+          });
+
+          html += `</div>`;
+        }
+
+        container.innerHTML = html;
+      } catch (err) {
+        container.innerHTML = `<div style="text-align: center; color: #ef4444; padding: 2rem;">${err.message}</div>`;
+      }
+    }
+  </script>
+</body>
+</html>

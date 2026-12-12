@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Program Management | KIST Digital College Portal</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+</head>
+<body>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Owner / Admin</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="students.html" class="sidebar-link">
+            <span class="sidebar-icon">🎓</span>
+            <span>Student Management</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="faculty.html" class="sidebar-link">
+            <span class="sidebar-icon">👨‍🏫</span>
+            <span>Faculty Management</span>
+          </a>
+        </li>
+
+        <!-- Phase 4: Academic Hierarchy -->
+        <li class="sidebar-item">
+          <a href="programs.html" class="sidebar-link active">
+            <span class="sidebar-icon">🏛️</span>
+            <span>Programs</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 4</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="departments.html" class="sidebar-link">
+            <span class="sidebar-icon">🏢</span>
+            <span>Departments</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="branches.html" class="sidebar-link">
+            <span class="sidebar-icon">🌿</span>
+            <span>Branches</span>
+          </a>
+        </li>
+
+        <!-- Phase 5: Academic Hierarchy -->
+        <li class="sidebar-item">
+          <a href="academic-years.html" class="sidebar-link">
+            <span class="sidebar-icon">📅</span>
+            <span>Academic Years</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 5</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="semesters.html" class="sidebar-link">
+            <span class="sidebar-icon">🗓️</span>
+            <span>Semesters</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="subjects.html" class="sidebar-link">
+            <span class="sidebar-icon">📚</span>
+            <span>Subject Repository</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="curriculum.html" class="sidebar-link">
+            <span class="sidebar-icon">📑</span>
+            <span>Curriculum</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="#" class="sidebar-link" data-next-phase="Notices Publishing">
+            <span class="sidebar-icon">📢</span>
+            <span>Notices</span>
+            <span class="sidebar-tag">Phase 6</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <a href="#" class="sidebar-link" data-action="logout" style="color: #fca5a5;">
+          <span class="sidebar-icon">🚪</span>
+          <span>Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="portal-main">
+      <!-- Topbar -->
+      <header class="portal-topbar">
+        <div class="portal-topbar-left">
+          <button class="mobile-sidebar-toggle" id="btn-toggle-sidebar" aria-label="Toggle sidebar">
+            ☰
+          </button>
+          <div class="portal-breadcrumb">
+            <span>Academic Structure</span>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-active">Degree Programs</span>
+          </div>
+        </div>
+
+        <div class="portal-topbar-right">
+          <button id="theme-toggle" class="btn btn-sm btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">
+            🌙 Dark
+          </button>
+          <div class="user-badge-pill">
+            <div class="user-avatar-tiny">🛡️</div>
+            <span class="user-name-text" data-user-name style="font-weight: 600; font-size: 0.8125rem;">Owner</span>
+            <span class="badge badge-role">OWNER</span>
+          </div>
+          <button class="btn btn-sm btn-danger" data-action="logout">Logout</button>
+        </div>
+      </header>
+
+      <!-- Content Body -->
+      <main class="portal-content">
+        <!-- Page Header -->
+        <div class="page-title-row">
+          <div>
+            <div style="display: inline-flex; align-items: center; gap: 0.5rem; background-color: rgba(11,37,69,0.08); color: var(--kist-primary); padding: 0.2rem 0.65rem; border-radius: var(--radius-full); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.05em; margin-bottom: 0.5rem;">
+              🏛️ PHASE 4 • ACADEMIC STRUCTURE
+            </div>
+            <h2 class="portal-section-title">Academic Degree Programs</h2>
+            <p class="portal-section-subtitle">
+              Manage degrees offered by Konark Institute of Science and Technology (BPUT affiliated).
+            </p>
+          </div>
+          <div style="display: flex; gap: 0.625rem; flex-wrap: wrap;">
+            <a href="add-program.html" class="btn btn-primary" id="btn-add-program">
+              ➕ Add Program
+            </a>
+          </div>
+        </div>
+
+        <!-- Global Alert Box -->
+        <div id="status-alert" class="alert" style="display: none; margin-bottom: 1.5rem;"></div>
+
+        <!-- Stat Counter Cards -->
+        <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom: 1.5rem;">
+          <div class="stat-card">
+            <div class="stat-icon-box" style="background-color: rgba(11,37,69,0.12); color: var(--kist-primary);">🏛️</div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-total-programs">0</span>
+              <span class="stat-label">Total Programs</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon-box" style="background-color: rgba(16,185,129,0.12); color: #059669;">✅</div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-active-programs">0</span>
+              <span class="stat-label">Active Programs</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon-box" style="background-color: rgba(100,116,139,0.12); color: #64748b;">⏸️</div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-inactive-programs">0</span>
+              <span class="stat-label">Inactive</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter & Search Bar -->
+        <div class="filter-bar">
+          <div style="display: flex; gap: 0.875rem; flex-wrap: wrap;">
+            <div class="search-input-wrapper" style="flex: 1; min-width: 260px;">
+              <span class="search-icon-fixed">🔍</span>
+              <input
+                type="text"
+                id="filter-search"
+                class="form-control"
+                placeholder="Search program name, short code, or ID..."
+                autocomplete="off"
+              >
+            </div>
+            <div>
+              <select id="filter-level" class="form-control" style="height: 100%;">
+                <option value="">All Levels</option>
+                <option value="UNDERGRADUATE">Undergraduate</option>
+                <option value="POSTGRADUATE">Postgraduate</option>
+                <option value="DIPLOMA">Diploma</option>
+              </select>
+            </div>
+            <div>
+              <select id="filter-status" class="form-control" style="height: 100%;">
+                <option value="">All Statuses</option>
+                <option value="ACTIVE">Active</option>
+                <option value="INACTIVE">Inactive</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" id="btn-apply-filters">Filter</button>
+            <button class="btn btn-outline" id="btn-reset-filters">Reset</button>
+          </div>
+        </div>
+
+        <!-- Program Data Table -->
+        <div class="table-container">
+          <div class="table-responsive">
+            <table class="data-table" id="programs-table">
+              <thead>
+                <tr>
+                  <th>Program ID</th>
+                  <th>Degree Name</th>
+                  <th>Short Name</th>
+                  <th>Level</th>
+                  <th>Duration</th>
+                  <th>Semesters</th>
+                  <th>Affiliation</th>
+                  <th>Status</th>
+                  <th style="text-align: right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="programs-table-body">
+                <tr>
+                  <td colspan="9" style="text-align: center; padding: 2.5rem; color: var(--text-muted);">
+                    Loading academic programs...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Empty State -->
+          <div id="programs-empty-state" class="empty-state" style="display: none;">
+            <div class="empty-state-icon">🏛️</div>
+            <h3>No Programs Found</h3>
+            <p>No academic degree programs match your active filter criteria.</p>
+            <a href="add-program.html" class="btn btn-primary" style="margin-top: 1rem;">➕ Add Program</a>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Status Toggle Confirmation Modal -->
+  <div class="modal-backdrop" id="status-modal" style="display: none;">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="status-modal-title">Change Program Status</h3>
+        <button class="modal-close" id="btn-close-status-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="status-modal-msg">Are you sure you want to update the status of this program?</p>
+        <div style="background-color: var(--bg-surface-alt); padding: 0.875rem; border-radius: var(--radius-md); font-size: 0.8125rem; margin-top: 0.75rem; border-left: 3px solid var(--kist-primary);">
+          ℹ️ <strong>Safe Deactivation:</strong> Inactivating a program safely prevents new admissions while preserving all past student records and department associations.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" id="btn-cancel-status-modal">Cancel</button>
+        <button class="btn btn-primary" id="btn-confirm-status-modal">Confirm Change</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="../scripts/auth.js"></script>
+  <script src="../scripts/app.js"></script>
+  <script src="../scripts/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // 1. Enforce Owner Authentication
+      const user = auth.requireRole(['OWNER'], '../login.html');
+      if (!user) return;
+
+      // Update user badge name
+      document.querySelectorAll('[data-user-name]').forEach(el => {
+        el.textContent = user.name || 'Owner';
+      });
+
+      // Mobile sidebar toggle
+      const sidebar = document.getElementById('portal-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      const toggleBtn = document.getElementById('btn-toggle-sidebar');
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => {
+          sidebar.classList.toggle('active');
+          backdrop.classList.toggle('active');
+        });
+      }
+      if (backdrop) {
+        backdrop.addEventListener('click', () => {
+          sidebar.classList.remove('active');
+          backdrop.classList.remove('active');
+        });
+      }
+
+      // Logout handler
+      document.querySelectorAll('[data-action="logout"]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          auth.logout('../login.html');
+        });
+      });
+
+      // Theme toggle
+      const themeToggle = document.getElementById('theme-toggle');
+      if (themeToggle) {
+        const savedTheme = localStorage.getItem('kist_theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        themeToggle.textContent = savedTheme === 'dark' ? '☀️ Light' : '🌙 Dark';
+        themeToggle.addEventListener('click', () => {
+          const cur = document.documentElement.getAttribute('data-theme');
+          const next = cur === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          localStorage.setItem('kist_theme', next);
+          themeToggle.textContent = next === 'dark' ? '☀️ Light' : '🌙 Dark';
+        });
+      }
+
+      // State
+      let programsList = [];
+      let currentTargetProgId = null;
+      let currentTargetNextStatus = null;
+
+      // DOM Elements
+      const tableBody = document.getElementById('programs-table-body');
+      const emptyState = document.getElementById('programs-empty-state');
+      const searchInput = document.getElementById('filter-search');
+      const levelSelect = document.getElementById('filter-level');
+      const statusSelect = document.getElementById('filter-status');
+      const alertBox = document.getElementById('status-alert');
+
+      const statTotal = document.getElementById('stat-total-programs');
+      const statActive = document.getElementById('stat-active-programs');
+      const statInactive = document.getElementById('stat-inactive-programs');
+
+      // Status Modal Elements
+      const statusModal = document.getElementById('status-modal');
+      const statusModalMsg = document.getElementById('status-modal-msg');
+      const btnCloseStatus = document.getElementById('btn-close-status-modal');
+      const btnCancelStatus = document.getElementById('btn-cancel-status-modal');
+      const btnConfirmStatus = document.getElementById('btn-confirm-status-modal');
+
+      function showAlert(msg, isSuccess = true) {
+        alertBox.textContent = msg;
+        alertBox.className = `alert alert-${isSuccess ? 'success' : 'danger'}`;
+        alertBox.style.display = 'block';
+        setTimeout(() => { alertBox.style.display = 'none'; }, 4500);
+      }
+
+      async function loadPrograms() {
+        try {
+          tableBody.innerHTML = `
+            <tr>
+              <td colspan="9" style="text-align: center; padding: 2.5rem; color: var(--text-muted);">
+                Loading academic programs...
+              </td>
+            </tr>
+          `;
+
+          const qSearch = searchInput.value.trim();
+          const qLevel = levelSelect.value;
+          const qStatus = statusSelect.value;
+
+          let url = '/api/programs?';
+          const params = new URLSearchParams();
+          if (qSearch) params.append('search', qSearch);
+          if (qLevel) params.append('level', qLevel);
+          if (qStatus) params.append('status', qStatus);
+          url += params.toString();
+
+          const res = await api.get(url);
+          programsList = res.programs || [];
+
+          // Update stats
+          const total = programsList.length;
+          const activeCount = programsList.filter(p => p.status === 'ACTIVE').length;
+          const inactiveCount = programsList.filter(p => p.status === 'INACTIVE').length;
+          statTotal.textContent = total;
+          statActive.textContent = activeCount;
+          statInactive.textContent = inactiveCount;
+
+          renderTable();
+        } catch (err) {
+          console.error('[Programs] Failed to load:', err);
+          tableBody.innerHTML = `
+            <tr>
+              <td colspan="9" style="text-align: center; padding: 2rem; color: var(--danger);">
+                Failed to load programs: ${err.message}
+              </td>
+            </tr>
+          `;
+        }
+      }
+
+      function renderTable() {
+        if (!programsList || programsList.length === 0) {
+          tableBody.innerHTML = '';
+          emptyState.style.display = 'block';
+          return;
+        }
+
+        emptyState.style.display = 'none';
+        let html = '';
+
+        programsList.forEach(prog => {
+          const isActive = prog.status === 'ACTIVE';
+          const badgeClass = isActive ? 'badge-active' : 'badge-inactive';
+          const toggleAction = isActive ? 'INACTIVE' : 'ACTIVE';
+          const toggleLabel = isActive ? 'Deactivate' : 'Activate';
+          const toggleIcon = isActive ? '⏸️' : '▶️';
+
+          html += `
+            <tr>
+              <td><span class="code-badge">${prog.programId}</span></td>
+              <td style="font-weight: 700; color: var(--kist-primary);">${prog.name}</td>
+              <td><span class="badge" style="background-color: rgba(11,37,69,0.08);">${prog.shortName}</span></td>
+              <td>${prog.level || 'UNDERGRADUATE'}</td>
+              <td>${prog.durationYears || 4} Years</td>
+              <td>${prog.totalSemesters || 8} Semesters</td>
+              <td style="font-size: 0.8125rem; color: var(--text-muted);">${prog.university || 'BPUT Odisha'}</td>
+              <td>
+                <span class="badge ${badgeClass}">${prog.status}</span>
+              </td>
+              <td style="text-align: right;">
+                <div style="display: inline-flex; gap: 0.35rem;">
+                  <a href="add-program.html?editId=${prog._id || prog.programId}" class="btn btn-sm btn-outline" title="Edit Program">
+                    ✏️ Edit
+                  </a>
+                  <button 
+                    class="btn btn-sm ${isActive ? 'btn-outline-danger' : 'btn-outline-success'}" 
+                    onclick="openStatusModal('${prog._id || prog.programId}', '${prog.name}', '${toggleAction}')"
+                    title="${toggleLabel} Program"
+                  >
+                    ${toggleIcon} ${toggleLabel}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        });
+
+        tableBody.innerHTML = html;
+      }
+
+      // Filter events
+      document.getElementById('btn-apply-filters').addEventListener('click', loadPrograms);
+      searchInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') loadPrograms(); });
+      document.getElementById('btn-reset-filters').addEventListener('click', () => {
+        searchInput.value = '';
+        levelSelect.value = '';
+        statusSelect.value = '';
+        loadPrograms();
+      });
+
+      // Status Modal functions
+      window.openStatusModal = (progId, progName, nextStatus) => {
+        currentTargetProgId = progId;
+        currentTargetNextStatus = nextStatus;
+        statusModalMsg.innerHTML = `Are you sure you want to mark program <strong>${progName}</strong> as <strong>${nextStatus}</strong>?`;
+        statusModal.style.display = 'flex';
+      };
+
+      const closeStatusModal = () => {
+        statusModal.style.display = 'none';
+        currentTargetProgId = null;
+        currentTargetNextStatus = null;
+      };
+
+      btnCloseStatus.addEventListener('click', closeStatusModal);
+      btnCancelStatus.addEventListener('click', closeStatusModal);
+
+      btnConfirmStatus.addEventListener('click', async () => {
+        if (!currentTargetProgId || !currentTargetNextStatus) return;
+        try {
+          btnConfirmStatus.disabled = true;
+          btnConfirmStatus.textContent = 'Updating...';
+
+          await api.patch(`/api/programs/${currentTargetProgId}/status`, {
+            status: currentTargetNextStatus,
+          });
+
+          showAlert(`Program status successfully changed to ${currentTargetNextStatus}.`, true);
+          closeStatusModal();
+          await loadPrograms();
+        } catch (err) {
+          showAlert(err.message || 'Failed to update program status.', false);
+        } finally {
+          btnConfirmStatus.disabled = false;
+          btnConfirmStatus.textContent = 'Confirm Change';
+        }
+      });
+
+      // Initial load
+      loadPrograms();
+    });
+  </script>
+</body>
+</html>

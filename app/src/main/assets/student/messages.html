@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Private Academic Messages | Student Portal | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .conv-card {
+      background: var(--bg-card, #ffffff);
+      border: 1px solid var(--border-color, #e2e8f0);
+      border-radius: var(--radius-md, 8px);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1rem;
+      transition: transform 0.2s, box-shadow 0.2s;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    .conv-card:hover {
+      box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+    }
+    .conv-card.unread {
+      border-left: 4px solid #2563eb;
+      background: #f8faff;
+    }
+    .conv-main {
+      flex: 1;
+      min-width: 0;
+    }
+    .conv-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.35rem;
+      flex-wrap: wrap;
+    }
+    .conv-faculty {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main, #0f172a);
+    }
+    .conv-subject-pill {
+      font-size: 0.75rem;
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 0.2rem 0.6rem;
+      border-radius: 9999px;
+      font-weight: 600;
+    }
+    .conv-snippet {
+      font-size: 0.875rem;
+      color: var(--text-muted, #64748b);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 650px;
+    }
+    .conv-meta {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      text-align: right;
+    }
+    .conv-time {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      white-space: nowrap;
+    }
+    .badge-unread {
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 9999px;
+    }
+    .badge-status-ACTIVE { background: #dcfce7; color: #15803d; }
+    .badge-status-ARCHIVED { background: #f1f5f9; color: #64748b; }
+    .badge-status-BLOCKED { background: #fee2e2; color: #991b1b; }
+  </style>
+</head>
+<body>
+  <div class="portal-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="portal-sidebar" id="portalSidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">KIST</div>
+        <div class="brand-info">
+          <h2>KIST Portal</h2>
+          <p>Student Academic Desk</p>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html" class="nav-item"><span>Dashboard</span></a>
+        <a href="academic.html" class="nav-item"><span>Academics</span></a>
+        <a href="subjects.html" class="nav-item"><span>Enrolled Subjects</span></a>
+        <a href="attendance.html" class="nav-item"><span>Attendance</span></a>
+        <a href="materials.html" class="nav-item"><span>Study Materials</span></a>
+        <a href="discussions.html" class="nav-item"><span>Academic Doubts</span></a>
+        <a href="messages.html" class="nav-item active"><span>Private Messages <span id="sidebarUnreadBadge" style="display:none;" class="badge-unread">0</span></span></a>
+        <a href="communication.html" class="nav-item"><span>Communication Hub</span></a>
+        <a href="../login.html" class="nav-item nav-logout" onclick="logout()"><span>Logout</span></a>
+      </nav>
+    </aside>
+
+    <div class="portal-main">
+      <header class="portal-header">
+        <div class="header-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle menu">☰</button>
+          <h1>Private Academic Messaging</h1>
+        </div>
+        <div class="header-right">
+          <span class="user-greeting" id="userGreeting">Welcome</span>
+          <a href="new-message.html" class="btn btn-primary btn-sm">+ New Message</a>
+        </div>
+      </header>
+
+      <main class="portal-content">
+        <!-- Communication Subnav -->
+        <div style="display: flex; gap: 0.5rem; margin-bottom: 1.25rem; flex-wrap: wrap;">
+          <a href="discussions.html" class="btn btn-sm btn-outline" style="text-decoration: none;">💬 Discussions</a>
+          <a href="messages.html" class="btn btn-sm btn-primary" style="text-decoration: none;">✉️ Private Messages</a>
+          <a href="communication.html" class="btn btn-sm btn-outline" style="text-decoration: none;">📱 Communication Hub</a>
+        </div>
+
+        <!-- Security Notice Banner -->
+        <div class="alert alert-info" style="margin-bottom: 1.25rem; font-size: 0.85rem; background: #f0fdf4; border-color: #bbf7d0; color: #166534;">
+          <strong>Academic 1-on-1 Communication:</strong> Private conversations are strictly between you and your academically assigned subject faculty mentors.
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="card filters-card" style="padding: 1rem 1.25rem; margin-bottom: 1.5rem; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px;">
+          <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; justify-content: space-between;">
+            <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+              <label for="statusFilter" style="font-weight: 600; font-size: 0.875rem;">Status:</label>
+              <select id="statusFilter" class="form-control" style="width: auto; padding: 0.4rem 0.8rem; font-size: 0.875rem;">
+                <option value="">All Conversations</option>
+                <option value="ACTIVE" selected>Active</option>
+                <option value="ARCHIVED">Archived</option>
+              </select>
+            </div>
+            <div style="display: flex; gap: 0.5rem; align-items: center;">
+              <input type="text" id="searchInput" placeholder="Search faculty or subject..." class="form-control" style="font-size: 0.875rem; padding: 0.4rem 0.8rem; width: 220px;">
+            </div>
+          </div>
+        </div>
+
+        <!-- Conversation Stream Container -->
+        <div id="conversationsContainer">
+          <div style="text-align: center; padding: 2.5rem; color: #64748b;">
+            <p>Loading your conversations...</p>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const token = localStorage.getItem('token') || localStorage.getItem('kist_token');
+    if (!token) {
+      window.location.href = '../login.html';
+    }
+
+    const authHeaders = {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`
+    };
+
+    let allConversations = [];
+
+    async function fetchUnreadTotal() {
+      try {
+        const res = await fetch('/api/messages/unread-count', { headers: authHeaders });
+        const data = await res.json();
+        if (data.success && data.unreadCount > 0) {
+          const badge = document.getElementById('sidebarUnreadBadge');
+          badge.textContent = data.unreadCount;
+          badge.style.display = 'inline-block';
+        }
+      } catch (err) {
+        console.error('Failed to fetch unread count:', err);
+      }
+    }
+
+    async function loadConversations() {
+      const container = document.getElementById('conversationsContainer');
+      const status = document.getElementById('statusFilter').value;
+
+      let url = '/api/messages/conversations';
+      if (status) {
+        url += `?status=${encodeURIComponent(status)}`;
+      }
+
+      try {
+        const res = await fetch(url, { headers: authHeaders });
+        if (res.status === 401 || res.status === 403) {
+          logout();
+          return;
+        }
+        const data = await res.json();
+        if (!data.success) {
+          container.innerHTML = `<div class="alert alert-danger">${data.message || 'Failed to load conversations'}</div>`;
+          return;
+        }
+
+        allConversations = data.data || [];
+        renderConversations();
+      } catch (err) {
+        console.error(err);
+        container.innerHTML = `<div class="alert alert-danger">Error connecting to server. Please try again.</div>`;
+      }
+    }
+
+    function renderConversations() {
+      const container = document.getElementById('conversationsContainer');
+      const query = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+
+      const filtered = allConversations.filter(c => {
+        if (!query) return true;
+        const facultyName = c.facultyId ? `${c.facultyId.firstName || ''} ${c.facultyId.lastName || ''} ${c.facultyId.name || ''}`.toLowerCase() : '';
+        const subject = c.subjectId ? `${c.subjectId.name || ''} ${c.subjectId.code || ''}`.toLowerCase() : '';
+        return facultyName.includes(query) || subject.includes(query);
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `
+          <div class="card" style="text-align: center; padding: 3rem; color: #64748b;">
+            <h3 style="margin-bottom: 0.5rem; color: #334155;">No Conversations Found</h3>
+            <p style="margin-bottom: 1.5rem;">You haven't initiated any private messages with your faculty mentors yet.</p>
+            <a href="new-message.html" class="btn btn-primary">+ Start a New Message</a>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(c => {
+        const facultyName = c.facultyId
+          ? `${c.facultyId.firstName || ''} ${c.facultyId.lastName || ''}`.trim() || c.facultyId.name || 'Faculty Member'
+          : 'Faculty Mentor';
+        const designation = (c.facultyId && c.facultyId.designation) ? `(${c.facultyId.designation})` : '';
+        const subjectLabel = c.subjectId ? `${c.subjectId.name} (${c.subjectId.code || c.subjectId.subjectCode || ''})` : 'Academic Course';
+        const snippet = c.lastMessageId && c.lastMessageId.message ? c.lastMessageId.message : 'No messages yet';
+        const timeStr = c.lastMessageAt ? new Date(c.lastMessageAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+        const hasUnread = c.unreadCount > 0;
+
+        return `
+          <div class="conv-card ${hasUnread ? 'unread' : ''}" onclick="window.location.href='conversation.html?id=${c.conversationId}'" style="cursor: pointer;">
+            <div class="conv-main">
+              <div class="conv-header">
+                <span class="conv-faculty">${escapeHtml(facultyName)} <small style="font-weight: normal; color: #64748b;">${escapeHtml(designation)}</small></span>
+                <span class="conv-subject-pill">${escapeHtml(subjectLabel)}</span>
+                <span class="badge badge-status-${c.status}">${c.status}</span>
+                ${hasUnread ? `<span class="badge-unread">${c.unreadCount} new</span>` : ''}
+              </div>
+              <div class="conv-snippet">${escapeHtml(snippet)}</div>
+            </div>
+            <div class="conv-meta">
+              <span class="conv-time">${timeStr}</span>
+              <button class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); window.location.href='conversation.html?id=${c.conversationId}'">Open</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function logout() {
+      localStorage.removeItem('token');
+      localStorage.removeItem('kist_token');
+      localStorage.removeItem('user');
+      window.location.href = '../login.html';
+    }
+
+    document.getElementById('statusFilter').addEventListener('change', loadConversations);
+    document.getElementById('searchInput').addEventListener('input', renderConversations);
+
+    // Initialize
+    loadConversations();
+    fetchUnreadTotal();
+  </script>
+</body>
+</html>

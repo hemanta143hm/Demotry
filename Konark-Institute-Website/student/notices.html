@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>College Notices | Student Portal | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .notice-card {
+      background: var(--bg-card, #ffffff);
+      border: 1px solid var(--border-color, #e2e8f0);
+      border-radius: var(--radius-md, 8px);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1rem;
+      transition: transform 0.2s, box-shadow 0.2s;
+      position: relative;
+    }
+    .notice-card:hover {
+      box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+    }
+    .notice-card.unread {
+      border-left: 4px solid var(--kist-primary, #1e40af);
+      background: #f8fafc;
+    }
+    .notice-card.read {
+      border-left: 4px solid #cbd5e1;
+    }
+    .notice-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.5rem;
+    }
+    .notice-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main, #0f172a);
+      margin: 0 0 0.35rem;
+      line-height: 1.4;
+    }
+    .notice-title a {
+      color: inherit;
+      text-decoration: none;
+    }
+    .notice-title a:hover {
+      color: var(--kist-primary, #1e40af);
+      text-decoration: underline;
+    }
+    .notice-summary {
+      color: var(--text-muted, #64748b);
+      font-size: 0.9rem;
+      line-height: 1.5;
+      margin-bottom: 1rem;
+    }
+    .notice-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.75rem;
+      background: #f1f5f9;
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      font-size: 0.8125rem;
+    }
+    .notice-meta-item strong {
+      color: #334155;
+    }
+    .badge-priority-URGENT { background: #fee2e2; color: #991b1b; font-weight: 700; }
+    .badge-priority-HIGH { background: #ffedd5; color: #9a3412; font-weight: 700; }
+    .badge-priority-NORMAL { background: #e0f2fe; color: #075985; }
+    .badge-priority-LOW { background: #f1f5f9; color: #475569; }
+
+    .badge-type { background: #e2e8f0; color: #1e293b; font-weight: 600; text-transform: uppercase; }
+    .badge-unread { background: #2563eb; color: #ffffff; font-weight: 700; }
+    .badge-read { background: #e2e8f0; color: #64748b; font-weight: 500; }
+    
+    .filter-bar {
+      background: var(--bg-card, #ffffff);
+      border: 1px solid var(--border-color, #e2e8f0);
+      border-radius: var(--radius-md, 8px);
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr auto;
+      gap: 0.75rem;
+      align-items: center;
+    }
+    @media (max-width: 900px) {
+      .filter-bar {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    @media (max-width: 600px) {
+      .filter-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Student Portal</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="profile.html" class="sidebar-link">
+            <span class="sidebar-icon">👤</span>
+            <span>My Profile</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="academic.html" class="sidebar-link">
+            <span class="sidebar-icon">🏛️</span>
+            <span>Academic Information</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="subjects.html" class="sidebar-link">
+            <span class="sidebar-icon">📚</span>
+            <span>Subjects</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="materials.html" class="sidebar-link">
+            <span class="sidebar-icon">📁</span>
+            <span>Study Materials</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="syllabus.html" class="sidebar-link">
+            <span class="sidebar-icon">📖</span>
+            <span>Course Syllabus</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="notices.html" class="sidebar-link active">
+            <span class="sidebar-icon">📢</span>
+            <span>Notices</span>
+            <span id="nav-unread-badge" class="badge badge-unread" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem; display: none;">0</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="assignments.html" class="sidebar-link">
+            <span class="sidebar-icon">📝</span>
+            <span>Assignments</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="projects.html" class="sidebar-link">
+            <span class="sidebar-icon">💡</span>
+            <span>My Projects</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="internships.html" class="sidebar-link">
+            <span class="sidebar-icon">💼</span>
+            <span>Internships</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="attendance.html" class="sidebar-link">
+            <span class="sidebar-icon">📅</span>
+            <span>Attendance</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="results.html" class="sidebar-link">
+            <span class="sidebar-icon">📋</span>
+            <span>Results</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <a href="#" class="sidebar-link" id="logout-btn" style="color: #fca5a5;">
+          <span class="sidebar-icon">🚪</span>
+          <span>Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="portal-main">
+      <!-- Topbar -->
+      <header class="portal-topbar">
+        <div class="portal-topbar-left">
+          <button class="mobile-sidebar-toggle" id="mobile-sidebar-toggle" aria-label="Toggle sidebar">☰</button>
+          <div class="portal-breadcrumb">
+            <span>Student Portal</span>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-active">Notices & Circulars</span>
+          </div>
+        </div>
+        <div class="portal-topbar-right">
+          <span class="badge badge-role">STUDENT</span>
+          <div class="user-badge-pill">
+            <div class="user-avatar-tiny">🎓</div>
+            <span class="user-name-text" id="user-display-name">Student</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Content -->
+      <main class="portal-content">
+        <div class="portal-page-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+          <div>
+            <h1 class="page-title" style="margin: 0; font-size: 1.6rem; font-weight: 800;">📢 College Notices & Circulars</h1>
+            <p style="margin: 0.35rem 0 0; color: var(--text-muted); font-size: 0.875rem;">
+              Official academic announcements, circulars, and notifications applicable to your program and semester.
+            </p>
+          </div>
+          <div style="display: flex; gap: 0.75rem; align-items: center;">
+            <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 0.4rem 0.85rem; font-size: 0.85rem; color: #1e40af; font-weight: 600;">
+              Unread: <span id="header-unread-count" style="font-weight: 800;">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="filter-bar">
+          <div>
+            <input type="text" id="input-search" class="form-control" placeholder="Search notices (title, content, ID)..." style="width: 100%;">
+          </div>
+          <div>
+            <select id="select-type" class="form-control" style="width: 100%;">
+              <option value="">All Notice Types</option>
+              <option value="ACADEMIC">Academic</option>
+              <option value="ADMISSION">Admission</option>
+              <option value="EXAMINATION">Examination</option>
+              <option value="HOLIDAY">Holiday</option>
+              <option value="EVENT">Event</option>
+              <option value="PLACEMENT">Placement</option>
+              <option value="FEE">Fee</option>
+              <option value="SCHOLARSHIP">Scholarship</option>
+              <option value="GENERAL">General</option>
+              <option value="EMERGENCY">Emergency</option>
+            </select>
+          </div>
+          <div>
+            <select id="select-priority" class="form-control" style="width: 100%;">
+              <option value="">All Priorities</option>
+              <option value="URGENT">Urgent</option>
+              <option value="HIGH">High</option>
+              <option value="NORMAL">Normal</option>
+              <option value="LOW">Low</option>
+            </select>
+          </div>
+          <div>
+            <select id="select-read-status" class="form-control" style="width: 100%;">
+              <option value="">All Notices</option>
+              <option value="UNREAD">Unread Only</option>
+              <option value="READ">Read Only</option>
+            </select>
+          </div>
+          <div>
+            <button id="btn-reset-filters" class="btn btn-outline" style="width: 100%; white-space: nowrap;">Reset</button>
+          </div>
+        </div>
+
+        <!-- Notices List Container -->
+        <div id="notices-container">
+          <div class="card" style="text-align: center; padding: 3rem; color: var(--text-muted);">
+            Loading notices from server...
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="../scripts/app.js"></script>
+  <script src="../scripts/api.js"></script>
+  <script src="../scripts/auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const token = localStorage.getItem('kist_portal_token') || sessionStorage.getItem('kist_portal_token');
+      if (!token) {
+        window.location.href = '../login.html';
+        return;
+      }
+
+      // Sidebar mobile toggle
+      const sidebarToggle = document.getElementById('mobile-sidebar-toggle');
+      const sidebar = document.getElementById('portal-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      sidebarToggle?.addEventListener('click', () => {
+        sidebar?.classList.toggle('open');
+        backdrop?.classList.toggle('active');
+      });
+      backdrop?.addEventListener('click', () => {
+        sidebar?.classList.remove('open');
+        backdrop?.classList.remove('active');
+      });
+
+      // Logout handler
+      document.getElementById('logout-btn')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        localStorage.removeItem('kist_portal_token');
+        sessionStorage.removeItem('kist_portal_token');
+        window.location.href = '../login.html';
+      });
+
+      // User info
+      try {
+        const storedUser = JSON.parse(localStorage.getItem('kist_portal_user') || '{}');
+        if (storedUser.name) {
+          document.getElementById('user-display-name').textContent = storedUser.name;
+        }
+      } catch (err) {}
+
+      const container = document.getElementById('notices-container');
+      const searchInput = document.getElementById('input-search');
+      const typeSelect = document.getElementById('select-type');
+      const prioritySelect = document.getElementById('select-priority');
+      const readStatusSelect = document.getElementById('select-read-status');
+      const resetBtn = document.getElementById('btn-reset-filters');
+      const headerUnreadCount = document.getElementById('header-unread-count');
+      const navUnreadBadge = document.getElementById('nav-unread-badge');
+
+      async function fetchNotices() {
+        container.innerHTML = `
+          <div class="card" style="text-align: center; padding: 3rem; color: var(--text-muted);">
+            Loading applicable notices...
+          </div>
+        `;
+
+        try {
+          const params = new URLSearchParams();
+          if (searchInput.value.trim()) params.append('search', searchInput.value.trim());
+          if (typeSelect.value) params.append('noticeType', typeSelect.value);
+          if (prioritySelect.value) params.append('priority', prioritySelect.value);
+          if (readStatusSelect.value) params.append('readStatus', readStatusSelect.value);
+          params.append('limit', '50');
+
+          const res = await fetch(`/api/notices/my?${params.toString()}`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+          const result = await res.json();
+
+          if (!result.success) {
+            container.innerHTML = `
+              <div class="card" style="text-align: center; padding: 2.5rem; color: #ef4444;">
+                ${result.message || 'Failed to load notices.'}
+              </div>
+            `;
+            return;
+          }
+
+          // Update unread counters
+          const unreadCount = result.unreadCount || 0;
+          if (headerUnreadCount) headerUnreadCount.textContent = unreadCount;
+          if (navUnreadBadge) {
+            if (unreadCount > 0) {
+              navUnreadBadge.textContent = unreadCount;
+              navUnreadBadge.style.display = 'inline-block';
+            } else {
+              navUnreadBadge.style.display = 'none';
+            }
+          }
+
+          if (!result.data || result.data.length === 0) {
+            container.innerHTML = `
+              <div class="card" style="text-align: center; padding: 3rem;">
+                <span style="font-size: 2.5rem; display: block; margin-bottom: 0.5rem;">📭</span>
+                <h3 style="margin: 0 0 0.5rem;">No Notices Found</h3>
+                <p style="color: var(--text-muted); margin: 0; font-size: 0.875rem;">
+                  There are no published circulars matching your criteria at this time.
+                </p>
+              </div>
+            `;
+            return;
+          }
+
+          container.innerHTML = result.data.map(notice => {
+            const pubDate = notice.publishAt ? new Date(notice.publishAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
+            const expDate = notice.expiryAt ? new Date(notice.expiryAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : 'No Expiry';
+            const isRead = notice.isRead === true;
+            const readBadge = isRead
+              ? `<span class="badge badge-read">✓ Read</span>`
+              : `<span class="badge badge-unread">● New / Unread</span>`;
+
+            const attachmentHtml = notice.fileName
+              ? `<a href="/api/notices/download/${notice.attachmentReference}" class="btn btn-sm btn-outline" style="font-size: 0.75rem; padding: 0.2rem 0.5rem; display: inline-flex; align-items: center; gap: 0.25rem;">
+                   📎 ${notice.fileName}
+                 </a>`
+              : `<span style="color: #94a3b8; font-size: 0.75rem;">No attachment</span>`;
+
+            return `
+              <div class="notice-card ${isRead ? 'read' : 'unread'}">
+                <div class="notice-header">
+                  <div style="flex: 1; min-width: 240px;">
+                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem; flex-wrap: wrap;">
+                      <span class="badge badge-type">${notice.noticeType || 'GENERAL'}</span>
+                      <span class="badge badge-priority-${notice.priority || 'NORMAL'}">${notice.priority || 'NORMAL'}</span>
+                      ${readBadge}
+                      <span style="color: var(--text-muted); font-size: 0.75rem; font-family: monospace;">ID: ${notice.noticeId}</span>
+                    </div>
+                    <h2 class="notice-title">
+                      <a href="notice-details.html?id=${notice.noticeId || notice._id}">${notice.title}</a>
+                    </h2>
+                  </div>
+                  <div>
+                    <a href="notice-details.html?id=${notice.noticeId || notice._id}" class="btn btn-sm btn-primary">View Notice →</a>
+                  </div>
+                </div>
+
+                ${notice.summary ? `<div class="notice-summary">${notice.summary}</div>` : ''}
+
+                <div class="notice-meta-grid">
+                  <div class="notice-meta-item">
+                    <span>Published: </span><strong>${pubDate}</strong>
+                  </div>
+                  <div class="notice-meta-item">
+                    <span>Expires: </span><strong>${expDate}</strong>
+                  </div>
+                  <div class="notice-meta-item">
+                    <span>Attachment: </span>${attachmentHtml}
+                  </div>
+                  <div class="notice-meta-item">
+                    <span>Target: </span><strong>${notice.targetType || 'ALL'}</strong>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+        } catch (error) {
+          console.error('Error fetching notices:', error);
+          container.innerHTML = `
+            <div class="card" style="text-align: center; padding: 2.5rem; color: #ef4444;">
+              Failed to connect to notices service.
+            </div>
+          `;
+        }
+      }
+
+      // Initial load
+      fetchNotices();
+
+      // Filter events
+      let searchTimeout;
+      searchInput?.addEventListener('input', () => {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(fetchNotices, 300);
+      });
+      typeSelect?.addEventListener('change', fetchNotices);
+      prioritySelect?.addEventListener('change', fetchNotices);
+      readStatusSelect?.addEventListener('change', fetchNotices);
+      resetBtn?.addEventListener('click', () => {
+        searchInput.value = '';
+        typeSelect.value = '';
+        prioritySelect.value = '';
+        readStatusSelect.value = '';
+        fetchNotices();
+      });
+    });
+  </script>
+</body>
+</html>

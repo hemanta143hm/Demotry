@@ -1,0 +1,61 @@
+#!/bin/bash
+# ==============================================================================
+# KIST DIGITAL COLLEGE PORTAL PRO — MASTER CLI UTILITY
+# ==============================================================================
+# Command wrapper for Termux & Linux self-hosted operations.
+# Tip: Symlink to $PREFIX/bin/kist in Termux for system-wide access:
+#   ln -s "$(pwd)/kist" "$PREFIX/bin/kist"
+# ==============================================================================
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR"
+
+COMMAND="${1:-start}"
+shift || true
+
+case "$COMMAND" in
+  start)
+    exec "$SCRIPT_DIR/start-kist.sh" "$@"
+    ;;
+  stop)
+    exec "$SCRIPT_DIR/stop-kist.sh" "$@"
+    ;;
+  restart)
+    exec "$SCRIPT_DIR/restart-kist.sh" "$@"
+    ;;
+  status)
+    exec "$SCRIPT_DIR/status-kist.sh" "$@"
+    ;;
+  public)
+    exec "$SCRIPT_DIR/start-kist-public.sh" "$@"
+    ;;
+  backup)
+    exec "$SCRIPT_DIR/backup-kist.sh" "$@"
+    ;;
+  logs)
+    if [ -f "$SCRIPT_DIR/logs/kist-server.log" ]; then
+      tail -f "$SCRIPT_DIR/logs/kist-server.log"
+    else
+      echo "No log file found at logs/kist-server.log"
+    fi
+    ;;
+  help|--help|-h)
+    echo "KIST Digital College Portal CLI"
+    echo "Usage: kist [command]"
+    echo ""
+    echo "Commands:"
+    echo "  start      Start the KIST Node.js server (daemon mode by default)"
+    echo "  stop       Safely stop the server"
+    echo "  restart    Restart the server"
+    echo "  status     Display process, memory, port, IP, and storage health"
+    echo "  public     Start Cloudflare Tunnel for worldwide HTTPS access"
+    echo "  backup     Create a safe archive of local storage files"
+    echo "  logs       Follow live server logs"
+    echo "  help       Show this help message"
+    ;;
+  *)
+    echo "Unknown command: $COMMAND"
+    echo "Run 'kist help' for available commands."
+    exit 1
+    ;;
+esac

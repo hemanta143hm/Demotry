@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer Konark Chakra Sun Ring -->
+    <path
+        android:strokeColor="#F59E0B"
+        android:strokeWidth="2.5"
+        android:fillColor="#00000000"
+        android:pathData="M54,54m-28,0a28,28 0 1,0 56,0a28,28 0 1,0 -56,0" />
+    <path
+        android:strokeColor="#F59E0B"
+        android:strokeWidth="1.5"
+        android:fillColor="#00000000"
+        android:pathData="M54,54m-22,0a22,22 0 1,0 44,0a22,22 0 1,0 -44,0" />
+    <!-- Chakra Spokes -->
+    <path
+        android:strokeColor="#FBBF24"
+        android:strokeWidth="1.5"
+        android:pathData="M54,26 L54,32 M54,76 L54,82 M26,54 L32,54 M76,54 L82,54 M34,34 L38,38 M70,70 L74,74 M34,74 L38,70 M70,38 L74,34" />
+    <!-- Graduation Cap Top -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,36 L72,45 L54,54 L36,45 Z" />
+    <!-- Graduation Cap Skullcap -->
+    <path
+        android:fillColor="#E2E8F0"
+        android:pathData="M43,49 L43,56 C43,62 65,62 65,56 L65,49 L54,54 Z" />
+    <!-- Tassel -->
+    <path
+        android:strokeColor="#F59E0B"
+        android:strokeWidth="1.5"
+        android:pathData="M70,46 L74,58" />
+    <!-- Open Book Foundation -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M38,62 C44,60 51,61 54,64 C57,61 64,60 70,62 L70,71 C64,69 57,70 54,73 C51,70 44,69 38,71 Z" />
+    <path
+        android:strokeColor="#0284C7"
+        android:strokeWidth="1.5"
+        android:pathData="M54,64 L54,73" />
+</vector>

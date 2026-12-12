@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | KIST Digital College Portal</title>
+  <meta name="description" content="Sign in to KIST Digital College Portal - Konark Institute of Science and Technology, Jatni, Bhubaneswar, Odisha.">
+  <link rel="stylesheet" href="styles/style.css">
+  <link rel="stylesheet" href="styles/components.css">
+  <link rel="stylesheet" href="styles/responsive.css">
+  <link rel="stylesheet" href="styles/auth.css">
+  <link rel="stylesheet" href="styles/animations.css">
+</head>
+<body class="auth-page-wrapper kist-fade-in" data-kist-brand="campus-bg" data-brand-overlay="linear-gradient(rgba(11, 37, 69, 0.84), rgba(15, 23, 42, 0.92))">
+
+  <!-- Header -->
+  <header class="auth-header">
+    <a href="index.html" class="brand-group">
+      <img data-kist-brand="logo" src="assets/images/branding/kist-logo.png" alt="KIST Logo" class="brand-logo-img kist-brand-logo" width="40" height="40">
+      <div class="brand-text-block">
+        <span class="brand-title">Konark Institute of Science & Technology</span>
+        <span class="brand-location">KIST Portal</span>
+      </div>
+    </a>
+    <div>
+      <a href="index.html" class="btn btn-sm btn-outline">← Back to Home</a>
+    </div>
+  </header>
+
+  <!-- Login Card Container -->
+  <main class="auth-container">
+    <div class="auth-card kist-page-enter kist-scale-in">
+      <div class="auth-brand-header">
+        <div style="margin-bottom: 1rem; text-align: center;">
+          <img data-kist-brand="logo" src="assets/images/branding/kist-logo.png" alt="KIST Official Logo" class="kist-brand-logo kist-scale-in" width="92" height="92" style="display: inline-block; width: 92px; height: 92px; object-fit: contain; filter: drop-shadow(0 6px 18px rgba(2, 132, 199, 0.28));">
+        </div>
+        <h1 class="auth-title">KIST Portal Login</h1>
+        <p class="auth-subtitle">Konark Institute of Science & Technology, Bhubaneswar</p>
+      </div>
+
+      <!-- Error / Success Alert Box -->
+      <div id="auth-alert" class="auth-alert" role="alert">
+        <span id="auth-alert-icon">⚠️</span>
+        <span id="auth-alert-msg"></span>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" novalidate>
+        <!-- Role Selection (Section 5) -->
+        <span class="role-selector-label">Select Portal Role</span>
+        <div class="role-selector-group" role="radiogroup" aria-label="Portal Role">
+          <label class="role-option">
+            <input type="radio" name="portal-role" value="STUDENT" checked>
+            <span class="role-pill">
+              <span class="role-pill-icon">🎓</span>
+              <span>Student</span>
+            </span>
+          </label>
+
+          <label class="role-option">
+            <input type="radio" name="portal-role" value="TEACHER">
+            <span class="role-pill">
+              <span class="role-pill-icon">👨‍🏫</span>
+              <span>Faculty</span>
+            </span>
+          </label>
+
+          <label class="role-option">
+            <input type="radio" name="portal-role" value="OWNER">
+            <span class="role-pill">
+              <span class="role-pill-icon">🛡️</span>
+              <span>Owner/Admin</span>
+            </span>
+          </label>
+        </div>
+
+        <!-- Identifier Input -->
+        <div class="form-group">
+          <label for="login-identifier" class="form-label">Email or User ID</label>
+          <div class="input-with-icon">
+            <span class="input-icon">👤</span>
+            <input
+              type="text"
+              id="login-identifier"
+              name="identifier"
+              class="form-control"
+              placeholder="e.g., student@kist.ac.in or KIST-STU-001"
+              autocomplete="username"
+              required
+            >
+          </div>
+        </div>
+
+        <!-- Password Input -->
+        <div class="form-group">
+          <label for="login-password" class="form-label">Password</label>
+          <div class="input-with-icon" style="position: relative;">
+            <span class="input-icon">🔒</span>
+            <input
+              type="password"
+              id="login-password"
+              name="password"
+              class="form-control"
+              placeholder="Enter your account password"
+              autocomplete="current-password"
+              required
+            >
+            <button type="button" id="btn-toggle-login-pwd" aria-label="Toggle password visibility" style="position: absolute; right: 0.5rem; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; padding: 0.35rem; font-size: 1rem; color: #64748b;">
+              👁️
+            </button>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.35rem;">
+            <a href="forgot-password.html?role=STUDENT" id="link-forgot-password" style="font-size: 0.8125rem; color: #1e3a8a; text-decoration: none; font-weight: 500;">
+              Forgot Password?
+            </a>
+            <a href="recover-owner.html" id="link-recover-owner" style="font-size: 0.8125rem; color: #64748b; text-decoration: none; font-weight: 500;">
+              Forgot / Recover Owner Password?
+            </a>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" id="btn-submit-login" class="btn btn-primary btn-block btn-lg kist-btn-interactive" style="margin-top: 1.5rem;">
+          <span id="btn-login-text">Sign In to Portal</span>
+          <span id="btn-login-spinner" style="display: none;">Authenticating...</span>
+        </button>
+      </form>
+
+      <!-- Quick Demo Account Fillers for Easy Testing of Phase 1 -->
+      <div class="quick-demo-accounts kist-slide-up kist-stagger-2">
+        <div class="quick-demo-title">Phase 1 Quick Test Credentials</div>
+        <div class="quick-demo-buttons">
+          <button type="button" class="quick-demo-btn kist-btn-interactive" id="btn-fill-owner" title="Select Owner profile">
+            🛡️ Owner
+          </button>
+          <button type="button" class="quick-demo-btn kist-btn-interactive" id="btn-fill-teacher" title="Fill Faculty credentials">
+            👨‍🏫 Faculty
+          </button>
+          <button type="button" class="quick-demo-btn kist-btn-interactive" id="btn-fill-student" title="Fill Student credentials">
+            🎓 Student
+          </button>
+        </div>
+      </div>
+
+      <div class="auth-footer-text">
+        🔒 Protected by JWT & 256-bit secure hashing • KIST IT Cell
+      </div>
+    </div>
+  </main>
+
+  <script src="scripts/api.js"></script>
+  <script src="scripts/auth.js"></script>
+  <script src="scripts/animations.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // 1. Check if URL has ?role= query param
+      const urlParams = new URLSearchParams(window.location.search);
+      const preselectedRole = urlParams.get('role');
+      if (preselectedRole) {
+        const targetRadio = document.querySelector(`input[name="portal-role"][value="${preselectedRole.toUpperCase()}"]`);
+        if (targetRadio) {
+          targetRadio.checked = true;
+        }
+      }
+
+      // 2. Demo buttons to quickly select roles and identifiers (passwords are never populated)
+      const isProductionEnv =
+        (window.location.protocol === 'https:' &&
+          !window.location.hostname.includes('localhost') &&
+          !window.location.hostname.includes('127.0.0.1') &&
+          !window.location.hostname.includes('ais-dev') &&
+          !window.location.hostname.includes('run.app'));
+
+      const demoContainer = document.querySelector('.quick-demo-accounts');
+      if (isProductionEnv && demoContainer) {
+        demoContainer.style.display = 'none';
+      }
+
+      const btnOwner = document.getElementById('btn-fill-owner');
+      if (btnOwner) {
+        btnOwner.addEventListener('click', () => {
+          document.querySelector('input[name="portal-role"][value="OWNER"]').checked = true;
+          document.getElementById('login-identifier').value = 'malikhemanta297@gmail.com';
+          document.getElementById('login-password').value = '';
+          document.getElementById('login-password').focus();
+          hideAlert();
+        });
+      }
+
+      const btnTeacher = document.getElementById('btn-fill-teacher');
+      if (btnTeacher) {
+        btnTeacher.addEventListener('click', () => {
+          document.querySelector('input[name="portal-role"][value="TEACHER"]').checked = true;
+          document.getElementById('login-identifier').value = 'teacher@kist.ac.in';
+          document.getElementById('login-password').value = '';
+          document.getElementById('login-password').focus();
+          hideAlert();
+        });
+      }
+
+      const btnStudent = document.getElementById('btn-fill-student');
+      if (btnStudent) {
+        btnStudent.addEventListener('click', () => {
+          document.querySelector('input[name="portal-role"][value="STUDENT"]').checked = true;
+          document.getElementById('login-identifier').value = 'student@kist.ac.in';
+          document.getElementById('login-password').value = '';
+          document.getElementById('login-password').focus();
+          hideAlert();
+        });
+      }
+
+      // Password visibility toggle with smooth morph & glow
+      const pwdInput = document.getElementById('login-password');
+      const toggleBtn = document.getElementById('btn-toggle-login-pwd');
+      if (toggleBtn && pwdInput) {
+        toggleBtn.classList.add('kist-eye-btn');
+        toggleBtn.addEventListener('click', () => {
+          toggleBtn.classList.remove('kist-eye-animating');
+          void toggleBtn.offsetWidth;
+          toggleBtn.classList.add('kist-eye-animating');
+          pwdInput.style.transition = 'box-shadow 0.25s ease';
+          pwdInput.style.boxShadow = '0 0 0 3px rgba(2, 132, 199, 0.35)';
+
+          setTimeout(() => {
+            const isPwd = pwdInput.type === 'password';
+            pwdInput.type = isPwd ? 'text' : 'password';
+            toggleBtn.textContent = isPwd ? '🙈' : '👁️';
+            pwdInput.style.boxShadow = '';
+          }, 120);
+
+          setTimeout(() => {
+            toggleBtn.classList.remove('kist-eye-animating');
+          }, 260);
+        });
+      }
+
+      // Update forgot-password link when role changes
+      const roleRadios = document.querySelectorAll('input[name="portal-role"]');
+      const forgotLink = document.getElementById('link-forgot-password');
+      const updateForgotLink = () => {
+        const checked = document.querySelector('input[name="portal-role"]:checked');
+        const role = checked ? checked.value : 'STUDENT';
+        if (forgotLink) {
+          if (role === 'OWNER') {
+            forgotLink.style.display = 'none';
+          } else {
+            forgotLink.style.display = 'inline';
+            forgotLink.href = `forgot-password.html?role=${role}`;
+          }
+        }
+      };
+      roleRadios.forEach((r) => r.addEventListener('change', updateForgotLink));
+      updateForgotLink();
+
+      // 3. Handle Login Submit
+      const loginForm = document.getElementById('login-form');
+      const submitBtn = document.getElementById('btn-submit-login');
+      const btnText = document.getElementById('btn-login-text');
+      const btnSpinner = document.getElementById('btn-login-spinner');
+
+      loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        hideAlert();
+
+        const identifier = document.getElementById('login-identifier').value.trim();
+        const password = document.getElementById('login-password').value;
+        const selectedRoleEl = document.querySelector('input[name="portal-role"]:checked');
+        const role = selectedRoleEl ? selectedRoleEl.value : 'STUDENT';
+
+        if (!identifier) {
+          showAlert('Please enter your email or User ID.', 'error');
+          document.getElementById('login-identifier').focus();
+          return;
+        }
+
+        if (!password) {
+          showAlert('Please enter your password.', 'error');
+          document.getElementById('login-password').focus();
+          return;
+        }
+
+        // Set Loading State
+        submitBtn.disabled = true;
+        btnText.style.display = 'none';
+        btnSpinner.style.display = 'inline-block';
+
+        try {
+          // Perform authentication via auth helper
+          const user = await window.auth.login(identifier, password, role);
+
+          showAlert(`Authentication successful! Redirecting to ${user.role} portal...`, 'success');
+          if (window.KistAnimations && window.KistAnimations.triggerSuccess) {
+            window.KistAnimations.triggerSuccess(document.querySelector('.auth-card'));
+          }
+
+          // Redirect to appropriate dashboard (Section 13)
+          setTimeout(() => {
+            window.auth.redirectByRole(user.role);
+          }, 600);
+        } catch (error) {
+          showAlert(error.message || 'Login failed. Please verify credentials.', 'error');
+          if (window.KistAnimations && window.KistAnimations.triggerErrorShake) {
+            window.KistAnimations.triggerErrorShake(document.querySelector('.auth-card'));
+          }
+          submitBtn.disabled = false;
+          btnText.style.display = 'inline-block';
+          btnSpinner.style.display = 'none';
+        }
+      });
+
+      function showAlert(message, type = 'error') {
+        const alertEl = document.getElementById('auth-alert');
+        const msgEl = document.getElementById('auth-alert-msg');
+        const iconEl = document.getElementById('auth-alert-icon');
+
+        alertEl.className = `auth-alert auth-alert-${type} show`;
+        msgEl.textContent = message;
+        iconEl.textContent = type === 'success' ? '✅' : '⚠️';
+      }
+
+      function hideAlert() {
+        const alertEl = document.getElementById('auth-alert');
+        alertEl.className = 'auth-alert';
+      }
+    });
+  </script>
+  <script src="config/brand.js"></script>
+  <script src="scripts/brand.js"></script>
+</body>
+</html>

@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Assignment Details | Student Portal | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .details-card {
+      background: var(--bg-card, #ffffff);
+      border: 1px solid var(--border-color, #e2e8f0);
+      border-radius: var(--radius-md, 8px);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      background: #f8fafc;
+      padding: 1rem;
+      border-radius: 6px;
+      margin: 1rem 0;
+      font-size: 0.875rem;
+    }
+    .badge-status {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .badge-evaluated { background: #dcfce7; color: #166534; }
+    .badge-submitted { background: #e0f2fe; color: #075985; }
+    .badge-late { background: #fef3c7; color: #92400e; }
+    .submission-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      background: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Student Portal</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="materials.html" class="sidebar-link">
+            <span class="sidebar-icon">📚</span>
+            <span>Study Materials</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="assignments.html" class="sidebar-link active">
+            <span class="sidebar-icon">📝</span>
+            <span>Assignments</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="attendance.html" class="sidebar-link">
+            <span class="sidebar-icon">📅</span>
+            <span>My Attendance</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="timetable.html" class="sidebar-link">
+            <span class="sidebar-icon">🕒</span>
+            <span>Exam Schedule</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="results.html" class="sidebar-link">
+            <span class="sidebar-icon">🎓</span>
+            <span>Semester Results</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="profile.html" class="sidebar-link">
+            <span class="sidebar-icon">👤</span>
+            <span>My Profile</span>
+          </a>
+        </li>
+        <li class="sidebar-item" style="margin-top: 2rem;">
+          <a href="#" id="btn-logout" class="sidebar-link text-danger">
+            <span class="sidebar-icon">🚪</span>
+            <span>Logout</span>
+          </a>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="portal-main">
+      <header class="portal-header">
+        <div class="portal-header-left">
+          <button class="mobile-menu-btn" id="sidebar-toggle" aria-label="Toggle Navigation">☰</button>
+          <div class="portal-breadcrumb">
+            <a href="dashboard.html">Dashboard</a> &rsaquo; 
+            <a href="assignments.html">Assignments</a> &rsaquo; 
+            <span id="breadcrumb-title">Details</span>
+          </div>
+        </div>
+        <div class="portal-header-right">
+          <span class="badge" style="background:#e0f2fe; color:#0369a1; font-weight: 600;">Student</span>
+        </div>
+      </header>
+
+      <div class="portal-content" style="max-width: 900px; margin: 0 auto;">
+        
+        <div id="loading-spinner" class="card" style="text-align: center; padding: 2rem;">
+          <p class="text-muted">Loading assignment and submission details...</p>
+        </div>
+
+        <div id="content-container" style="display: none;">
+          <!-- Assignment Information -->
+          <div class="details-card">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.5rem;">
+              <div>
+                <h2 id="asgn-title" style="margin: 0 0 0.25rem 0; font-size: 1.35rem; color: var(--kist-primary, #0f4c81);">Assignment Title</h2>
+                <div id="asgn-subject" class="text-muted" style="font-size: 0.9rem; font-weight: 600;">Subject Code & Name</div>
+              </div>
+              <div id="asgn-status-badge"></div>
+            </div>
+
+            <div class="meta-grid">
+              <div><strong>Instructor:</strong> <span id="asgn-faculty">—</span></div>
+              <div><strong>Due Date:</strong> <span id="asgn-due-date">—</span></div>
+              <div><strong>Maximum Marks:</strong> <span id="asgn-max-marks">—</span></div>
+              <div><strong>Section:</strong> <span id="asgn-section">—</span></div>
+              <div><strong>Late Submission:</strong> <span id="asgn-late-allowed">—</span></div>
+              <div><strong>Submission Status:</strong> <span id="student-submission-summary">—</span></div>
+            </div>
+
+            <div id="asgn-instructions-box" style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid #e2e8f0; font-size: 0.875rem;">
+              <strong>Instructions:</strong>
+              <p id="asgn-instructions" style="margin: 0.25rem 0 0 0; color: #475569; white-space: pre-wrap;">—</p>
+            </div>
+
+            <div style="margin-top: 1.25rem; display: flex; gap: 0.75rem; justify-content: flex-end;" id="action-buttons-box">
+              <!-- Dynamically populated [Submit Assignment], [Resubmit], etc. -->
+            </div>
+          </div>
+
+          <!-- Submission & Evaluation Details -->
+          <div class="details-card">
+            <h3 style="margin-top: 0; font-size: 1.15rem; color: var(--kist-primary, #0f4c81);">Your Submissions & Marks</h3>
+            <div id="submissions-list"></div>
+          </div>
+
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const token = localStorage.getItem('kist_token') || sessionStorage.getItem('kist_token');
+    const user = JSON.parse(localStorage.getItem('kist_user') || sessionStorage.getItem('kist_user') || '{}');
+
+    if (!token || user.role !== 'STUDENT') {
+      window.location.href = '../login.html';
+    }
+
+    document.getElementById('btn-logout')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      localStorage.clear();
+      sessionStorage.clear();
+      window.location.href = '../login.html';
+    });
+
+    const sidebar = document.getElementById('portal-sidebar');
+    const backdrop = document.getElementById('sidebar-backdrop');
+    document.getElementById('sidebar-toggle')?.addEventListener('click', () => {
+      sidebar?.classList.toggle('open');
+      backdrop?.classList.toggle('active');
+    });
+    backdrop?.addEventListener('click', () => {
+      sidebar?.classList.remove('open');
+      backdrop?.classList.remove('active');
+    });
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const assignmentId = urlParams.get('id');
+
+    if (!assignmentId) {
+      alert('Assignment ID is required.');
+      window.location.href = 'assignments.html';
+    }
+
+    async function loadDetails() {
+      try {
+        const [resAsgn, resSubs] = await Promise.all([
+          fetch(`/api/assignments/${assignmentId}`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+          }),
+          fetch(`/api/assignment-submissions/my?assignmentId=${assignmentId}`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+          })
+        ]);
+
+        const asgnData = await resAsgn.json();
+        const subsData = await resSubs.json();
+
+        if (!asgnData.success || !asgnData.data) {
+          document.getElementById('loading-spinner').innerHTML = `
+            <div class="text-danger" style="padding: 2rem;">${asgnData.message || 'Unable to load assignment details.'}</div>
+            <a href="assignments.html" class="btn btn-sm btn-secondary">Back to Assignments</a>
+          `;
+          return;
+        }
+
+        const asgn = asgnData.data;
+        const subs = (subsData.success && subsData.data) ? subsData.data : [];
+
+        // Fill assignment data
+        document.getElementById('asgn-title').textContent = asgn.title;
+        document.getElementById('breadcrumb-title').textContent = asgn.title;
+        document.getElementById('asgn-subject').textContent = asgn.subjectId
+          ? `${asgn.subjectId.subjectCode || ''} - ${asgn.subjectId.subjectName || ''}`
+          : '—';
+        document.getElementById('asgn-faculty').textContent = asgn.facultyId ? asgn.facultyId.name : '—';
+        document.getElementById('asgn-due-date').textContent = asgn.dueDate ? new Date(asgn.dueDate).toLocaleString() : '—';
+        document.getElementById('asgn-max-marks').textContent = asgn.maximumMarks;
+        document.getElementById('asgn-section').textContent = asgn.section || 'All';
+        document.getElementById('asgn-late-allowed').textContent = asgn.lateSubmissionAllowed ? 'Allowed' : 'Not Allowed';
+        document.getElementById('asgn-instructions').textContent = asgn.instructions || 'No special instructions provided.';
+
+        const now = new Date();
+        const dueDate = new Date(asgn.dueDate);
+        const isPastDue = now > dueDate;
+
+        let statusBadge = '<span class="badge-status badge-evaluated">OPEN</span>';
+        if (isPastDue) {
+          statusBadge = asgn.lateSubmissionAllowed
+            ? '<span class="badge-status badge-late">LATE SUBMISSIONS ONLY</span>'
+            : '<span class="badge-status" style="background:#fee2e2; color:#991b1b;">CLOSED</span>';
+        }
+        document.getElementById('asgn-status-badge').innerHTML = statusBadge;
+
+        // Render Action Buttons
+        const actionBox = document.getElementById('action-buttons-box');
+        actionBox.innerHTML = `<a href="assignments.html" class="btn btn-outline-primary">Back to Assignments</a>`;
+
+        const canSubmit = asgn.status === 'PUBLISHED' && (!isPastDue || asgn.lateSubmissionAllowed);
+
+        if (subs.length === 0) {
+          document.getElementById('student-submission-summary').textContent = 'Not Submitted';
+          if (canSubmit) {
+            actionBox.innerHTML += `<a href="submit-assignment.html?id=${asgn._id}" class="btn btn-primary">Submit Assignment</a>`;
+          }
+        } else {
+          const latest = subs[0];
+          document.getElementById('student-submission-summary').textContent = `${latest.status} (Attempt #${latest.attempt})`;
+          if (canSubmit) {
+            actionBox.innerHTML += `<a href="submit-assignment.html?id=${asgn._id}" class="btn btn-primary">Resubmit Work</a>`;
+          }
+        }
+
+        // Render Submissions List
+        const list = document.getElementById('submissions-list');
+        if (subs.length === 0) {
+          list.innerHTML = `<p class="text-muted" style="margin: 0; padding: 1rem; text-align: center;">No work submitted yet for this assignment.</p>`;
+        } else {
+          list.innerHTML = '';
+          subs.forEach(sub => {
+            const item = document.createElement('div');
+            item.className = 'submission-item';
+
+            const submittedTime = new Date(sub.submittedAt).toLocaleString();
+            let subBadge = `<span class="badge-status badge-submitted">${sub.status}</span>`;
+            if (sub.status === 'EVALUATED') {
+              subBadge = `<span class="badge-status badge-evaluated">EVALUATED (${sub.marks} / ${asgn.maximumMarks})</span>`;
+            } else if (sub.lateSubmission || sub.status === 'LATE') {
+              subBadge = `<span class="badge-status badge-late">LATE SUBMISSION</span>`;
+            }
+
+            item.innerHTML = `
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap;">
+                <div>
+                  <h4 style="margin: 0 0 0.25rem 0;">Attempt #${sub.attempt}</h4>
+                  <div class="text-muted" style="font-size: 0.85rem;">Submitted on: ${submittedTime}</div>
+                </div>
+                <div>${subBadge}</div>
+              </div>
+
+              <div style="margin-top: 0.75rem; font-size: 0.875rem;">
+                ${sub.fileName ? `<div><strong>Attached File:</strong> <a href="/api/assignment-submissions/download/${sub.storageReference}" target="_blank" style="color:var(--kist-primary);">${sub.fileName}</a></div>` : ''}
+                ${sub.externalLink ? `<div><strong>External Link:</strong> <a href="${sub.externalLink}" target="_blank" style="color:var(--kist-primary);">${sub.externalLink}</a></div>` : ''}
+                ${sub.textResponse ? `<div style="margin-top:0.5rem; background:#f8fafc; padding:0.75rem; border-radius:4px;"><strong>Text Response:</strong><p style="margin:0.25rem 0 0 0; white-space:pre-wrap;">${sub.textResponse}</p></div>` : ''}
+              </div>
+
+              ${sub.status === 'EVALUATED' ? `
+                <div style="margin-top: 1rem; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px; padding: 1rem;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                    <strong style="color: #166534; font-size: 0.95rem;">Faculty Marks & Evaluation</strong>
+                    <span style="font-size: 1.1rem; font-weight: 700; color: #166534;">${sub.marks} / ${asgn.maximumMarks}</span>
+                  </div>
+                  <div style="font-size: 0.875rem; color: #374151;">
+                    <strong>Feedback:</strong> ${sub.feedback || 'Good work.'}
+                  </div>
+                </div>
+              ` : `
+                <div style="margin-top: 0.75rem; font-size: 0.85rem; color: #64748b;">
+                  Evaluation pending by faculty.
+                </div>
+              `}
+            `;
+            list.appendChild(item);
+          });
+        }
+
+        document.getElementById('loading-spinner').style.display = 'none';
+        document.getElementById('content-container').style.display = 'block';
+
+      } catch (err) {
+        console.error(err);
+        document.getElementById('loading-spinner').innerHTML = `
+          <div class="text-danger" style="padding: 2rem;">Error communicating with server.</div>
+        `;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadDetails);
+  </script>
+</body>
+</html>

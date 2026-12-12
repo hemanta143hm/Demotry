@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Subject Repository | KIST Digital College Portal</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+</head>
+<body>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Owner / Admin</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="students.html" class="sidebar-link">
+            <span class="sidebar-icon">🎓</span>
+            <span>Student Management</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="faculty.html" class="sidebar-link">
+            <span class="sidebar-icon">👨‍🏫</span>
+            <span>Faculty Management</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="programs.html" class="sidebar-link">
+            <span class="sidebar-icon">🏛️</span>
+            <span>Programs</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="departments.html" class="sidebar-link">
+            <span class="sidebar-icon">🏢</span>
+            <span>Departments</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="branches.html" class="sidebar-link">
+            <span class="sidebar-icon">🌿</span>
+            <span>Branches</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="academic-years.html" class="sidebar-link">
+            <span class="sidebar-icon">📅</span>
+            <span>Academic Years</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="semesters.html" class="sidebar-link">
+            <span class="sidebar-icon">🗓️</span>
+            <span>Semesters</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="subjects.html" class="sidebar-link active">
+            <span class="sidebar-icon">📚</span>
+            <span>Subject Repository</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 5</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="curriculum.html" class="sidebar-link">
+            <span class="sidebar-icon">📑</span>
+            <span>Curriculum</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <a href="#" class="sidebar-link" data-action="logout" style="color: #fca5a5;">
+          <span class="sidebar-icon">🚪</span>
+          <span>Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="portal-main">
+      <!-- Topbar -->
+      <header class="portal-topbar">
+        <div class="portal-topbar-left">
+          <button class="mobile-sidebar-toggle" id="btn-toggle-sidebar" aria-label="Toggle sidebar">
+            ☰
+          </button>
+          <div class="portal-breadcrumb">
+            <span>Academic Management</span>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-active">Subject Repository</span>
+          </div>
+        </div>
+
+        <div class="portal-topbar-right">
+          <div class="user-chip">
+            <div class="user-chip-avatar">👑</div>
+            <div class="user-chip-info">
+              <span class="user-chip-name" id="user-display-name">Owner / Admin</span>
+              <span class="user-chip-role">INSTITUTION OWNER</span>
+            </div>
+          </div>
+          <button class="btn btn-outline btn-sm" data-action="logout" title="Sign Out">Logout</button>
+        </div>
+      </header>
+
+      <!-- Content Canvas -->
+      <main class="portal-content">
+        <!-- Page Header -->
+        <div class="page-header" style="margin-bottom: 1.5rem;">
+          <div>
+            <h1 class="page-title">Subject Repository</h1>
+            <p class="page-subtitle">Centralized course directory: Create once, store once, attach across semesters and curriculums.</p>
+          </div>
+          <div class="page-header-actions">
+            <a href="add-subject.html" class="btn btn-primary">
+              <span>➕</span> Add Subject
+            </a>
+          </div>
+        </div>
+
+        <!-- Alert Notification Box -->
+        <div id="alert-container"></div>
+
+        <!-- Stats Overview Cards -->
+        <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom: 1.5rem;">
+          <div class="stat-card">
+            <div class="stat-icon" style="background-color: #eff6ff; color: #2563eb;">📚</div>
+            <div class="stat-details">
+              <span class="stat-label">Total Subjects</span>
+              <span class="stat-value" id="stat-total">-</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon" style="background-color: #f0fdf4; color: #16a34a;">📖</div>
+            <div class="stat-details">
+              <span class="stat-label">Theory Courses</span>
+              <span class="stat-value" id="stat-theory">-</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon" style="background-color: #faf5ff; color: #7c3aed;">🧪</div>
+            <div class="stat-details">
+              <span class="stat-label">Practical / Labs</span>
+              <span class="stat-value" id="stat-practical">-</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon" style="background-color: #fef2f2; color: #dc2626;">🔒</div>
+            <div class="stat-details">
+              <span class="stat-label">Archived / Inactive</span>
+              <span class="stat-value" id="stat-inactive">-</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter & Search Controls -->
+        <div class="card" style="margin-bottom: 1.5rem; padding: 1rem 1.25rem;">
+          <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+            <div style="flex: 2; min-width: 220px;">
+              <label class="form-label" style="font-size: 0.8rem; margin-bottom: 0.25rem;">Search Subjects</label>
+              <input type="text" id="filter-search" class="form-control" placeholder="Search by code, title, or short name...">
+            </div>
+
+            <div style="flex: 1; min-width: 160px;">
+              <label class="form-label" style="font-size: 0.8rem; margin-bottom: 0.25rem;">Branch</label>
+              <select id="filter-branch" class="form-control">
+                <option value="">All Branches</option>
+              </select>
+            </div>
+
+            <div style="flex: 1; min-width: 150px;">
+              <label class="form-label" style="font-size: 0.8rem; margin-bottom: 0.25rem;">Type</label>
+              <select id="filter-type" class="form-control">
+                <option value="ALL">All Types</option>
+                <option value="THEORY">Theory</option>
+                <option value="PRACTICAL">Practical</option>
+                <option value="LAB">Lab</option>
+                <option value="PROJECT">Project</option>
+                <option value="ELECTIVE">Elective</option>
+              </select>
+            </div>
+
+            <div style="flex: 0 0 130px;">
+              <label class="form-label" style="font-size: 0.8rem; margin-bottom: 0.25rem;">Status</label>
+              <select id="filter-status" class="form-control">
+                <option value="ALL">All Status</option>
+                <option value="ACTIVE" selected>Active</option>
+                <option value="INACTIVE">Inactive</option>
+              </select>
+            </div>
+
+            <div style="align-self: flex-end;">
+              <button class="btn btn-outline" id="btn-refresh" style="height: 38px;">🔄 Refresh</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Data Card -->
+        <div class="card" style="padding: 0; overflow: hidden;">
+          <div class="table-responsive">
+            <table class="data-table" id="subjects-table">
+              <thead>
+                <tr>
+                  <th>Code</th>
+                  <th>Subject Title</th>
+                  <th>Branch / Dept</th>
+                  <th>Type</th>
+                  <th>Credits</th>
+                  <th>Weekly Hours (L-T-P)</th>
+                  <th>ID</th>
+                  <th>Status</th>
+                  <th style="text-align: right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="subjects-tbody">
+                <tr>
+                  <td colspan="9" style="text-align: center; padding: 2rem;">Loading subject repository...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../scripts/auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const auth = window.AuthService;
+      if (!auth || !auth.isAuthenticated()) {
+        window.location.href = '../login.html';
+        return;
+      }
+      const user = auth.getUser();
+      if (user && user.role !== 'OWNER' && user.role !== 'ADMIN') {
+        window.location.href = '../login.html';
+        return;
+      }
+
+      const alertBox = document.getElementById('alert-container');
+      const showAlert = (msg, type = 'success') => {
+        alertBox.innerHTML = `
+          <div class="alert alert-${type}" style="padding: 0.75rem 1rem; border-radius: var(--radius-md); margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; background: ${type === 'success' ? '#ecfdf5' : '#fef2f2'}; color: ${type === 'success' ? '#065f46' : '#991b1b'}; border: 1px solid ${type === 'success' ? '#a7f3d0' : '#fecaca'};">
+            <span>${msg}</span>
+            <button type="button" onclick="this.parentElement.remove()" style="background: none; border: none; cursor: pointer; font-size: 1.1rem; color: inherit;">&times;</button>
+          </div>
+        `;
+      };
+
+      // Load Branches for Filter
+      const loadBranches = async () => {
+        try {
+          const res = await fetch('/api/branches', {
+            headers: { Authorization: `Bearer ${auth.getToken()}` },
+          });
+          const data = await res.json();
+          if (data.success) {
+            const bOpts = data.branches.map(b => `<option value="${b._id}">${b.name} (${b.code})</option>`).join('');
+            document.getElementById('filter-branch').innerHTML = `<option value="">All Branches</option>${bOpts}`;
+          }
+        } catch (err) {
+          console.error(err);
+        }
+      };
+
+      const loadStats = async () => {
+        try {
+          const res = await fetch('/api/subjects/stats', {
+            headers: { Authorization: `Bearer ${auth.getToken()}` },
+          });
+          const data = await res.json();
+          if (data.success) {
+            document.getElementById('stat-total').textContent = data.stats.total;
+            document.getElementById('stat-theory').textContent = data.stats.theory;
+            document.getElementById('stat-practical').textContent = data.stats.practical;
+            document.getElementById('stat-inactive').textContent = data.stats.inactive;
+          }
+        } catch (err) {
+          console.error(err);
+        }
+      };
+
+      const loadSubjects = async () => {
+        const tbody = document.getElementById('subjects-tbody');
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; padding: 2rem;">Loading subjects...</td></tr>';
+
+        try {
+          const search = document.getElementById('filter-search').value.trim();
+          const branch = document.getElementById('filter-branch').value;
+          const type = document.getElementById('filter-type').value;
+          const status = document.getElementById('filter-status').value;
+
+          const params = new URLSearchParams();
+          if (search) params.append('search', search);
+          if (branch) params.append('branchId', branch);
+          if (type && type !== 'ALL') params.append('subjectType', type);
+          if (status && status !== 'ALL') params.append('status', status);
+
+          const res = await fetch(`/api/subjects?${params.toString()}`, {
+            headers: { Authorization: `Bearer ${auth.getToken()}` },
+          });
+          const data = await res.json();
+
+          if (!data.success || !data.subjects.length) {
+            tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; padding: 2rem; color: var(--text-muted);">No subjects found matching your criteria. Click "Add Subject" to create one.</td></tr>';
+            return;
+          }
+
+          tbody.innerHTML = data.subjects.map(sub => {
+            const branchName = sub.branchId?.code || sub.branchId?.name || '-';
+            const isActive = sub.status === 'ACTIVE';
+
+            let typeBadgeClass = 'badge-active';
+            if (sub.subjectType === 'LAB' || sub.subjectType === 'PRACTICAL') typeBadgeClass = 'badge-pending';
+
+            return `
+              <tr>
+                <td>
+                  <strong style="font-family: monospace; font-size: 0.95rem; color: var(--color-primary);">${sub.subjectCode}</strong>
+                </td>
+                <td>
+                  <div style="font-weight: 600; color: var(--text-color);">${sub.subjectName}</div>
+                  ${sub.shortName ? `<small style="color: var(--text-muted);">${sub.shortName}</small>` : ''}
+                </td>
+                <td>${branchName}</td>
+                <td>
+                  <span class="badge ${typeBadgeClass}">${sub.subjectType}</span>
+                </td>
+                <td>
+                  <span style="font-weight: 700; color: #1e293b;">${sub.credits}</span>
+                </td>
+                <td>
+                  <span style="font-family: monospace; font-size: 0.85rem; background: #f1f5f9; padding: 0.2rem 0.4rem; border-radius: 4px;">
+                    ${sub.lectureHours}L - ${sub.tutorialHours}T - ${sub.practicalHours}P (${sub.totalHours} hrs)
+                  </span>
+                </td>
+                <td><code>${sub.subjectId}</code></td>
+                <td>
+                  <span class="badge ${isActive ? 'badge-active' : 'badge-inactive'}">${sub.status}</span>
+                </td>
+                <td style="text-align: right;">
+                  <button class="btn btn-outline btn-sm" onclick="toggleStatus('${sub._id}', '${isActive ? 'INACTIVE' : 'ACTIVE'}')">
+                    ${isActive ? 'Deactivate' : 'Activate'}
+                  </button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        } catch (err) {
+          tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; color: red; padding: 2rem;">Error: ${err.message}</td></tr>`;
+        }
+      };
+
+      window.toggleStatus = async (id, newStatus) => {
+        try {
+          const res = await fetch(`/api/subjects/${id}/status`, {
+            method: 'PATCH',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${auth.getToken()}`,
+            },
+            body: JSON.stringify({ status: newStatus }),
+          });
+          const data = await res.json();
+          if (data.success) {
+            showAlert(data.message, 'success');
+            loadStats();
+            loadSubjects();
+          } else {
+            showAlert(data.message, 'danger');
+          }
+        } catch (err) {
+          showAlert('Error: ' + err.message, 'danger');
+        }
+      };
+
+      let searchTimeout = null;
+      document.getElementById('filter-search').addEventListener('input', () => {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(loadSubjects, 300);
+      });
+
+      document.getElementById('filter-branch').addEventListener('change', loadSubjects);
+      document.getElementById('filter-type').addEventListener('change', loadSubjects);
+      document.getElementById('filter-status').addEventListener('change', loadSubjects);
+      document.getElementById('btn-refresh').addEventListener('click', () => {
+        loadStats();
+        loadSubjects();
+      });
+
+      // Init
+      await loadBranches();
+      await loadStats();
+      await loadSubjects();
+    });
+  </script>
+  <script src="../scripts/app.js"></script>
+</body>
+</html>

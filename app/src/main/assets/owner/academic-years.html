@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Academic Years | KIST Digital College Portal</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+</head>
+<body>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Owner / Admin</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="students.html" class="sidebar-link">
+            <span class="sidebar-icon">🎓</span>
+            <span>Student Management</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="faculty.html" class="sidebar-link">
+            <span class="sidebar-icon">👨‍🏫</span>
+            <span>Faculty Management</span>
+          </a>
+        </li>
+
+        <!-- Phase 4 Hierarchy -->
+        <li class="sidebar-item">
+          <a href="programs.html" class="sidebar-link">
+            <span class="sidebar-icon">🏛️</span>
+            <span>Programs</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="departments.html" class="sidebar-link">
+            <span class="sidebar-icon">🏢</span>
+            <span>Departments</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="branches.html" class="sidebar-link">
+            <span class="sidebar-icon">🌿</span>
+            <span>Branches</span>
+          </a>
+        </li>
+
+        <!-- Phase 5: Academic Structure & Curriculum -->
+        <li class="sidebar-item">
+          <a href="academic-years.html" class="sidebar-link active">
+            <span class="sidebar-icon">📅</span>
+            <span>Academic Years</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 5</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="semesters.html" class="sidebar-link">
+            <span class="sidebar-icon">🗓️</span>
+            <span>Semesters</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="subjects.html" class="sidebar-link">
+            <span class="sidebar-icon">📚</span>
+            <span>Subject Repository</span>
+          </a>
+        </li>
+
+        <li class="sidebar-item">
+          <a href="curriculum.html" class="sidebar-link">
+            <span class="sidebar-icon">📑</span>
+            <span>Curriculum</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <a href="#" class="sidebar-link" data-action="logout" style="color: #fca5a5;">
+          <span class="sidebar-icon">🚪</span>
+          <span>Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="portal-main">
+      <!-- Topbar -->
+      <header class="portal-topbar">
+        <div class="portal-topbar-left">
+          <button class="mobile-sidebar-toggle" id="btn-toggle-sidebar" aria-label="Toggle sidebar">
+            ☰
+          </button>
+          <div class="portal-breadcrumb">
+            <span>Academic Management</span>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-active">Academic Years</span>
+          </div>
+        </div>
+
+        <div class="portal-topbar-right">
+          <div class="user-chip">
+            <div class="user-chip-avatar">👑</div>
+            <div class="user-chip-info">
+              <span class="user-chip-name" id="user-display-name">Owner / Admin</span>
+              <span class="user-chip-role">INSTITUTION OWNER</span>
+            </div>
+          </div>
+          <button class="btn btn-outline btn-sm" data-action="logout" title="Sign Out">Logout</button>
+        </div>
+      </header>
+
+      <!-- Content Canvas -->
+      <main class="portal-content">
+        <!-- Page Header -->
+        <div class="page-header" style="margin-bottom: 1.5rem;">
+          <div>
+            <h1 class="page-title">Academic Years</h1>
+            <p class="page-subtitle">Configure academic sessions, calendar dates, and designate the active institutional academic year.</p>
+          </div>
+          <div class="page-header-actions">
+            <button class="btn btn-primary" id="btn-open-create-modal">
+              <span>➕</span> Add Academic Year
+            </button>
+          </div>
+        </div>
+
+        <!-- Alert Notification Box -->
+        <div id="alert-container"></div>
+
+        <!-- Stats Overview Cards -->
+        <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom: 1.5rem;">
+          <div class="stat-card">
+            <div class="stat-icon" style="background-color: #eff6ff; color: #2563eb;">📅</div>
+            <div class="stat-details">
+              <span class="stat-label">Total Academic Years</span>
+              <span class="stat-value" id="stat-total">-</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon" style="background-color: #ecfdf5; color: #059669;">⭐</div>
+            <div class="stat-details">
+              <span class="stat-label">Current Academic Year</span>
+              <span class="stat-value" id="stat-current" style="font-size: 1.25rem;">-</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon" style="background-color: #f0fdf4; color: #16a34a;">✅</div>
+            <div class="stat-details">
+              <span class="stat-label">Active Years</span>
+              <span class="stat-value" id="stat-active">-</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon" style="background-color: #fef2f2; color: #dc2626;">🔒</div>
+            <div class="stat-details">
+              <span class="stat-label">Archived / Inactive</span>
+              <span class="stat-value" id="stat-inactive">-</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Data Card -->
+        <div class="card" style="padding: 0; overflow: hidden;">
+          <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <h2 style="font-size: 1.15rem; font-weight: 600; margin: 0;">Academic Year Directory</h2>
+            <div style="display: flex; gap: 0.75rem; align-items: center;">
+              <select id="filter-status" class="form-control" style="width: 150px; font-size: 0.875rem;">
+                <option value="ALL">All Statuses</option>
+                <option value="ACTIVE">Active</option>
+                <option value="INACTIVE">Inactive</option>
+              </select>
+              <button class="btn btn-outline btn-sm" id="btn-refresh">🔄 Refresh</button>
+            </div>
+          </div>
+
+          <!-- Academic Years Table -->
+          <div class="table-responsive">
+            <table class="data-table" id="academic-years-table">
+              <thead>
+                <tr>
+                  <th>Academic Year</th>
+                  <th>Session ID</th>
+                  <th>Start Date</th>
+                  <th>End Date</th>
+                  <th>Status</th>
+                  <th>Current Active</th>
+                  <th style="text-align: right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="academic-years-tbody">
+                <tr>
+                  <td colspan="7" style="text-align: center; padding: 2rem;">Loading academic years...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Create Academic Year Modal -->
+  <div class="modal-backdrop" id="create-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+    <div class="card" style="width: 100%; max-width: 500px; margin: 1rem; position: relative;">
+      <h2 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 1rem;">Add Academic Year</h2>
+      <form id="create-academic-year-form">
+        <div class="form-group" style="margin-bottom: 1rem;">
+          <label class="form-label" for="ay-name">Academic Year Name <span style="color: red;">*</span></label>
+          <input type="text" id="ay-name" class="form-control" placeholder="e.g. 2026-27" required>
+          <small class="form-hint">Standard format: YYYY-YY (e.g. 2026-27 or 2027-28)</small>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+          <div class="form-group">
+            <label class="form-label" for="ay-start">Start Date <span style="color: red;">*</span></label>
+            <input type="date" id="ay-start" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="ay-end">End Date <span style="color: red;">*</span></label>
+            <input type="date" id="ay-end" class="form-control" required>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 1.5rem;">
+          <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+            <input type="checkbox" id="ay-current">
+            <span style="font-weight: 500; font-size: 0.9rem;">Set as Current Institutional Academic Year</span>
+          </label>
+          <small class="form-hint">Setting this as current will update the active session across student and curriculum views.</small>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+          <button type="button" class="btn btn-outline" id="btn-close-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-submit-ay">Create Academic Year</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="../scripts/auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Auth Guard
+      const auth = window.AuthService;
+      if (!auth || !auth.isAuthenticated()) {
+        window.location.href = '../login.html';
+        return;
+      }
+      const user = auth.getUser();
+      if (user && user.role !== 'OWNER' && user.role !== 'ADMIN') {
+        window.location.href = '../login.html';
+        return;
+      }
+
+      const displayName = document.getElementById('user-display-name');
+      if (displayName && user) displayName.textContent = user.name || user.email || 'Owner / Admin';
+
+      // Modal Controls
+      const modal = document.getElementById('create-modal');
+      const openModalBtn = document.getElementById('btn-open-create-modal');
+      const closeModalBtn = document.getElementById('btn-close-modal');
+      const form = document.getElementById('create-academic-year-form');
+      const alertBox = document.getElementById('alert-container');
+      const statusFilter = document.getElementById('filter-status');
+      const refreshBtn = document.getElementById('btn-refresh');
+
+      const showAlert = (msg, type = 'success') => {
+        alertBox.innerHTML = `
+          <div class="alert alert-${type}" style="padding: 0.75rem 1rem; border-radius: var(--radius-md); margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; background: ${type === 'success' ? '#ecfdf5' : '#fef2f2'}; color: ${type === 'success' ? '#065f46' : '#991b1b'}; border: 1px solid ${type === 'success' ? '#a7f3d0' : '#fecaca'};">
+            <span>${msg}</span>
+            <button type="button" onclick="this.parentElement.remove()" style="background: none; border: none; cursor: pointer; font-size: 1.1rem; color: inherit;">&times;</button>
+          </div>
+        `;
+      };
+
+      openModalBtn.addEventListener('click', () => {
+        modal.style.display = 'flex';
+      });
+
+      closeModalBtn.addEventListener('click', () => {
+        modal.style.display = 'none';
+        form.reset();
+      });
+
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+          modal.style.display = 'none';
+          form.reset();
+        }
+      });
+
+      // Load Stats & Data
+      const loadStats = async () => {
+        try {
+          const res = await fetch('/api/academic-years/stats', {
+            headers: { Authorization: `Bearer ${auth.getToken()}` },
+          });
+          const data = await res.json();
+          if (data.success) {
+            document.getElementById('stat-total').textContent = data.stats.total;
+            document.getElementById('stat-active').textContent = data.stats.active;
+            document.getElementById('stat-inactive').textContent = data.stats.inactive;
+            document.getElementById('stat-current').textContent = data.stats.currentYear ? data.stats.currentYear.name : 'None';
+          }
+        } catch (err) {
+          console.error('Failed to load stats', err);
+        }
+      };
+
+      const loadAcademicYears = async () => {
+        const tbody = document.getElementById('academic-years-tbody');
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 2rem;">Loading academic sessions...</td></tr>';
+
+        try {
+          const statusVal = statusFilter.value;
+          const url = `/api/academic-years${statusVal !== 'ALL' ? `?status=${statusVal}` : ''}`;
+          const res = await fetch(url, {
+            headers: { Authorization: `Bearer ${auth.getToken()}` },
+          });
+          const data = await res.json();
+
+          if (!data.success || !data.academicYears.length) {
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 2rem; color: var(--text-muted);">No academic years configured yet. Click "Add Academic Year" to establish the first session.</td></tr>';
+            return;
+          }
+
+          tbody.innerHTML = data.academicYears.map(ay => {
+            const startDateStr = ay.startDate ? new Date(ay.startDate).toLocaleDateString('en-GB') : '-';
+            const endDateStr = ay.endDate ? new Date(ay.endDate).toLocaleDateString('en-GB') : '-';
+            const isCurr = ay.isCurrent;
+            const isActive = ay.status === 'ACTIVE';
+
+            return `
+              <tr>
+                <td>
+                  <strong style="font-size: 1rem; color: var(--color-primary);">${ay.name}</strong>
+                </td>
+                <td><code>${ay.academicYearId}</code></td>
+                <td>${startDateStr}</td>
+                <td>${endDateStr}</td>
+                <td>
+                  <span class="badge ${isActive ? 'badge-active' : 'badge-inactive'}">${ay.status}</span>
+                </td>
+                <td>
+                  ${isCurr ? '<span class="badge" style="background:#059669; color:#fff;">⭐ CURRENT</span>' : '<span style="color:var(--text-muted); font-size: 0.85rem;">Standard</span>'}
+                </td>
+                <td style="text-align: right;">
+                  <div style="display: inline-flex; gap: 0.5rem;">
+                    ${!isCurr ? `
+                      <button class="btn btn-outline btn-sm" onclick="setAsCurrent('${ay._id}')" title="Designate as Current Active Year">
+                        ⭐ Set Current
+                      </button>
+                    ` : ''}
+                    <button class="btn btn-outline btn-sm" onclick="toggleStatus('${ay._id}', '${isActive ? 'INACTIVE' : 'ACTIVE'}')">
+                      ${isActive ? 'Deactivate' : 'Activate'}
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        } catch (err) {
+          tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: red; padding: 2rem;">Error loading academic years: ${err.message}</td></tr>`;
+        }
+      };
+
+      // Form submission
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const submitBtn = document.getElementById('btn-submit-ay');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Saving...';
+
+        const payload = {
+          name: document.getElementById('ay-name').value.trim(),
+          startDate: document.getElementById('ay-start').value,
+          endDate: document.getElementById('ay-end').value,
+          isCurrent: document.getElementById('ay-current').checked,
+        };
+
+        try {
+          const res = await fetch('/api/academic-years', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${auth.getToken()}`,
+            },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+
+          if (!res.ok || !data.success) {
+            showAlert(data.message || 'Failed to create academic year.', 'danger');
+          } else {
+            showAlert(data.message || 'Academic year created successfully.', 'success');
+            modal.style.display = 'none';
+            form.reset();
+            loadStats();
+            loadAcademicYears();
+          }
+        } catch (err) {
+          showAlert('Network error: ' + err.message, 'danger');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Create Academic Year';
+        }
+      });
+
+      // Actions
+      window.setAsCurrent = async (id) => {
+        if (!confirm('Are you sure you want to designate this session as the institutional current academic year?')) return;
+        try {
+          const res = await fetch(`/api/academic-years/${id}/current`, {
+            method: 'PATCH',
+            headers: { Authorization: `Bearer ${auth.getToken()}` },
+          });
+          const data = await res.json();
+          if (data.success) {
+            showAlert(data.message, 'success');
+            loadStats();
+            loadAcademicYears();
+          } else {
+            showAlert(data.message, 'danger');
+          }
+        } catch (err) {
+          showAlert('Error: ' + err.message, 'danger');
+        }
+      };
+
+      window.toggleStatus = async (id, newStatus) => {
+        try {
+          const res = await fetch(`/api/academic-years/${id}/status`, {
+            method: 'PATCH',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${auth.getToken()}`,
+            },
+            body: JSON.stringify({ status: newStatus }),
+          });
+          const data = await res.json();
+          if (data.success) {
+            showAlert(data.message, 'success');
+            loadStats();
+            loadAcademicYears();
+          } else {
+            showAlert(data.message, 'danger');
+          }
+        } catch (err) {
+          showAlert('Error: ' + err.message, 'danger');
+        }
+      };
+
+      statusFilter.addEventListener('change', loadAcademicYears);
+      refreshBtn.addEventListener('click', () => {
+        loadStats();
+        loadAcademicYears();
+      });
+
+      // Initialize
+      loadStats();
+      loadAcademicYears();
+    });
+  </script>
+  <script src="../scripts/app.js"></script>
+</body>
+</html>

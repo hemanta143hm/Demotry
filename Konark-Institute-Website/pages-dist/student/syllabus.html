@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Course Syllabus | Student Portal | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+</head>
+<body>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Student Portal</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="profile.html" class="sidebar-link">
+            <span class="sidebar-icon">👤</span>
+            <span>My Profile</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="academic.html" class="sidebar-link">
+            <span class="sidebar-icon">🏛️</span>
+            <span>Academic Info</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="subjects.html" class="sidebar-link">
+            <span class="sidebar-icon">📚</span>
+            <span>My Subjects</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="materials.html" class="sidebar-link">
+            <span class="sidebar-icon">📁</span>
+            <span>Study Materials</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 8</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="syllabus.html" class="sidebar-link active">
+            <span class="sidebar-icon">📖</span>
+            <span>Course Syllabus</span>
+            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 8</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <button class="sidebar-user-card" id="logout-btn" title="Sign Out">
+          <div class="user-avatar" id="nav-user-avatar" style="background-color: var(--primary); color: white;">S</div>
+          <div class="user-info">
+            <span class="user-name" id="nav-user-name">Student</span>
+            <span class="user-role" id="nav-user-roll">Roll No</span>
+          </div>
+          <span style="margin-left: auto; opacity: 0.7;">🚪</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="portal-main">
+      <header class="portal-header">
+        <div class="header-left">
+          <button class="mobile-sidebar-toggle" id="sidebar-toggle" aria-label="Toggle Sidebar">☰</button>
+          <div>
+            <h1 class="page-title">Current Semester Course Syllabus</h1>
+            <p class="page-subtitle">Official university curriculum, learning units, and reference literature</p>
+          </div>
+        </div>
+      </header>
+
+      <div class="portal-content">
+        <!-- Subject Filter Card -->
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <div class="card-body">
+            <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+              <label for="select-subject-filter" style="font-weight: 600; min-width: 140px;">Select Subject:</label>
+              <select id="select-subject-filter" class="form-control" style="max-width: 400px;">
+                <option value="">All Current Semester Subjects</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Syllabi List Container -->
+        <div id="syllabi-container" style="display: flex; flex-direction: column; gap: 1.5rem;">
+          <div class="card" style="text-align: center; padding: 3rem;">
+            <div class="spinner"></div>
+            <p style="margin-top: 1rem; color: var(--text-secondary);">Loading your course syllabus...</p>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Scripts -->
+  <script src="../scripts/auth.js"></script>
+  <script src="../scripts/api.js"></script>
+  <script>
+    let syllabiList = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = auth.getUser();
+      if (!user || user.role !== 'STUDENT') {
+        window.location.href = '../login.html';
+        return;
+      }
+      document.getElementById('nav-user-name').textContent = user.name || 'Student';
+
+      // Sidebar toggles
+      const sidebarToggle = document.getElementById('sidebar-toggle');
+      const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+      const sidebar = document.getElementById('portal-sidebar');
+      if (sidebarToggle && sidebar) {
+        sidebarToggle.addEventListener('click', () => {
+          sidebar.classList.toggle('open');
+          sidebarBackdrop.classList.toggle('active');
+        });
+      }
+      if (sidebarBackdrop) {
+        sidebarBackdrop.addEventListener('click', () => {
+          sidebar.classList.remove('open');
+          sidebarBackdrop.classList.remove('active');
+        });
+      }
+      document.getElementById('logout-btn').addEventListener('click', () => auth.logout());
+
+      await loadSyllabi();
+
+      document.getElementById('select-subject-filter').addEventListener('change', (e) => {
+        renderSyllabi(e.target.value);
+      });
+    });
+
+    async function loadSyllabi() {
+      try {
+        const res = await api.get('/api/students/me/syllabus').catch(async () => {
+          return await api.get('/api/syllabus').catch(() => ({ syllabi: [] }));
+        });
+
+        syllabiList = res.syllabi || [];
+        populateSubjectFilter(syllabiList);
+        renderSyllabi();
+      } catch (err) {
+        console.error('Failed to load syllabi:', err);
+        document.getElementById('syllabi-container').innerHTML = `
+          <div class="card" style="text-align: center; padding: 3rem; color: var(--danger);">
+            Failed to load syllabus records.
+          </div>
+        `;
+      }
+    }
+
+    function populateSubjectFilter(list) {
+      const sel = document.getElementById('select-subject-filter');
+      const seen = new Set();
+      list.forEach(s => {
+        const sub = s.subjectId;
+        if (sub && !seen.has(sub._id)) {
+          seen.add(sub._id);
+          const opt = document.createElement('option');
+          opt.value = sub._id;
+          opt.textContent = `${sub.subjectName} (${sub.subjectCode})`;
+          sel.appendChild(opt);
+        }
+      });
+    }
+
+    function renderSyllabi(filterSubjectId = '') {
+      const container = document.getElementById('syllabi-container');
+      const filtered = filterSubjectId
+        ? syllabiList.filter(s => s.subjectId && s.subjectId._id === filterSubjectId)
+        : syllabiList;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="card" style="text-align: center; padding: 3rem; color: var(--text-secondary);">
+            <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📖</div>
+            <h3>No syllabus records found</h3>
+            <p style="margin-top: 0.25rem;">The syllabus for this subject has not been published yet.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(s => {
+        const sub = s.subjectId || {};
+        const prog = s.programId || {};
+        const branch = s.branchId || {};
+        const sem = s.semesterId || {};
+
+        let unitsHtml = '';
+        if (Array.isArray(s.units) && s.units.length > 0) {
+          unitsHtml = s.units.map(u => `
+            <div style="background: var(--bg-body); border-radius: var(--radius-sm); padding: 1rem; margin-bottom: 0.75rem; border-left: 3px solid var(--primary);">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+                <strong style="color: var(--primary);">Unit ${u.unitNumber}: ${escapeHtml(u.title)}</strong>
+              </div>
+              ${u.description ? `<p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 0.5rem;">${escapeHtml(u.description)}</p>` : ''}
+              ${Array.isArray(u.topics) && u.topics.length > 0 ? `
+                <div style="display: flex; flex-wrap: wrap; gap: 0.35rem;">
+                  ${u.topics.map(t => `<span class="badge" style="background: rgba(13, 148, 136, 0.1); color: var(--primary); font-size: 0.75rem;">${escapeHtml(t)}</span>`).join('')}
+                </div>
+              ` : ''}
+            </div>
+          `).join('');
+        } else {
+          unitsHtml = '<p style="color: var(--text-secondary); font-style: italic;">No unit breakdown specified.</p>';
+        }
+
+        let booksHtml = '';
+        if (Array.isArray(s.referenceBooks) && s.referenceBooks.length > 0) {
+          booksHtml = `
+            <ul style="margin: 0; padding-left: 1.25rem;">
+              ${s.referenceBooks.map(b => `
+                <li style="margin-bottom: 0.35rem; font-size: 0.88rem;">
+                  <strong>${escapeHtml(b.title)}</strong>
+                  ${b.author ? ` — <em>${escapeHtml(b.author)}</em>` : ''}
+                  ${b.publisher ? ` (${escapeHtml(b.publisher)})` : ''}
+                  ${b.edition ? ` [${escapeHtml(b.edition)} Ed.]` : ''}
+                </li>
+              `).join('')}
+            </ul>
+          `;
+        }
+
+        return `
+          <div class="card">
+            <div class="card-header" style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem;">
+              <div>
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                  <h2 class="card-title" style="margin: 0;">${escapeHtml(sub.subjectName || s.title)}</h2>
+                  <span class="badge" style="background: rgba(99, 102, 241, 0.1); color: #6366f1;">v${s.version || 1}</span>
+                </div>
+                <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.25rem;">
+                  ${escapeHtml(sub.subjectCode || '')} • ${sub.credits || 0} Credits • ${escapeHtml(prog.shortName || prog.name || '')} • ${escapeHtml(branch.shortName || branch.name || '')} • Sem ${sem.semesterNumber || ''}
+                </div>
+              </div>
+              <span class="badge badge-active">${s.status || 'ACTIVE'}</span>
+            </div>
+
+            <div class="card-body">
+              ${s.description ? `<p style="font-size: 0.95rem; color: var(--text-primary); margin-bottom: 1.25rem;">${escapeHtml(s.description)}</p>` : ''}
+              
+              <h4 style="font-size: 1rem; margin-bottom: 0.75rem; color: var(--primary);">Units & Course Modules</h4>
+              ${unitsHtml}
+
+              ${booksHtml ? `
+                <h4 style="font-size: 1rem; margin-top: 1.25rem; margin-bottom: 0.75rem; color: var(--primary);">Prescribed Reference Textbooks</h4>
+                ${booksHtml}
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(s) {
+      if (!s) return '';
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>

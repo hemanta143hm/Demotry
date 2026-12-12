@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exam Timetable & Schedules | Owner Portal | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .badge-draft { background: #f1f5f9; color: #475569; font-weight: 600; padding: 3px 8px; border-radius: 4px; }
+    .badge-published { background: #dcfce7; color: #15803d; font-weight: 600; padding: 3px 8px; border-radius: 4px; }
+    .badge-completed { background: #e0e7ff; color: #4338ca; font-weight: 600; padding: 3px 8px; border-radius: 4px; }
+    .badge-cancelled { background: #fee2e2; color: #b91c1c; font-weight: 600; padding: 3px 8px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Owner / Administration</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item"><a href="dashboard.html" class="sidebar-link"><span class="sidebar-icon">📊</span><span>Dashboard</span></a></li>
+        <li class="sidebar-item"><a href="students.html" class="sidebar-link"><span class="sidebar-icon">🎓</span><span>Students</span></a></li>
+        <li class="sidebar-item"><a href="faculty.html" class="sidebar-link"><span class="sidebar-icon">👨‍🏫</span><span>Faculty</span></a></li>
+        <li class="sidebar-item"><a href="programs.html" class="sidebar-link"><span class="sidebar-icon">🏛️</span><span>Programs</span></a></li>
+        <li class="sidebar-item"><a href="departments.html" class="sidebar-link"><span class="sidebar-icon">🏢</span><span>Departments</span></a></li>
+        <li class="sidebar-item"><a href="branches.html" class="sidebar-link"><span class="sidebar-icon">🌿</span><span>Branches</span></a></li>
+        <li class="sidebar-item"><a href="academic-years.html" class="sidebar-link"><span class="sidebar-icon">📅</span><span>Academic Years</span></a></li>
+        <li class="sidebar-item"><a href="semesters.html" class="sidebar-link"><span class="sidebar-icon">🗓️</span><span>Semesters</span></a></li>
+        <li class="sidebar-item"><a href="subjects.html" class="sidebar-link"><span class="sidebar-icon">📚</span><span>Subject Repository</span></a></li>
+        <li class="sidebar-item"><a href="teaching-assignments.html" class="sidebar-link"><span class="sidebar-icon">📋</span><span>Teaching Assignments</span></a></li>
+        <li class="sidebar-item"><a href="syllabus.html" class="sidebar-link"><span class="sidebar-icon">📖</span><span>Syllabus</span></a></li>
+        <li class="sidebar-item"><a href="study-materials.html" class="sidebar-link"><span class="sidebar-icon">📁</span><span>Study Materials</span></a></li>
+        <li class="sidebar-item"><a href="attendance.html" class="sidebar-link"><span class="sidebar-icon">📋</span><span>Attendance</span></a></li>
+        
+        <!-- Phase 10: Examinations -->
+        <li class="sidebar-item"><a href="examinations.html" class="sidebar-link"><span class="sidebar-icon">📝</span><span>Examinations</span></a></li>
+        <li class="sidebar-item"><a href="exam-schedules.html" class="sidebar-link active"><span class="sidebar-icon">⏱️</span><span>Exam Schedules</span><span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 10</span></a></li>
+        <li class="sidebar-item"><a href="exam-rooms.html" class="sidebar-link"><span class="sidebar-icon">🏢</span><span>Exam Rooms</span></a></li>
+        <li class="sidebar-item"><a href="exam-calendar.html" class="sidebar-link"><span class="sidebar-icon">📅</span><span>Exam Calendar</span></a></li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div class="user-brief">
+          <div class="user-avatar" id="sidebar-avatar">O</div>
+          <div>
+            <div class="user-name" id="sidebar-user-name">Owner Admin</div>
+            <div class="user-role">Administrator</div>
+          </div>
+        </div>
+        <button class="btn btn-outline btn-sm w-full mt-3" id="logout-btn">Log Out</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="portal-main">
+      <header class="portal-header">
+        <div class="header-left">
+          <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle Sidebar">☰</button>
+          <div class="breadcrumb">
+            <a href="dashboard.html">Home</a>
+            <span class="breadcrumb-sep">/</span>
+            <span>Exam Schedules</span>
+          </div>
+        </div>
+        <div class="header-right">
+          <a href="add-exam-schedule.html" class="btn btn-primary btn-sm" id="btn-add-schedule">+ Add Exam Schedule</a>
+        </div>
+      </header>
+
+      <div class="portal-content">
+        <div class="page-title-section">
+          <h1 class="page-title">Exam Timetables & Schedules</h1>
+          <p class="page-subtitle">Configure date, time slots, and room allocations for individual examination papers with conflict detection.</p>
+        </div>
+
+        <div id="alert-container"></div>
+
+        <!-- Filters Bar -->
+        <div class="card mb-4">
+          <div class="card-body">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+              <div>
+                <label class="form-label" for="filter-exam">Examination</label>
+                <select id="filter-exam" class="form-input">
+                  <option value="">All Examinations</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label" for="filter-program">Program</label>
+                <select id="filter-program" class="form-input">
+                  <option value="">All Programs</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label" for="filter-room">Room / Hall</label>
+                <select id="filter-room" class="form-input">
+                  <option value="">All Rooms</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label" for="filter-date">Exam Date</label>
+                <input type="date" id="filter-date" class="form-input">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Schedules Table -->
+        <div class="card">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h3 class="card-title">Scheduled Subject Papers (<span id="schedule-count">0</span>)</h3>
+            <button class="btn btn-outline btn-sm" id="btn-refresh">🔄 Refresh</button>
+          </div>
+          <div class="table-responsive">
+            <table class="table" id="schedules-table">
+              <thead>
+                <tr>
+                  <th>Exam</th>
+                  <th>Subject</th>
+                  <th>Program</th>
+                  <th>Branch</th>
+                  <th>Semester</th>
+                  <th>Date</th>
+                  <th>Start Time</th>
+                  <th>End Time</th>
+                  <th>Room</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="schedules-tbody">
+                <tr><td colspan="11" class="text-center py-4">Loading exam schedules...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../scripts/auth.js"></script>
+  <script>
+    const token = localStorage.getItem('token');
+    if (!token) {
+      window.location.href = '../login.html';
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialExamId = urlParams.get('examinationId');
+
+    let allSchedules = [];
+
+    const showAlert = (msg, type = 'danger') => {
+      const container = document.getElementById('alert-container');
+      container.innerHTML = `<div class="alert alert-${type} mb-3" style="padding: 0.75rem 1rem; border-radius: 6px; ${type === 'danger' ? 'background:#fee2e2;color:#b91c1c;' : 'background:#dcfce7;color:#15803d;'}">${msg}</div>`;
+      setTimeout(() => { container.innerHTML = ''; }, 6000);
+    };
+
+    const loadFilterOptions = async () => {
+      try {
+        const [examRes, progRes, roomRes] = await Promise.all([
+          fetch('/api/examinations', { headers: { 'Authorization': `Bearer ${token}` } }),
+          fetch('/api/programs', { headers: { 'Authorization': `Bearer ${token}` } }),
+          fetch('/api/exam-rooms', { headers: { 'Authorization': `Bearer ${token}` } })
+        ]);
+
+        const examData = await examRes.json();
+        const progData = await progRes.json();
+        const roomData = await roomRes.json();
+
+        if (examData.success) {
+          const select = document.getElementById('filter-exam');
+          examData.data.forEach(e => {
+            const isSelected = initialExamId && e._id === initialExamId ? 'selected' : '';
+            select.innerHTML += `<option value="${e._id}" ${isSelected}>${e.name}</option>`;
+          });
+        }
+
+        if (progData.success) {
+          const select = document.getElementById('filter-program');
+          progData.data.forEach(p => {
+            select.innerHTML += `<option value="${p._id}">${p.shortName || p.name}</option>`;
+          });
+        }
+
+        if (roomData.success) {
+          const select = document.getElementById('filter-room');
+          roomData.data.forEach(r => {
+            select.innerHTML += `<option value="${r._id}">${r.roomName} (${r.building})</option>`;
+          });
+        }
+      } catch (err) {}
+    };
+
+    const fetchSchedules = async () => {
+      try {
+        const examId = document.getElementById('filter-exam').value;
+        const programId = document.getElementById('filter-program').value;
+        const roomId = document.getElementById('filter-room').value;
+        const examDate = document.getElementById('filter-date').value;
+
+        const params = new URLSearchParams();
+        if (examId) params.append('examinationId', examId);
+        if (programId) params.append('programId', programId);
+        if (roomId) params.append('roomId', roomId);
+        if (examDate) params.append('examDate', examDate);
+
+        const res = await fetch(`/api/exam-schedules?${params.toString()}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (data.success) {
+          allSchedules = data.data;
+          renderSchedules(allSchedules);
+        } else {
+          showAlert(data.message || 'Failed to load exam schedules');
+        }
+      } catch (err) {
+        showAlert('Network error while fetching exam schedules');
+      }
+    };
+
+    const getStatusBadge = (status) => {
+      switch (status) {
+        case 'DRAFT': return '<span class="badge-draft">DRAFT</span>';
+        case 'PUBLISHED': return '<span class="badge-published">PUBLISHED</span>';
+        case 'COMPLETED': return '<span class="badge-completed">COMPLETED</span>';
+        case 'CANCELLED': return '<span class="badge-cancelled">CANCELLED</span>';
+        default: return `<span class="badge badge-neutral">${status}</span>`;
+      }
+    };
+
+    const renderSchedules = (schedules) => {
+      const tbody = document.getElementById('schedules-tbody');
+      document.getElementById('schedule-count').innerText = schedules.length;
+
+      if (!schedules || schedules.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="11" class="text-center py-4 text-muted">No scheduled exam slots found. Click "+ Add Exam Schedule" to schedule a paper.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = schedules.map(s => {
+        const examName = s.examinationId?.name || '—';
+        const subjName = s.subjectId ? `${s.subjectId.name} (${s.subjectId.code})` : '—';
+        const prog = s.programId?.shortName || '—';
+        const branch = s.branchId?.code || s.branchId?.shortName || '—';
+        const sem = s.semesterId ? `Sem ${s.semesterId.semesterNumber}` : '—';
+        const dateStr = s.formattedDate ? `${s.formattedDate} (${s.day})` : s.examDate?.slice(0, 10);
+        const roomStr = s.roomName ? `${s.roomName} (${s.roomId?.building || ''})` : '—';
+
+        let actionBtns = '';
+        if (s.status === 'DRAFT') {
+          actionBtns += `<button class="btn btn-primary btn-xs" onclick="publishSchedule('${s._id}')">Publish</button>`;
+        }
+        actionBtns += `
+          <button class="btn btn-outline text-danger btn-xs" onclick="cancelSchedule('${s._id}')">Cancel</button>
+          <button class="btn btn-outline btn-xs" onclick="deleteSchedule('${s._id}')">Delete</button>
+        `;
+
+        return `
+          <tr>
+            <td><strong>${examName}</strong></td>
+            <td><strong>${subjName}</strong></td>
+            <td>${prog}</td>
+            <td>${branch}</td>
+            <td>${sem}</td>
+            <td>${dateStr}</td>
+            <td><strong>${s.startTime}</strong></td>
+            <td><strong>${s.endTime}</strong></td>
+            <td><span class="badge badge-neutral">${roomStr}</span></td>
+            <td>${getStatusBadge(s.status)}</td>
+            <td>
+              <div class="d-flex gap-1">
+                ${actionBtns}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    };
+
+    window.publishSchedule = async (id) => {
+      try {
+        const res = await fetch(`/api/exam-schedules/${id}/status`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ status: 'PUBLISHED' })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showAlert(data.message, 'success');
+          fetchSchedules();
+        } else {
+          showAlert(data.message);
+        }
+      } catch (err) {
+        showAlert('Network error publishing schedule');
+      }
+    };
+
+    window.cancelSchedule = async (id) => {
+      if (!confirm('Mark this schedule slot as CANCELLED?')) return;
+      try {
+        const res = await fetch(`/api/exam-schedules/${id}/status`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ status: 'CANCELLED' })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showAlert(data.message, 'success');
+          fetchSchedules();
+        } else {
+          showAlert(data.message);
+        }
+      } catch (err) {
+        showAlert('Network error updating schedule');
+      }
+    };
+
+    window.deleteSchedule = async (id) => {
+      if (!confirm('Permanently delete this exam schedule slot?')) return;
+      try {
+        const res = await fetch(`/api/exam-schedules/${id}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (data.success) {
+          showAlert(data.message, 'success');
+          fetchSchedules();
+        } else {
+          showAlert(data.message);
+        }
+      } catch (err) {
+        showAlert('Network error deleting schedule');
+      }
+    };
+
+    document.getElementById('btn-refresh').addEventListener('click', fetchSchedules);
+    ['filter-exam', 'filter-program', 'filter-room', 'filter-date'].forEach(id => {
+      document.getElementById(id).addEventListener('change', fetchSchedules);
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      localStorage.clear();
+      window.location.href = '../login.html';
+    });
+
+    loadFilterOptions().then(() => {
+      fetchSchedules();
+    });
+  </script>
+  <script src="../scripts/app.js"></script>
+</body>
+</html>

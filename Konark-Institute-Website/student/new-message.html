@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Start Private Message | Student Portal | KIST</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .compose-card {
+      max-width: 760px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 1.75rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    }
+  </style>
+</head>
+<body>
+  <div class="portal-layout">
+    <aside class="portal-sidebar" id="portalSidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">KIST</div>
+        <div class="brand-info">
+          <h2>KIST Portal</h2>
+          <p>Student Academic Desk</p>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html" class="nav-item"><span>Dashboard</span></a>
+        <a href="academic.html" class="nav-item"><span>Academics</span></a>
+        <a href="discussions.html" class="nav-item"><span>Academic Doubts</span></a>
+        <a href="messages.html" class="nav-item active"><span>Private Messages</span></a>
+        <a href="../login.html" class="nav-item nav-logout" onclick="logout()"><span>Logout</span></a>
+      </nav>
+    </aside>
+
+    <div class="portal-main">
+      <header class="portal-header">
+        <div class="header-left">
+          <a href="messages.html" class="btn btn-secondary btn-sm" style="margin-right: 0.75rem;">← Back</a>
+          <h1>Start Private Conversation</h1>
+        </div>
+      </header>
+
+      <main class="portal-content">
+        <div class="compose-card">
+          <div id="alertBox" style="display: none;" class="alert"></div>
+
+          <div class="alert alert-info" style="font-size: 0.85rem; margin-bottom: 1.5rem; background: #f0fdf4; border-color: #bbf7d0; color: #166534;">
+            <strong>Institutional Academic Relationship:</strong> You can only message faculty members who are actively assigned to teach your enrolled semester subjects.
+          </div>
+
+          <form id="composeForm">
+            <div class="form-group" style="margin-bottom: 1.25rem;">
+              <label for="facultySubjectSelect" style="display: block; font-weight: 600; margin-bottom: 0.4rem;">
+                Select Subject & Assigned Faculty <span style="color: #ef4444;">*</span>
+              </label>
+              <select id="facultySubjectSelect" class="form-control" required style="width: 100%; padding: 0.6rem;">
+                <option value="">-- Loading your assigned mentors... --</option>
+              </select>
+              <small style="display: block; color: #64748b; margin-top: 0.35rem;">
+                Sourced strictly from current curriculum teaching allocations.
+              </small>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1.25rem;">
+              <label for="messageInput" style="display: block; font-weight: 600; margin-bottom: 0.4rem;">
+                Your Message <span style="color: #ef4444;">*</span>
+              </label>
+              <textarea id="messageInput" class="form-control" rows="6" required maxlength="4000" placeholder="Type your academic query, clarification, or guidance request..." style="width: 100%; padding: 0.75rem;"></textarea>
+              <div style="text-align: right; font-size: 0.75rem; color: #94a3b8; margin-top: 0.25rem;">
+                <span id="charCount">0</span>/4000
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+              <label for="attachmentInput" style="display: block; font-weight: 600; margin-bottom: 0.4rem;">
+                Attachment Reference / URL (Optional)
+              </label>
+              <input type="text" id="attachmentInput" class="form-control" placeholder="e.g. /uploads/study_materials/notes.pdf" style="width: 100%; padding: 0.6rem;">
+              <small style="color: #64748b; display: block; margin-top: 0.25rem;">
+                Safe document formats only (.pdf, .docx, .png, .jpg). Executable scripts are prohibited.
+              </small>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+              <a href="messages.html" class="btn btn-secondary">Cancel</a>
+              <button type="submit" id="submitBtn" class="btn btn-primary">Send Message</button>
+            </div>
+          </form>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const token = localStorage.getItem('token') || localStorage.getItem('kist_token');
+    if (!token) window.location.href = '../login.html';
+
+    const authHeaders = {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`
+    };
+
+    let eligibleList = [];
+
+    async function loadEligibleFaculty() {
+      const select = document.getElementById('facultySubjectSelect');
+      try {
+        const res = await fetch('/api/messages/eligible-faculty', { headers: authHeaders });
+        const data = await res.json();
+        if (!data.success || !data.data || !data.data.length) {
+          select.innerHTML = '<option value="">-- No eligible faculty assigned to your subjects --</option>';
+          showAlert('No active teaching assignments found for your current subjects. Please contact your department coordinator.', 'warning');
+          return;
+        }
+
+        eligibleList = data.data;
+        select.innerHTML = '<option value="">-- Choose Subject & Faculty Mentor --</option>' +
+          eligibleList.map((item, idx) => {
+            const facultyName = item.faculty.firstName ? `${item.faculty.firstName} ${item.faculty.lastName || ''}`.trim() : item.faculty.name;
+            const designation = item.faculty.designation ? ` (${item.faculty.designation})` : '';
+            const subjectLabel = `${item.subject.name} [${item.subject.code || item.subject.subjectCode || ''}]`;
+            return `<option value="${idx}">${subjectLabel} — ${facultyName}${designation}</option>`;
+          }).join('');
+
+        // Pre-select if facultyId and/or subjectId provided in URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const qFacultyId = urlParams.get('facultyId');
+        const qSubjectId = urlParams.get('subjectId');
+        if (qFacultyId || qSubjectId) {
+          const matchIndex = eligibleList.findIndex((item) => {
+            const fMatch = !qFacultyId || (item.faculty && (item.faculty._id === qFacultyId || item.faculty.facultyId === qFacultyId));
+            const sMatch = !qSubjectId || (item.subject && (item.subject._id === qSubjectId || item.subject.subjectId === qSubjectId || item.subject.code === qSubjectId));
+            return fMatch && sMatch;
+          });
+          if (matchIndex !== -1) {
+            select.value = matchIndex;
+          }
+        }
+      } catch (err) {
+        select.innerHTML = '<option value="">Failed to load mentors</option>';
+        showAlert('Error contacting server to retrieve assigned faculty.', 'danger');
+      }
+    }
+
+    document.getElementById('messageInput').addEventListener('input', function() {
+      document.getElementById('charCount').textContent = this.value.length;
+    });
+
+    document.getElementById('composeForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const selectVal = document.getElementById('facultySubjectSelect').value;
+      const message = document.getElementById('messageInput').value.trim();
+      const attachmentReference = document.getElementById('attachmentInput').value.trim();
+
+      if (selectVal === '') {
+        showAlert('Please select a subject and faculty mentor.', 'danger');
+        return;
+      }
+      if (!message) {
+        showAlert('Please enter your message text.', 'danger');
+        return;
+      }
+
+      const selectedItem = eligibleList[parseInt(selectVal, 10)];
+      if (!selectedItem) {
+        showAlert('Invalid mentor selection.', 'danger');
+        return;
+      }
+
+      const submitBtn = document.getElementById('submitBtn');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending...';
+
+      try {
+        const res = await fetch('/api/messages/conversations', {
+          method: 'POST',
+          headers: authHeaders,
+          body: JSON.stringify({
+            subjectId: selectedItem.subject._id,
+            facultyId: selectedItem.faculty._id,
+            message: message,
+            attachmentReference: attachmentReference || null,
+          }),
+        });
+
+        const data = await res.json();
+        if (!data.success) {
+          showAlert(data.message || 'Failed to send message', 'danger');
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Send Message';
+          return;
+        }
+
+        showAlert('Message sent successfully! Redirecting...', 'success');
+        setTimeout(() => {
+          const convId = data.data.conversationId || data.data._id;
+          window.location.href = `conversation.html?id=${convId}`;
+        }, 600);
+      } catch (err) {
+        showAlert('Error sending message: ' + err.message, 'danger');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Send Message';
+      }
+    });
+
+    function showAlert(msg, type) {
+      const box = document.getElementById('alertBox');
+      box.className = `alert alert-${type}`;
+      box.textContent = msg;
+      box.style.display = 'block';
+    }
+
+    function logout() {
+      localStorage.removeItem('token');
+      localStorage.removeItem('kist_token');
+      window.location.href = '../login.html';
+    }
+
+    loadEligibleFaculty();
+  </script>
+  <script src="../scripts/app.js"></script>
+</body>
+</html>

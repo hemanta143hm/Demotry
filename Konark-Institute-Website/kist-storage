@@ -1,0 +1,68 @@
+#!/bin/bash
+# ==============================================================================
+# KIST DIGITAL COLLEGE PORTAL PRO — STORAGE NODE CLI MANAGEMENT TOOL
+# ==============================================================================
+# Unified CLI for managing the KIST Remote Storage Node on Android Termux.
+# ==============================================================================
+
+set -e
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR"
+
+COMMAND="${1:-status}"
+shift || true
+
+case "$COMMAND" in
+  start)
+    "$SCRIPT_DIR/start-kist-storage.sh" "$@"
+    ;;
+  stop)
+    "$SCRIPT_DIR/stop-kist-storage.sh" "$@"
+    ;;
+  restart)
+    "$SCRIPT_DIR/restart-kist-storage.sh" "$@"
+    ;;
+  status)
+    "$SCRIPT_DIR/status-kist-storage.sh" "$@"
+    ;;
+  public|tunnel)
+    "$SCRIPT_DIR/start-kist-storage-public.sh" "$@"
+    ;;
+  backup)
+    "$SCRIPT_DIR/backup-kist-storage.sh" "$@"
+    ;;
+  logs)
+    tail -f "$SCRIPT_DIR/logs/kist-storage.log"
+    ;;
+  health)
+    STORAGE_PORT=10001
+    if [ -f "$SCRIPT_DIR/.env" ]; then
+      STORAGE_PORT=$(grep -E '^STORAGE_PORT=' "$SCRIPT_DIR/.env" | cut -d '=' -f2 | tr -d ' "\r' || echo "10001")
+    fi
+    curl -s "http://127.0.0.1:$STORAGE_PORT/storage/health" | (command -v jq >/dev/null 2>&1 && jq . || cat)
+    echo ""
+    ;;
+  help|--help|-h)
+    echo "=================================================================="
+    echo "  KIST DIGITAL COLLEGE PORTAL — STORAGE NODE CLI                 "
+    echo "=================================================================="
+    echo "Usage: ./kist-storage <command>"
+    echo ""
+    echo "Commands:"
+    echo "  start       Start storage node in background daemon mode"
+    echo "  stop        Stop running storage node process"
+    echo "  restart     Restart storage node"
+    echo "  status      Check storage node health, files, and disk usage"
+    echo "  public      Launch Cloudflare Tunnel for Render remote connection"
+    echo "  backup      Create tar.gz archive of stored files"
+    echo "  logs        Follow real-time storage node output logs"
+    echo "  health      Query /storage/health JSON endpoint directly"
+    echo "  help        Display this help documentation"
+    echo "=================================================================="
+    ;;
+  *)
+    echo "Unknown command: $COMMAND. Run './kist-storage help' for available commands."
+    exit 1
+    ;;
+esac

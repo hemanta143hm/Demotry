@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Academic Information | KIST Digital College Portal</title>
+  <link rel="stylesheet" href="../styles/style.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/responsive.css">
+  <style>
+    .academic-hierarchy-strip {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      background-color: var(--bg-surface);
+      padding: 1rem 1.25rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      margin-bottom: 2rem;
+    }
+    .hierarchy-node {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      background-color: var(--bg-surface-alt);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+    }
+    .hierarchy-node.highlight {
+      background-color: rgba(2, 132, 199, 0.12);
+      border-color: var(--kist-primary);
+      color: var(--kist-primary);
+    }
+    .hierarchy-sep {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+    }
+    .academic-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.875rem;
+    }
+    .meta-row:last-child {
+      border-bottom: none;
+    }
+    .meta-label {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .meta-val {
+      font-weight: 700;
+      color: var(--text-main);
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="portal-layout">
+    <!-- Sidebar -->
+    <aside class="portal-sidebar" id="portal-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logos/kist_logo.svg" alt="KIST Logo" width="36" height="36" style="border-radius: var(--radius-sm);">
+        <div>
+          <div class="sidebar-brand-name">KIST Portal</div>
+          <div class="sidebar-brand-sub">Student Portal</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">
+            <span class="sidebar-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="profile.html" class="sidebar-link">
+            <span class="sidebar-icon">👤</span>
+            <span>My Profile</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="academic.html" class="sidebar-link active">
+            <span class="sidebar-icon">🏛️</span>
+            <span>Academic Information</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="subjects.html" class="sidebar-link">
+            <span class="sidebar-icon">📚</span>
+            <span>Subjects</span>
+          </a>
+        </li>
+
+        <!-- Future modules -->
+        <li class="sidebar-item">
+          <a href="javascript:void(0)" class="sidebar-link disabled" style="opacity: 0.55; cursor: not-allowed;" title="Scheduled for Phase 13">
+            <span class="sidebar-icon">📢</span>
+            <span>Notices</span>
+            <span class="sidebar-tag">Coming Soon</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="javascript:void(0)" class="sidebar-link disabled" style="opacity: 0.55; cursor: not-allowed;">
+            <span class="sidebar-icon">📝</span>
+            <span>Assignments</span>
+            <span class="sidebar-tag">Coming Soon</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="javascript:void(0)" class="sidebar-link disabled" style="opacity: 0.55; cursor: not-allowed;">
+            <span class="sidebar-icon">📅</span>
+            <span>Attendance</span>
+            <span class="sidebar-tag">Coming Soon</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="javascript:void(0)" class="sidebar-link disabled" style="opacity: 0.55; cursor: not-allowed;">
+            <span class="sidebar-icon">✍️</span>
+            <span>Examination</span>
+            <span class="sidebar-tag">Coming Soon</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="javascript:void(0)" class="sidebar-link disabled" style="opacity: 0.55; cursor: not-allowed;">
+            <span class="sidebar-icon">📑</span>
+            <span>Results</span>
+            <span class="sidebar-tag">Coming Soon</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="javascript:void(0)" class="sidebar-link disabled" style="opacity: 0.55; cursor: not-allowed;">
+            <span class="sidebar-icon">📖</span>
+            <span>Study Materials</span>
+            <span class="sidebar-tag">Coming Soon</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="javascript:void(0)" class="sidebar-link disabled" style="opacity: 0.55; cursor: not-allowed;">
+            <span class="sidebar-icon">💬</span>
+            <span>Discussion</span>
+            <span class="sidebar-tag">Coming Soon</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="settings.html" class="sidebar-link">
+            <span class="sidebar-icon">⚙️</span>
+            <span>Settings</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <a href="#" class="sidebar-link" data-action="logout" style="color: #fca5a5;">
+          <span class="sidebar-icon">🚪</span>
+          <span>Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="portal-main">
+      <header class="portal-topbar">
+        <div class="portal-topbar-left">
+          <button class="mobile-sidebar-toggle" id="btn-toggle-sidebar" aria-label="Toggle sidebar">
+            ☰
+          </button>
+          <h1 class="portal-page-title">Academic Structure & Enrollment</h1>
+        </div>
+
+        <div class="portal-topbar-right">
+          <button id="theme-toggle" class="btn btn-sm btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">
+            🌙 Dark
+          </button>
+          <div class="user-badge-pill">
+            <div class="user-avatar-tiny">🎓</div>
+            <span class="user-name-text" data-user-name style="font-weight: 600; font-size: 0.8125rem;">Student</span>
+            <span class="badge badge-role">STUDENT</span>
+          </div>
+          <button class="btn btn-sm btn-danger" data-action="logout">Logout</button>
+        </div>
+      </header>
+
+      <main class="portal-content">
+
+        <!-- Loading State -->
+        <div id="academic-loading" style="text-align: center; padding: 3rem 1rem;">
+          <div class="spinner" style="margin: 0 auto 1rem; width: 36px; height: 36px; border: 3px solid var(--border-color); border-top-color: var(--kist-primary); border-radius: 50%; animation: spin 0.8s linear infinite;"></div>
+          <p style="color: var(--text-muted);">Loading academic structure from MongoDB...</p>
+        </div>
+
+        <div id="academic-content" style="display: none;">
+
+          <!-- Section 11: Relational Visual Hierarchy Breadcrumb -->
+          <div class="academic-hierarchy-strip">
+            <span class="hierarchy-node">🏛️ KIST</span>
+            <span class="hierarchy-sep">➔</span>
+            <span class="hierarchy-node" id="node-program">Program: B.Tech</span>
+            <span class="hierarchy-sep">➔</span>
+            <span class="hierarchy-node" id="node-dept">Dept</span>
+            <span class="hierarchy-sep">➔</span>
+            <span class="hierarchy-node" id="node-branch">Branch</span>
+            <span class="hierarchy-sep">➔</span>
+            <span class="hierarchy-node highlight" id="node-year-sem">Year / Semester</span>
+            <span class="hierarchy-sep">➔</span>
+            <span class="hierarchy-node highlight" id="node-section">Section A</span>
+          </div>
+
+          <!-- Academic Cards Grid -->
+          <div class="academic-grid">
+
+            <!-- Card 1: Degree & Program Identification -->
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Program & Degree</h3>
+              </div>
+              <div class="card-body">
+                <div class="meta-row">
+                  <span class="meta-label">Program Name</span>
+                  <span class="meta-val" id="val-prog-name">Bachelor of Technology (B.Tech)</span>
+                </div>
+                <div class="meta-row">
+                  <span class="meta-label">Program Code / Short</span>
+                  <span class="meta-val" id="val-prog-code">B.Tech</span>
+                </div>
+                <div class="meta-row">
+                  <span class="meta-label">Program Level</span>
+                  <span class="meta-val">Undergraduate (UG)</span>
+                </div>
+                <div class="meta-row">
+                  <span class="meta-label">Standard Duration</span>
+                  <span class="meta-val">4 Years (8 Semesters)</span>
+                </div>
+                <div class="meta-row">
+                  <span class="meta-label">Affiliated University</span>
+                  <span class="meta-val" style="color: var(--kist-primary);">BPUT, Odisha</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 2: Department & Branch -->
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Department & Specialization</h3>
+              </div>
+              <div class="card-body">
+                <div class="meta-row">
+                  <span class="meta-label">Branch / Specialization</span>
+                  <span class="meta-val" id="val-branch-name">—</span>
+                </div>
+                <div class="meta-row">
+                  <span class="meta-label">Branch Code</span>
+                  <span class="meta-val" id="val-branch-code">—</span>
+                </div>
+                <div class="meta-row">
+                  <span class="meta-label">Department</span>
+                  <span class="meta-val" id="val-dept-name">—</span>
+                </div>
+                <div class="meta-row">
+                  <span class="meta-label">Institutional Campus</span>
+                  <span class="meta-val">KIST, Jatni Campus</span>
+                </div>
+                <div class="meta-row">
+                  <span class="meta-label">Curriculum Version</span>
+                  <span class="meta-val" id="val-curr-ver">Scheme v1 (Active)</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 3: Current Enrollment & Standing -->
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Enrollment & Standing</h3>
+              </div>
+              <div class="card-body">
+                <div class="meta-row">
+                  <span class="meta-label">Academic Session</span>
+                  <span class="meta-val" id="val-acad-year" style="color: var(--kist-primary);">2026-27</span>
+                </div>
+                <div class="meta-row">
+                  <span class="meta-label">Current Academic Year</span>
+                  <span class="meta-val" id="val-curr-year">1st Year</span>
+                </div>
+                <div class="meta-row">
+                  <span class="meta-label">Current Semester</span>
+                  <span class="meta-val" id="val-curr-sem">Semester 1</span>
+                </div>
+                <div class="meta-row">
+                  <span class="meta-label">Assigned Batch</span>
+                  <span class="meta-val" id="val-batch">2024-2028</span>
+                </div>
+                <div class="meta-row">
+                  <span class="meta-label">Class Section</span>
+                  <span class="meta-val" id="val-section">Section A</span>
+                </div>
+                <div class="meta-row">
+                  <span class="meta-label">Admission Date</span>
+                  <span class="meta-val" id="val-adm-date">—</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 4: Official Institutional Identifiers -->
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Official Identifiers</h3>
+              </div>
+              <div class="card-body">
+                <div class="meta-row">
+                  <span class="meta-label">Student ID</span>
+                  <span class="meta-val" id="val-student-id" style="font-family: monospace; color: var(--kist-primary);">—</span>
+                </div>
+                <div class="meta-row">
+                  <span class="meta-label">College Roll Number</span>
+                  <span class="meta-val" id="val-roll-number">—</span>
+                </div>
+                <div class="meta-row">
+                  <span class="meta-label">University Reg Number</span>
+                  <span class="meta-val" id="val-reg-number">—</span>
+                </div>
+                <div class="meta-row">
+                  <span class="meta-label">Admission Number</span>
+                  <span class="meta-val" id="val-adm-num">—</span>
+                </div>
+                <div class="meta-row">
+                  <span class="meta-label">Academic Status</span>
+                  <span class="meta-val"><span class="badge badge-active" id="val-status">ACTIVE</span></span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Quick Navigation Banner to Subjects -->
+          <div class="card" style="background: linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-surface-alt) 100%);">
+            <div class="card-body" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; padding: 1.5rem;">
+              <div>
+                <h3 style="margin: 0 0 0.25rem; font-size: 1.125rem;">Looking for your enrolled curriculum courses?</h3>
+                <p style="margin: 0; color: var(--text-muted); font-size: 0.875rem;">
+                  View syllabus subjects, lecture/tutorial/practical credits, and teaching schemes defined for your current semester.
+                </p>
+              </div>
+              <a href="subjects.html" class="btn btn-primary">
+                View Enrolled Subjects ➔
+              </a>
+            </div>
+          </div>
+
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="../scripts/api.js"></script>
+  <script src="../scripts/auth.js"></script>
+  <script src="../scripts/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      // 1. Enforce STUDENT role
+      if (!window.auth.protectPage('STUDENT')) return;
+      window.auth.populateDashboardUI();
+
+      const loadingEl = document.getElementById('academic-loading');
+      const contentEl = document.getElementById('academic-content');
+
+      try {
+        const res = await api.get('/api/students/me');
+        if (res.success && res.student) {
+          const s = res.student;
+          const ctx = res.academicContext || {};
+
+          // Breadcrumb
+          document.getElementById('node-program').textContent = `Program: ${ctx.programShortName || ctx.program || 'B.Tech'}`;
+          document.getElementById('node-dept').textContent = ctx.department || 'Computer Science';
+          document.getElementById('node-branch').textContent = ctx.branchCode || ctx.branch || 'CSE';
+          document.getElementById('node-year-sem').textContent = `Year ${ctx.currentYear || 1} • Sem ${ctx.currentSemester || 1}`;
+          document.getElementById('node-section').textContent = `Section ${ctx.section || 'A'}`;
+
+          // Card 1: Program
+          document.getElementById('val-prog-name').textContent = ctx.program || s.program || 'Bachelor of Technology';
+          document.getElementById('val-prog-code').textContent = ctx.programShortName || 'B.Tech';
+
+          // Card 2: Branch & Dept
+          document.getElementById('val-branch-name').textContent = ctx.branch || s.branch || '—';
+          document.getElementById('val-branch-code').textContent = ctx.branchCode || '—';
+          document.getElementById('val-dept-name').textContent = ctx.department || (s.departmentId && s.departmentId.name) || 'Department of Computer Science & Engg';
+          document.getElementById('val-curr-ver').textContent = ctx.curriculum ? `Scheme v${ctx.curriculum.version} (Active)` : 'Standard BPUT Scheme';
+
+          // Card 3: Enrollment
+          document.getElementById('val-acad-year').textContent = ctx.academicYear || '2026-27';
+          document.getElementById('val-curr-year').textContent = `${ctx.currentYear || s.currentYear || 1}${getOrdinal(ctx.currentYear || s.currentYear || 1)} Year`;
+          document.getElementById('val-curr-sem').textContent = `Semester ${ctx.currentSemester || s.currentSemester || 1}`;
+          document.getElementById('val-batch').textContent = s.batch || '—';
+          document.getElementById('val-section').textContent = `Section ${ctx.section || s.section || 'A'}`;
+          document.getElementById('val-adm-date').textContent = s.admissionDate ? new Date(s.admissionDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
+
+          // Card 4: Identifiers
+          document.getElementById('val-student-id').textContent = s.studentId;
+          document.getElementById('val-roll-number').textContent = s.rollNumber || 'Not Assigned';
+          document.getElementById('val-reg-number').textContent = s.universityRegistrationNumber || 'Not Registered';
+          document.getElementById('val-adm-num').textContent = s.admissionNumber || s.admissionId || '—';
+          document.getElementById('val-status').textContent = s.status || s.studentStatus || 'ACTIVE';
+
+          loadingEl.style.display = 'none';
+          contentEl.style.display = 'block';
+        } else {
+          showError('Unable to load student academic record.');
+        }
+      } catch (err) {
+        showError(err.message || 'Error connecting to academic information service.');
+      }
+
+      function getOrdinal(n) {
+        const s = ['th', 'st', 'nd', 'rd'];
+        const v = n % 100;
+        return s[(v - 20) % 10] || s[v] || s[0];
+      }
+
+      function showError(msg) {
+        loadingEl.innerHTML = `
+          <div style="padding: 2rem; background-color: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: var(--radius-md); max-width: 480px; margin: 2rem auto;">
+            <div style="font-size: 2rem; margin-bottom: 0.5rem;">⚠️</div>
+            <h4 style="margin: 0 0 0.5rem; color: var(--color-danger);">Academic Record Error</h4>
+            <p style="margin: 0; color: var(--text-muted); font-size: 0.875rem;">${msg}</p>
+          </div>
+        `;
+      }
+
+      // Mobile sidebar drawer toggler
+      const sidebar = document.getElementById('portal-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      const toggleBtn = document.getElementById('btn-toggle-sidebar');
+
+      if (toggleBtn && sidebar && backdrop) {
+        toggleBtn.addEventListener('click', () => {
+          sidebar.classList.toggle('show');
+          backdrop.classList.toggle('show');
+        });
+        backdrop.addEventListener('click', () => {
+          sidebar.classList.remove('show');
+          backdrop.classList.remove('show');
+        });
+      }
+    });
+  </script>
+</body>
+</html>
