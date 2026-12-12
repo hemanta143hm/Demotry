@@ -13,8 +13,8 @@
   ],
   "vars": {
     "ENVIRONMENT": "production",
-    "ALLOWED_ORIGINS": "https://REPLACE_WITH_YOUR_PAGES_DOMAIN.pages.dev",
-    "APP_URL": "https://REPLACE_WITH_YOUR_PAGES_DOMAIN.pages.dev",
+    "ALLOWED_ORIGINS": "https://kist-college-website.pages.dev",
+    "APP_URL": "https://kist-college-website.pages.dev",
     "EMAIL_FROM": "no-reply@YOUR_VERIFIED_DOMAIN"
   }
 }
