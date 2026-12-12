@@ -1,4 +1,5 @@
 import bcrypt from "bcryptjs";
+import { handleBrandRoutes } from "./brand.js";
 import { handleStep6 } from "./step6.js";
 import { handleStep7 } from "./step7.js";
 import { handleStep8 } from "./step8.js";
@@ -645,6 +646,11 @@ export default {
         const bm=path.match(/^\/api\/backlogs\/([^/]+)$/);if(bm&&request.method==='PATCH'){if(!isPortalAdmin(u))return jsonResponse({success:false,message:'Owner/Admin authorization required.'},403,corsHeaders);const old=await env.DB.prepare('SELECT * FROM d1_backlog WHERE id=? OR backlog_id=? LIMIT 1').bind(bm[1],bm[1]).first();if(!old)return jsonResponse({success:false,message:'Backlog record not found.'},404,corsHeaders);const b=await request.json(),status=String(b.status||old.status||'ACTIVE').toUpperCase();if(!['ACTIVE','CLEARED','CANCELLED'].includes(status))return jsonResponse({success:false,message:'Invalid backlog status.'},400,corsHeaders);const now=new Date().toISOString();await env.DB.prepare('UPDATE d1_backlog SET status=?,cleared_at=?,cleared_in_examination_id=?,updated_at=? WHERE id=?').bind(status,status==='CLEARED'?(b.clearedAt||now):null,status==='CLEARED'?(b.clearedInExaminationId||old.cleared_in_examination_id):null,now,old.id).run();return jsonResponse({success:true,message:'Backlog record updated.',data:await env.DB.prepare('SELECT * FROM d1_backlog WHERE id=?').bind(old.id).first()},200,corsHeaders);}
         return jsonResponse({success:false,message:'Route or method not found.'},404,corsHeaders);
       }
+
+      const brandResponse = await handleBrandRoutes({
+        request, env, path, corsHeaders, verifyAuthToken, jsonResponse
+      });
+      if (brandResponse) return brandResponse;
 
       const step6Response = await handleStep6({ request, env, path, url, corsHeaders, verifyAuthToken, jsonResponse });
       if (step6Response) return step6Response;
