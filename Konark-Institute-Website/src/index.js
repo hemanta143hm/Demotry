@@ -562,68 +562,253 @@ export default {
         return jsonResponse({success:false,message:'Teaching assignment endpoint or method not found.'},404,corsHeaders);
       }
 
-      // 4. Admissions Workflow (Public + Admin approval & auto-provisioning)
-      if (path === '/api/admissions' && request.method === 'POST') {
-        const body = await request.json();
-        const { applicantName, email, phone, coursePreference, branchPreference, guardianName, guardianPhone, qualificationDetails } = body;
-
-        if (!applicantName || !email || !phone || !coursePreference) {
-          return jsonResponse({ success: false, message: 'Missing required admission fields.' }, 400, corsHeaders);
-        }
-
-        const admId = 'adm_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7);
-        await env.DB.prepare(
-          `INSERT INTO admissions (id, applicant_name, email, phone, course_preference, branch_preference, guardian_name, guardian_phone, qualification_details, status)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'NEW')`
-        ).bind(
-          admId,
-          applicantName,
-          email.toLowerCase().trim(),
-          phone,
-          coursePreference,
-          branchPreference || 'CSE',
-          guardianName || '',
-          guardianPhone || '',
-          qualificationDetails || ''
-        ).run();
-
-        return jsonResponse({ success: true, message: 'Admission application submitted successfully.', applicationId: admId }, 201, corsHeaders);
-      }
-
       // 4. Student, admission and backlog management on canonical D1 tables.
       const parseJsonValue = (value, fallback) => { try { return value ? JSON.parse(value) : fallback; } catch { return fallback; } };
       const isPortalAdmin = (u) => ['OWNER','ADMIN'].includes(u?.role);
       const studentSafe = (r) => r ? ({ id:r.id, _id:r.id, userId:r.user_id, studentId:r.student_id, admissionNumber:r.admission_number, universityRegistrationNumber:r.university_registration_number, rollNumber:r.roll_number, name:r.name, email:r.email, phone:r.phone, alternatePhone:r.alternate_phone, profilePhoto:r.profile_photo, dateOfBirth:r.date_of_birth, gender:r.gender, bloodGroup:r.blood_group, nationality:r.nationality, category:r.category, address:parseJsonValue(r.address,{}), city:r.city, district:r.district, state:r.state, pincode:r.pincode, fatherName:r.father_name, motherName:r.mother_name, guardianName:r.guardian_name, guardianPhone:r.guardian_phone, guardianEmail:r.guardian_email, guardianOccupation:r.guardian_occupation, program:r.program, branch:r.branch, department:r.department, programId:r.program_id, departmentId:r.department_id, branchId:r.branch_id, academicYearId:r.academic_year_id, semesterId:r.semester_id, university:r.university, admissionYear:r.admission_year, batch:r.batch, admissionDate:r.admission_date, currentYear:r.current_year, currentSemester:r.current_semester, section:r.section, studentStatus:r.student_status, status:r.status, createdAt:r.created_at, updatedAt:r.updated_at }) : null;
-      const admissionSafe = (r) => r ? ({ id:r.id, applicationId:r.application_id, fullName:r.full_name, email:r.email, phone:r.phone, dateOfBirth:r.date_of_birth, gender:r.gender, program:r.program, branch:r.branch, tenthPercentage:r.tenth_percentage, twelfthPercentage:r.twelfth_percentage, entranceExam:r.entrance_exam, entranceScore:r.entrance_score, guardianName:r.guardian_name, guardianPhone:r.guardian_phone, address:parseJsonValue(r.address,{}), status:r.status, adminNotes:r.admin_notes, reviewedBy:r.reviewed_by, reviewedAt:r.reviewed_at, createdAt:r.created_at, updatedAt:r.updated_at }) : null;
+      const admissionSafe = (r) => r ? ({
+        id:r.id,
+        applicationId:r.application_id,
+        fullName:r.full_name,
+        email:r.email,
+        phone:r.phone,
+        dateOfBirth:r.date_of_birth,
+        gender:r.gender,
+        program:r.program,
+        branch:r.branch,
+        tenthPercentage:r.tenth_percentage,
+        twelfthPercentage:r.twelfth_percentage,
+        entranceExam:r.entrance_exam,
+        entranceScore:r.entrance_score,
+        guardianName:r.guardian_name,
+        guardianPhone:r.guardian_phone,
+        address:parseJsonValue(r.address,{}),
+        status:r.status,
+        adminNotes:r.admin_notes,
+        decisionMessage:r.decision_message || '',
+        reportingDate:r.reporting_date || '',
+        reportingTime:r.reporting_time || '',
+        reportingVenue:r.reporting_venue || '',
+        requiredDocuments:parseJsonValue(r.required_documents,[]),
+        admissionInstructions:r.admission_instructions || '',
+        reviewedBy:r.reviewed_by,
+        reviewedAt:r.reviewed_at,
+        createdAt:r.created_at,
+        updatedAt:r.updated_at
+      }) : null;
+
       const admissionBase = '/api/admissions';
+
+      // Public application submission
       if ([admissionBase, `${admissionBase}/apply`, '/api/admission/apply'].includes(path) && request.method === 'POST') {
-        const b=await request.json(); const fullName=String(b.fullName||b.applicantName||'').trim().slice(0,120), email=String(b.email||'').trim().toLowerCase(), phone=String(b.phone||'').trim(), program=String(b.program||b.coursePreference||'').trim(), branch=String(b.branch||b.branchPreference||'').trim();
-        if(!fullName||!/^\S+@\S+\.\S+$/.test(email)||!phone||phone.length>20||!program||!branch||program.length>120||branch.length>120) return jsonResponse({success:false,message:'Valid name, email, phone, program and branch are required.'},400,corsHeaders);
-        const pct=(v)=>v===undefined||v===null||v===''?null:Number(v); const p10=pct(b.tenthPercentage),p12=pct(b.twelfthPercentage);
-        if([p10,p12].some(v=>v!==null&&(!Number.isFinite(v)||v<0||v>100))) return jsonResponse({success:false,message:'10th and 12th percentages must be between 0 and 100.'},400,corsHeaders);
-        const gender=String(b.gender||''); if(!['','Male','Female','Other'].includes(gender)) return jsonResponse({success:false,message:'Invalid gender value.'},400,corsHeaders);
-        const applicationId=`KIST-ADM-${new Date().getUTCFullYear()}-${crypto.randomUUID().slice(0,8).toUpperCase()}`, id=crypto.randomUUID(), now=new Date().toISOString();
-        const address={city:String(b.address?.city||b.city||'').slice(0,100),state:String(b.address?.state||b.state||'').slice(0,100),pincode:String(b.address?.pincode||b.pincode||'').slice(0,12)};
-        await env.DB.prepare(`INSERT INTO d1_admission_application (id,application_id,full_name,email,phone,date_of_birth,gender,program,branch,tenth_percentage,twelfth_percentage,entrance_exam,entrance_score,guardian_name,guardian_phone,address,status,ip_address,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'SUBMITTED',?,?,?)`).bind(id,applicationId,fullName,email,phone,String(b.dateOfBirth||'').slice(0,30),gender,program,branch,p10,p12,String(b.entranceExam||'None').slice(0,80),String(b.entranceScore||'').slice(0,80),String(b.guardianName||'').slice(0,120),String(b.guardianPhone||'').slice(0,20),JSON.stringify(address),request.headers.get('cf-connecting-ip')||'',now,now).run();
-        return jsonResponse({success:true,message:'Admission application submitted successfully.',applicationId,data:{applicationId,fullName,email,program,branch,status:'SUBMITTED',createdAt:now}},201,corsHeaders);
+        const b = await request.json();
+        const fullName = String(b.fullName || b.applicantName || '').trim().slice(0,120);
+        const email = String(b.email || '').trim().toLowerCase();
+        const phone = String(b.phone || '').trim();
+        const program = String(b.program || b.coursePreference || '').trim();
+        const branch = String(b.branch || b.branchPreference || '').trim();
+
+        if (!fullName || !/^\S+@\S+\.\S+$/.test(email) || !phone || phone.length > 20 || !program || !branch || program.length > 120 || branch.length > 120) {
+          return jsonResponse({success:false,message:'Valid name, email, phone, program and branch are required.'},400,corsHeaders);
+        }
+
+        const pct = v => v === undefined || v === null || v === '' ? null : Number(v);
+        const p10 = pct(b.tenthPercentage), p12 = pct(b.twelfthPercentage);
+        if ([p10,p12].some(v => v !== null && (!Number.isFinite(v) || v < 0 || v > 100))) {
+          return jsonResponse({success:false,message:'10th and 12th percentages must be between 0 and 100.'},400,corsHeaders);
+        }
+
+        const gender = String(b.gender || '');
+        if (!['','Male','Female','Other'].includes(gender)) {
+          return jsonResponse({success:false,message:'Invalid gender value.'},400,corsHeaders);
+        }
+
+        const applicationId = `KIST-ADM-${new Date().getUTCFullYear()}-${crypto.randomUUID().slice(0,8).toUpperCase()}`;
+        const id = crypto.randomUUID();
+        const now = new Date().toISOString();
+        const address = {
+          city:String(b.city || b.address?.city || '').slice(0,100),
+          state:String(b.state || b.address?.state || '').slice(0,100),
+          pincode:String(b.pincode || b.address?.pincode || '').slice(0,12)
+        };
+
+        await env.DB.prepare(`
+          INSERT INTO d1_admission_application
+          (id,application_id,full_name,email,phone,date_of_birth,gender,program,branch,
+           tenth_percentage,twelfth_percentage,entrance_exam,entrance_score,guardian_name,
+           guardian_phone,address,status,ip_address,created_at,updated_at)
+          VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'SUBMITTED',?,?,?)
+        `).bind(
+          id,applicationId,fullName,email,phone,
+          String(b.dateOfBirth || '').slice(0,30),gender,program,branch,
+          p10,p12,String(b.entranceExam || 'None').slice(0,80),
+          String(b.entranceScore || '').slice(0,80),
+          String(b.guardianName || '').slice(0,120),
+          String(b.guardianPhone || '').slice(0,20),
+          JSON.stringify(address),
+          request.headers.get('cf-connecting-ip') || '',
+          now,now
+        ).run();
+
+        return jsonResponse({
+          success:true,
+          message:'Admission application submitted successfully.',
+          applicationId,
+          data:{applicationId,fullName,email,program,branch,status:'SUBMITTED',createdAt:now}
+        },201,corsHeaders);
       }
-      const trackAdmission=path.match(/^\/api\/admissions\/track\/([^/]+)$/);
-      if(trackAdmission && request.method==='GET'){const email=String(url.searchParams.get('email')||'').trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(email))return jsonResponse({success:false,message:'A valid application email is required.'},400,corsHeaders);const row=await env.DB.prepare('SELECT application_id,full_name,program,branch,status,created_at,updated_at,reviewed_at FROM d1_admission_application WHERE upper(application_id)=upper(?) AND lower(email)=? LIMIT 1').bind(trackAdmission[1],email).first();return row?jsonResponse({success:true,application:{applicationId:row.application_id,fullName:row.full_name,program:row.program,branch:row.branch,status:row.status,submittedAt:row.created_at,lastUpdatedAt:row.updated_at,reviewedAt:row.reviewed_at}},200,corsHeaders):jsonResponse({success:false,message:'Application not found. Check the application ID and email.'},404,corsHeaders);}
-      if (path===admissionBase && request.method==='GET') {
-        const u=await verifyAuthToken(request.headers.get('Authorization'),env); if(!u||!isPortalAdmin(u)) return jsonResponse({success:false,message:'Owner/Admin authorization required.'},u?403:401,corsHeaders);
-        const q=url.searchParams, page=Math.max(1,Number(q.get('page')||1)||1), limit=Math.min(100,Math.max(1,Number(q.get('limit')||50)||50)), where=[],args=[];
-        if(q.get('status')){where.push('status=?');args.push(q.get('status').toUpperCase());} if(q.get('program')){where.push('program=?');args.push(q.get('program'));} if(q.get('q')){where.push('(lower(application_id) LIKE ? OR lower(full_name) LIKE ? OR lower(email) LIKE ? OR phone LIKE ?)');const v=`%${q.get('q').trim().toLowerCase()}%`;args.push(v,v,v,v);}
-        const clause=where.length?` WHERE ${where.join(' AND ')}`:''; const total=(await env.DB.prepare(`SELECT count(*) AS n FROM d1_admission_application${clause}`).bind(...args).first())?.n||0;
-        const rows=await env.DB.prepare(`SELECT * FROM d1_admission_application${clause} ORDER BY created_at DESC LIMIT ? OFFSET ?`).bind(...args,limit,(page-1)*limit).all(); return jsonResponse({success:true,count:rows.results.length,total,page,totalPages:Math.ceil(total/limit)||1,applications:rows.results.map(admissionSafe)},200,corsHeaders);
+
+      // Public applicant tracking: application ID + registered email
+      const trackAdmission = path.match(/^\/api\/admissions\/track\/([^/]+)$/);
+      if (trackAdmission && request.method === 'GET') {
+        const email = String(url.searchParams.get('email') || '').trim().toLowerCase();
+        if (!/^\S+@\S+\.\S+$/.test(email)) {
+          return jsonResponse({success:false,message:'Enter the registered email address.'},400,corsHeaders);
+        }
+
+        const row = await env.DB.prepare(`
+          SELECT application_id,full_name,email,program,branch,status,
+                 decision_message,reporting_date,reporting_time,reporting_venue,
+                 required_documents,admission_instructions,created_at,updated_at,reviewed_at
+          FROM d1_admission_application
+          WHERE upper(application_id)=upper(?) AND lower(email)=?
+          LIMIT 1
+        `).bind(trackAdmission[1],email).first();
+
+        if (!row) {
+          return jsonResponse({success:false,message:'Application not found. Check the Application ID and registered email.'},404,corsHeaders);
+        }
+
+        return jsonResponse({
+          success:true,
+          application:{
+            applicationId:row.application_id,
+            fullName:row.full_name,
+            program:row.program,
+            branch:row.branch,
+            status:row.status,
+            decisionMessage:row.decision_message || '',
+            reportingDate:row.reporting_date || '',
+            reportingTime:row.reporting_time || '',
+            reportingVenue:row.reporting_venue || '',
+            requiredDocuments:parseJsonValue(row.required_documents,[]),
+            admissionInstructions:row.admission_instructions || '',
+            submittedAt:row.created_at,
+            lastUpdatedAt:row.updated_at,
+            reviewedAt:row.reviewed_at
+          }
+        },200,corsHeaders);
       }
-      const admMatch=path.match(/^\/api\/admissions\/([^/]+)$/);
-      if(admMatch && ['GET','PATCH','PUT'].includes(request.method)) {
-        const u=await verifyAuthToken(request.headers.get('Authorization'),env); if(!u||!isPortalAdmin(u)) return jsonResponse({success:false,message:'Owner/Admin authorization required.'},u?403:401,corsHeaders);
-        const row=await env.DB.prepare('SELECT * FROM d1_admission_application WHERE id=? OR upper(application_id)=upper(?) LIMIT 1').bind(admMatch[1],admMatch[1]).first(); if(!row)return jsonResponse({success:false,message:'Admission application not found.'},404,corsHeaders);
-        if(request.method==='GET')return jsonResponse({success:true,data:admissionSafe(row)},200,corsHeaders);
-        const b=await request.json(), status=String(b.status||row.status).toUpperCase(); if(!['SUBMITTED','UNDER_REVIEW','APPROVED','REJECTED'].includes(status))return jsonResponse({success:false,message:'Invalid admission status.'},400,corsHeaders);
-        const now=new Date().toISOString(); await env.DB.prepare('UPDATE d1_admission_application SET status=?,admin_notes=?,reviewed_by=?,reviewed_at=?,updated_at=? WHERE id=?').bind(status,String(b.adminNotes===undefined?row.admin_notes:b.adminNotes||'').slice(0,4000),u.email||u.userKey,now,row.id).run(); const updated=await env.DB.prepare('SELECT * FROM d1_admission_application WHERE id=?').bind(row.id).first(); return jsonResponse({success:true,message:'Admission application updated.',data:admissionSafe(updated)},200,corsHeaders);
+
+      // Owner/Admin application list
+      if (path === admissionBase && request.method === 'GET') {
+        const u = await verifyAuthToken(request.headers.get('Authorization'),env);
+        if (!u || !isPortalAdmin(u)) {
+          return jsonResponse({success:false,message:'Owner/Admin authorization required.'},u?403:401,corsHeaders);
+        }
+
+        const q = url.searchParams;
+        const page = Math.max(1,Number(q.get('page') || 1) || 1);
+        const limit = Math.min(100,Math.max(1,Number(q.get('limit') || 50) || 50));
+        const where = [], args = [];
+
+        if (q.get('status')) {
+          where.push('status=?');
+          args.push(q.get('status').toUpperCase());
+        }
+        if (q.get('program')) {
+          where.push('program=?');
+          args.push(q.get('program'));
+        }
+        if (q.get('q')) {
+          where.push('(lower(application_id) LIKE ? OR lower(full_name) LIKE ? OR lower(email) LIKE ? OR phone LIKE ?)');
+          const v = `%${q.get('q').trim().toLowerCase()}%`;
+          args.push(v,v,v,v);
+        }
+
+        const clause = where.length ? ` WHERE ${where.join(' AND ')}` : '';
+        const total = (await env.DB.prepare(`SELECT count(*) AS n FROM d1_admission_application${clause}`).bind(...args).first())?.n || 0;
+        const rows = await env.DB.prepare(`
+          SELECT * FROM d1_admission_application${clause}
+          ORDER BY created_at DESC LIMIT ? OFFSET ?
+        `).bind(...args,limit,(page-1)*limit).all();
+
+        return jsonResponse({
+          success:true,
+          count:rows.results.length,
+          total,
+          page,
+          totalPages:Math.ceil(total/limit) || 1,
+          applications:rows.results.map(admissionSafe)
+        },200,corsHeaders);
       }
+
+      // Owner/Admin review and update
+      const admMatch = path.match(/^\/api\/admissions\/([^/]+)$/);
+      if (admMatch && ['GET','PATCH','PUT'].includes(request.method)) {
+        const u = await verifyAuthToken(request.headers.get('Authorization'),env);
+        if (!u || !isPortalAdmin(u)) {
+          return jsonResponse({success:false,message:'Owner/Admin authorization required.'},u?403:401,corsHeaders);
+        }
+
+        const row = await env.DB.prepare(
+          'SELECT * FROM d1_admission_application WHERE id=? OR upper(application_id)=upper(?) LIMIT 1'
+        ).bind(admMatch[1],admMatch[1]).first();
+
+        if (!row) {
+          return jsonResponse({success:false,message:'Admission application not found.'},404,corsHeaders);
+        }
+
+        if (request.method === 'GET') {
+          return jsonResponse({success:true,data:admissionSafe(row)},200,corsHeaders);
+        }
+
+        const b = await request.json();
+        const status = String(b.status || row.status).toUpperCase();
+        const allowed = ['SUBMITTED','UNDER_REVIEW','APPROVED','REJECTED'];
+
+        if (!allowed.includes(status)) {
+          return jsonResponse({success:false,message:'Invalid admission status.'},400,corsHeaders);
+        }
+
+        const reportingDate = String(b.reportingDate ?? row.reporting_date ?? '').slice(0,20);
+        const reportingTime = String(b.reportingTime ?? row.reporting_time ?? '').slice(0,30);
+        const reportingVenue = String(b.reportingVenue ?? row.reporting_venue ?? '').trim().slice(0,250);
+        const admissionInstructions = String(b.admissionInstructions ?? row.admission_instructions ?? '').slice(0,4000);
+        const decisionMessage = String(b.decisionMessage ?? row.decision_message ?? '').slice(0,4000);
+        const adminNotes = String(b.adminNotes ?? row.admin_notes ?? '').slice(0,4000);
+        const documents = Array.isArray(b.requiredDocuments)
+          ? b.requiredDocuments.map(x => String(x).trim().slice(0,200)).filter(Boolean).slice(0,30)
+          : parseJsonValue(row.required_documents,[]);
+
+        if (reportingDate && !/^\d{4}-\d{2}-\d{2}$/.test(reportingDate)) {
+          return jsonResponse({success:false,message:'Reporting date must be YYYY-MM-DD.'},400,corsHeaders);
+        }
+
+        const now = new Date().toISOString();
+        await env.DB.prepare(`
+          UPDATE d1_admission_application
+          SET status=?,admin_notes=?,decision_message=?,reporting_date=?,reporting_time=?,
+              reporting_venue=?,required_documents=?,admission_instructions=?,
+              reviewed_by=?,reviewed_at=?,updated_at=?
+          WHERE id=?
+        `).bind(
+          status,adminNotes,decisionMessage,reportingDate,reportingTime,
+          reportingVenue,JSON.stringify(documents),admissionInstructions,
+          u.email || u.userKey,now,now,row.id
+        ).run();
+
+        const updated = await env.DB.prepare(
+          'SELECT * FROM d1_admission_application WHERE id=?'
+        ).bind(row.id).first();
+
+        return jsonResponse({
+          success:true,
+          message:'Admission application updated successfully.',
+          data:admissionSafe(updated)
+        },200,corsHeaders);
+      }
+
       if(path==='/api/students/me' || path==='/api/students/me/profile' || path==='/api/students') {
         const u=await verifyAuthToken(request.headers.get('Authorization'),env); if(!u)return jsonResponse({success:false,message:'Unauthorized.'},401,corsHeaders);
         if(path==='/api/students/me' || path==='/api/students/me/profile') {
