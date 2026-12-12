@@ -7,7 +7,7 @@
     {
       "binding": "DB",
       "database_name": "kist-college-db",
-      "database_id": "REPLACE_WITH_REAL_D1_DATABASE_ID",
+      "database_id": "7a6781d1-c362-4d0e-87e9-39956ce5095b",
       "migrations_dir": "migrations"
     }
   ],
