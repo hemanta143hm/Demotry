@@ -1084,6 +1084,95 @@ export default {
       }
 
       if(studentIdMatch && request.method==='GET') { const u=await verifyAuthToken(request.headers.get('Authorization'),env);if(!u)return jsonResponse({success:false,message:'Unauthorized.'},401,corsHeaders);if(!isPortalAdmin(u))return jsonResponse({success:false,message:'Owner/Admin authorization required.'},403,corsHeaders);const r=await env.DB.prepare('SELECT * FROM d1_student WHERE id=? OR upper(student_id)=upper(?) OR admission_number=? OR roll_number=? LIMIT 1').bind(studentIdMatch[1],studentIdMatch[1],studentIdMatch[1],studentIdMatch[1]).first();return r?jsonResponse({success:true,student:studentSafe(r)},200,corsHeaders):jsonResponse({success:false,message:'Student not found.'},404,corsHeaders); }
+
+      // Student's current-semester curriculum subjects (Cloudflare D1).
+      if (path === '/api/students/me/subjects') {
+        const u = await verifyAuthToken(request.headers.get('Authorization'), env);
+        if (!u) return jsonResponse({ success: false, message: 'Unauthorized.' }, 401, corsHeaders);
+        if (u.role !== 'STUDENT') {
+          return jsonResponse({ success: false, message: 'Student access required.' }, 403, corsHeaders);
+        }
+        if (request.method !== 'GET') {
+          return jsonResponse({ success: false, message: 'Method not allowed.' }, 405, corsHeaders);
+        }
+
+        const student = await env.DB.prepare(`
+          SELECT st.id, st.program, st.branch, st.program_id, st.branch_id,
+                 st.academic_year_id, st.semester_id, st.current_year,
+                 st.current_semester, st.batch,
+                 p.name AS program_name, br.name AS branch_name,
+                 ay.name AS academic_year_name,
+                 sem.id AS resolved_semester_id,
+                 sem.semester_number AS resolved_semester_number
+          FROM d1_student st
+          LEFT JOIN d1_program p ON p.id = st.program_id
+          LEFT JOIN d1_branch br ON br.id = st.branch_id
+          LEFT JOIN d1_academic_year ay ON ay.id = st.academic_year_id
+          LEFT JOIN d1_semester sem
+            ON sem.id = st.semester_id
+            OR (st.semester_id IS NULL
+                AND sem.program_id = st.program_id
+                AND (sem.branch_id = st.branch_id OR sem.branch_id IS NULL)
+                AND sem.semester_number = st.current_semester
+                AND (st.academic_year_id IS NULL OR sem.academic_year_id = st.academic_year_id))
+          WHERE st.user_id = ? OR st.id = ?
+          LIMIT 1
+        `).bind(u.userId, u.userId).first();
+
+        if (!student) {
+          return jsonResponse({ success: false, message: 'Student profile not found.' }, 404, corsHeaders);
+        }
+
+        let subjects = [];
+        if (student.program_id && student.branch_id && student.resolved_semester_id) {
+          const result = await env.DB.prepare(`
+            SELECT subject_code AS subjectCode,
+                   subject_name AS subjectName,
+                   short_name AS shortName,
+                   subject_type AS subjectType,
+                   credits,
+                   lecture_hours AS lectureHours,
+                   tutorial_hours AS tutorialHours,
+                   practical_hours AS practicalHours,
+                   total_hours AS totalHours,
+                   status
+            FROM d1_subject
+            WHERE program_id = ?
+              AND branch_id = ?
+              AND (semester_id = ? OR semester_id IS NULL)
+              AND status = 'ACTIVE'
+            ORDER BY subject_code COLLATE NOCASE
+          `).bind(student.program_id, student.branch_id, student.resolved_semester_id).all();
+          subjects = result.results || [];
+        }
+
+        const curriculum = student.program_id && student.branch_id && student.resolved_semester_id
+          ? await env.DB.prepare(`
+              SELECT curriculum_id, version
+              FROM d1_curriculum
+              WHERE program_id = ? AND branch_id = ? AND semester_id = ?
+                AND status = 'ACTIVE'
+              ORDER BY version DESC, updated_at DESC
+              LIMIT 1
+            `).bind(student.program_id, student.branch_id, student.resolved_semester_id).first()
+          : null;
+
+        return jsonResponse({
+          success: true,
+          academicContext: {
+            program: student.program_name || student.program || 'B.Tech',
+            branch: student.branch_name || student.branch || 'Engineering',
+            currentSemester: student.resolved_semester_number || student.current_semester || 1,
+            currentYear: student.current_year || 1,
+            academicYear: student.academic_year_name || student.batch || '',
+            curriculumId: curriculum?.curriculum_id || '',
+            curriculumVersion: curriculum?.version || null
+          },
+          count: subjects.length,
+          subjects
+        }, 200, corsHeaders);
+      }
+
       if(path==='/api/students/me/backlogs' || path==='/api/backlogs' || path.startsWith('/api/backlogs/')) {
         const u=await verifyAuthToken(request.headers.get('Authorization'),env);if(!u)return jsonResponse({success:false,message:'Unauthorized.'},401,corsHeaders);
         if(path==='/api/backlogs' && request.method==='GET') { const q=url.searchParams,page=Math.max(1,Number(q.get('page')||1)||1),limit=Math.min(100,Math.max(1,Number(q.get('limit')||50)||50)),where=[],args=[];if(u.role==='STUDENT'){const st=await env.DB.prepare('SELECT id FROM d1_student WHERE user_id=? OR id=? LIMIT 1').bind(u.userId,u.userId).first();if(!st)return jsonResponse({success:false,message:'Student profile not found.'},404,corsHeaders);where.push('b.student_id=?');args.push(st.id);}else if(!isPortalAdmin(u))return jsonResponse({success:false,message:'Owner/Admin authorization required.'},403,corsHeaders);else {for(const [k,c] of [['studentId','b.student_id'],['programId','b.program_id'],['branchId','b.branch_id'],['semesterId','b.semester_id'],['status','b.status']])if(q.get(k)){where.push(`${c}=?`);args.push(q.get(k).toUpperCase()===q.get(k)?q.get(k):q.get(k).toUpperCase());}}const clause=where.length?` WHERE ${where.join(' AND ')}`:'';const total=(await env.DB.prepare(`SELECT count(*) AS n FROM d1_backlog b${clause}`).bind(...args).first())?.n||0;const rows=await env.DB.prepare(`SELECT b.*,s.student_id AS student_code,s.name AS student_name,s.roll_number,sub.subject_code,sub.subject_name,sem.semester_number,e.exam_id FROM d1_backlog b JOIN d1_student s ON s.id=b.student_id LEFT JOIN d1_subject sub ON sub.id=b.subject_id LEFT JOIN d1_semester sem ON sem.id=b.semester_id LEFT JOIN d1_examination e ON e.id=b.examination_id${clause} ORDER BY b.updated_at DESC LIMIT ? OFFSET ?`).bind(...args,limit,(page-1)*limit).all();return jsonResponse({success:true,count:rows.results.length,total,page,totalPages:Math.ceil(total/limit)||1,data:rows.results},200,corsHeaders); }
