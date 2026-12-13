@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admission Status | KIST</title>
+<link rel="stylesheet" href="styles/style.css">
+<link rel="stylesheet" href="styles/components.css">
+<style>
+.status-wrap{max-width:720px;margin:35px auto;padding:20px}
+.card{padding:22px;margin:18px 0;border:1px solid #ddd;border-radius:12px;background:#fff}
+input{box-sizing:border-box;width:100%;padding:12px;margin:8px 0 16px;border:1px solid #bbb;border-radius:7px}
+button{padding:12px 18px;background:#0369a1;color:white;border:0;border-radius:7px}
+button:disabled{opacity:.6}
+#error{color:#b91c1c}
+#result{display:none}
+.detail{padding:10px 0;border-bottom:1px solid #ddd}
+.detail strong{display:block;margin-bottom:5px}
+#status{font-weight:bold;color:#075985}
+</style>
+</head>
+<body>
+<main class="status-wrap">
+<h1>Admission Application Tracking</h1>
+<p>Enter your Application ID and registered email.</p>
+
+<section class="card">
+<form id="trackForm">
+<label>Application ID</label>
+<input id="appId" required placeholder="KIST-ADM-2026-XXXXXXXX">
+<label>Registered Email</label>
+<input id="email" type="email" required placeholder="Your email address">
+<button id="trackButton" type="submit">Check Status</button>
+<p id="error" role="alert"></p>
+</form>
+</section>
+
+<section class="card" id="result">
+<h2 id="name"></h2>
+<div class="detail"><strong>Application ID</strong><span id="applicationId"></span></div>
+<div class="detail"><strong>Status</strong><span id="status"></span></div>
+<div class="detail"><strong>Program / Branch</strong><span id="program"></span></div>
+<div class="detail"><strong>Decision Message</strong><span id="decision"></span></div>
+<div class="detail"><strong>Last Updated</strong><span id="updated"></span></div>
+
+<div id="schedule" hidden>
+<h3>Admission Reporting Details</h3>
+<div class="detail"><strong>Reporting Date</strong><span id="reportDate"></span></div>
+<div class="detail"><strong>Reporting Time</strong><span id="reportTime"></span></div>
+<div class="detail"><strong>Reporting Venue</strong><span id="venue"></span></div>
+<div class="detail"><strong>Required Documents</strong><ul id="documents"></ul></div>
+<div class="detail"><strong>Admission Instructions</strong><span id="instructions"></span></div>
+</div>
+</section>
+
+<p><a href="admission.html">Admission Form</a> |
+<a href="index.html">Home</a></p>
+</main>
+
+<script src="config/api-config.js"></script>
+<script>
+const form=document.getElementById('trackForm');
+const button=document.getElementById('trackButton');
+const errorBox=document.getElementById('error');
+const result=document.getElementById('result');
+
+function put(id,value){
+ document.getElementById(id).textContent=value||'Not provided';
+}
+form.addEventListener('submit',async function(event){
+ event.preventDefault();
+ errorBox.textContent='';
+ result.style.display='none';
+ const appId=document.getElementById('appId').value.trim();
+ const email=document.getElementById('email').value.trim().toLowerCase();
+ const base=String(window.KIST_API_BASE_URL||'').trim();
+ if(!base){errorBox.textContent='API configuration missing.';return;}
+ button.disabled=true;
+ button.textContent='Checking...';
+ try{
+  const url=new URL('/api/admissions/track/'+encodeURIComponent(appId),base);
+  url.searchParams.set('email',email);
+  const response=await fetch(url);
+  const data=await response.json();
+  if(!response.ok||!data.success)throw new Error(data.message||'Application not found.');
+  const a=data.application||data.data||{};
+  put('name',a.fullName||a.full_name);
+  put('applicationId',a.applicationId||a.application_id||appId);
+  put('status',a.status);
+  put('program',[a.program,a.branch].filter(Boolean).join(' / '));
+  put('decision',a.decisionMessage||a.decision_message||a.admin_notes);
+  put('updated',a.lastUpdatedAt||a.updatedAt||a.updated_at||a.submittedAt||a.created_at);
+  const date=a.reportingDate||a.reporting_date;
+  const time=a.reportingTime||a.reporting_time;
+  const venue=a.reportingVenue||a.reporting_venue;
+  const docs=a.requiredDocuments||a.required_documents;
+  const instructions=a.admissionInstructions||a.admission_instructions;
+
+  document.getElementById('schedule').hidden=
+    !(date||time||venue||docs||instructions);
+
+  put('reportDate',date);
+  put('reportTime',time);
+  put('venue',venue);
+  put('instructions',instructions);
+
+  const list=document.getElementById('documents');
+  list.replaceChildren();
+  let items=docs||[];
+
+  if(typeof items==='string'){
+    try{items=JSON.parse(items);}
+    catch{items=items.split('\n');}
+  }
+  if(!Array.isArray(items))items=[];
+
+  items.forEach(function(item){
+    const li=document.createElement('li');
+    li.textContent=String(item);
+    list.appendChild(li);
+  });
+
+  if(!items.length){
+    const li=document.createElement('li');
+    li.textContent='No document list provided.';
+    list.appendChild(li);
+  }
+
+  result.style.display='block';
+ }catch(error){
+  errorBox.textContent=error.message||'Network error. Please try again.';
+ }finally{
+  button.disabled=false;
+  button.textContent='Check Status';
+ }
+});
+</script>
+</body>
+</html>

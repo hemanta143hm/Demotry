@@ -8,6 +8,6 @@ assert.match(worker, /ALLOWED_ORIGINS/);
 assert.doesNotMatch(worker, /Access-Control-Allow-Origin'\s*:\s*env\.ALLOWED_ORIGIN\s*\|\|\s*'\*'/);
 assert.match(worker, /if \(path === '\/api\/drive\/files' && request\.method === 'GET'\)[\s\S]*?verifyAuthToken/);
 assert.match(worker, /www\.googleapis\.com\/drive\/v3\/files/);
-assert.match(wrangler, /REPLACE_WITH_REAL_D1_DATABASE_ID/);
+assert.match(wrangler, /"database_id":\s*"[0-9a-f-]{36}"/i);
 assert.match(wrangler, /migrations_dir/);
 console.log('Cloudflare foundation static checks passed.');

@@ -495,6 +495,7 @@
   </div>
 
   <script src="../scripts/app.js"></script>
+  <script src="../config/api-config.js"></script>
   <script src="../scripts/api.js"></script>
   <script src="../scripts/auth.js"></script>
   <script>
@@ -563,6 +564,12 @@
           allPrograms = pRes.programs || [];
 
           progSelect.innerHTML = '<option value="">Select Degree Program...</option>';
+          if (!allPrograms.length) {
+            progSelect.innerHTML = '<option value="">No active programs found</option>';
+            progSelect.disabled = true;
+            return;
+          }
+          progSelect.disabled = false;
           allPrograms.forEach(p => {
             const opt = document.createElement('option');
             opt.value = p._id || p.programId;
@@ -579,8 +586,11 @@
             await onProgramChange(progSelect.value);
           }
         } catch (err) {
-          console.warn('[Add Student] Failed to load programs:', err);
-          progSelect.innerHTML = '<option value="btech">B.Tech - Bachelor of Technology</option>';
+          console.error('[Add Student] Failed to load programs:', err);
+          progSelect.innerHTML = '<option value="">Failed to load programs</option>';
+          progSelect.disabled = true;
+          branchSelect.innerHTML = '<option value="">Programs unavailable</option>';
+          branchSelect.disabled = true;
         }
       }
 
@@ -620,10 +630,19 @@
             opt.textContent = `${b.name} (${b.code})`;
             branchSelect.appendChild(opt);
           });
-          branchSelect.disabled = false;
+          if (branchesByProgram.length) {
+            branchSelect.disabled = false;
+          } else {
+            branchSelect.innerHTML = '<option value="">No active branches found</option>';
+            branchSelect.disabled = true;
+          }
         } catch (err) {
-          console.warn('[Add Student] Failed to load branches:', err);
+          console.error('[Add Student] Failed to load branches:', err);
           branchSelect.innerHTML = '<option value="">Failed to load branches</option>';
+          branchSelect.disabled = true;
+          hiddenBranch.value = '';
+          hiddenBranchId.value = '';
+          hiddenDepartmentId.value = '';
         }
       }
 

@@ -565,7 +565,7 @@ export default {
       // 4. Student, admission and backlog management on canonical D1 tables.
       const parseJsonValue = (value, fallback) => { try { return value ? JSON.parse(value) : fallback; } catch { return fallback; } };
       const isPortalAdmin = (u) => ['OWNER','ADMIN'].includes(u?.role);
-      const studentSafe = (r) => r ? ({ id:r.id, _id:r.id, userId:r.user_id, studentId:r.student_id, admissionNumber:r.admission_number, universityRegistrationNumber:r.university_registration_number, rollNumber:r.roll_number, name:r.name, email:r.email, phone:r.phone, alternatePhone:r.alternate_phone, profilePhoto:r.profile_photo, dateOfBirth:r.date_of_birth, gender:r.gender, bloodGroup:r.blood_group, nationality:r.nationality, category:r.category, address:parseJsonValue(r.address,{}), city:r.city, district:r.district, state:r.state, pincode:r.pincode, fatherName:r.father_name, motherName:r.mother_name, guardianName:r.guardian_name, guardianPhone:r.guardian_phone, guardianEmail:r.guardian_email, guardianOccupation:r.guardian_occupation, program:r.program, branch:r.branch, department:r.department, programId:r.program_id, departmentId:r.department_id, branchId:r.branch_id, academicYearId:r.academic_year_id, semesterId:r.semester_id, university:r.university, admissionYear:r.admission_year, batch:r.batch, admissionDate:r.admission_date, currentYear:r.current_year, currentSemester:r.current_semester, section:r.section, studentStatus:r.student_status, status:r.status, createdAt:r.created_at, updatedAt:r.updated_at }) : null;
+      const studentSafe = (r) => r ? ({ id:r.id, _id:r.id, userId:r.user_id, studentId:r.student_id, admissionNumber:r.admission_number, universityRegistrationNumber:r.university_registration_number, rollNumber:r.roll_number, name:r.name, email:r.email, phone:r.phone, alternatePhone:r.alternate_phone, profilePhoto:r.profile_photo, photo:r.photo, identityDocument:r.identity_document, admissionDocument:r.admission_document, dateOfBirth:r.date_of_birth, gender:r.gender, bloodGroup:r.blood_group, nationality:r.nationality, category:r.category, address:parseJsonValue(r.address,''), city:r.city, district:r.district, state:r.state, pincode:r.pincode, fatherName:r.father_name, motherName:r.mother_name, guardianName:r.guardian_name, guardianPhone:r.guardian_phone, guardianEmail:r.guardian_email, guardianOccupation:r.guardian_occupation, program:r.program, branch:r.branch, department:r.department, programId:r.program_id, departmentId:r.department_id, branchId:r.branch_id, academicYearId:r.academic_year_id, semesterId:r.semester_id, university:r.university, admissionYear:r.admission_year, batch:r.batch, admissionDate:r.admission_date, currentYear:r.current_year, currentSemester:r.current_semester, section:r.section, studentStatus:r.student_status, status:r.status, createdAt:r.created_at, updatedAt:r.updated_at }) : null;
       const admissionSafe = (r) => r ? ({
         id:r.id,
         applicationId:r.application_id,
@@ -582,7 +582,7 @@ export default {
         entranceScore:r.entrance_score,
         guardianName:r.guardian_name,
         guardianPhone:r.guardian_phone,
-        address:parseJsonValue(r.address,{}),
+        address:parseJsonValue(r.address,''),
         status:r.status,
         adminNotes:r.admin_notes,
         decisionMessage:r.decision_message || '',
@@ -818,10 +818,229 @@ export default {
           return jsonResponse({success:false,message:'Method not allowed.'},405,corsHeaders);
         }
         if(request.method==='GET') { if(!isPortalAdmin(u))return jsonResponse({success:false,message:'Owner/Admin authorization required.'},403,corsHeaders); const q=url.searchParams,page=Math.max(1,Number(q.get('page')||1)||1),limit=Math.min(100,Math.max(1,Number(q.get('limit')||50)||50)),where=[],args=[]; for(const [key,col] of [['status','student_status'],['branchId','branch_id'],['programId','program_id'],['semesterId','semester_id']])if(q.get(key)){where.push(`${col}=?`);args.push(q.get(key));} if(q.get('q')){where.push('(lower(name) LIKE ? OR lower(email) LIKE ? OR upper(student_id) LIKE ? OR roll_number LIKE ?)');const v=`%${q.get('q').trim().toLowerCase()}%`;args.push(v,v,v,v);} const clause=where.length?` WHERE ${where.join(' AND ')}`:''; const total=(await env.DB.prepare(`SELECT count(*) AS n FROM d1_student${clause}`).bind(...args).first())?.n||0;const rows=await env.DB.prepare(`SELECT * FROM d1_student${clause} ORDER BY created_at DESC LIMIT ? OFFSET ?`).bind(...args,limit,(page-1)*limit).all();return jsonResponse({success:true,count:rows.results.length,total,page,totalPages:Math.ceil(total/limit)||1,students:rows.results.map(studentSafe)},200,corsHeaders); }
-        if(request.method==='POST') { if(!isPortalAdmin(u))return jsonResponse({success:false,message:'Owner/Admin authorization required.'},403,corsHeaders); const b=await request.json(),name=String(b.name||'').trim(),email=String(b.email||'').trim().toLowerCase(),phone=String(b.phone||'').trim(),branch=String(b.branch||'').trim(),program=String(b.program||'B.Tech').trim(),admissionYear=Number(b.admissionYear||new Date().getFullYear()),batch=String(b.batch||admissionYear).trim(); if(!name||name.length>120||!/^\S+@\S+\.\S+$/.test(email)||!phone||!branch||!Number.isInteger(admissionYear)||admissionYear<2000||admissionYear>2100||!batch)return jsonResponse({success:false,message:'Valid name, email, phone, branch, admission year and batch are required.'},400,corsHeaders); const temporaryPassword=b.password?String(b.password):`Kist@${crypto.randomUUID()}`; if(temporaryPassword.length<8||temporaryPassword.length>128)return jsonResponse({success:false,message:'An initial password of 8–128 characters is required.'},400,corsHeaders); const duplicate=await env.DB.prepare('SELECT id FROM d1_user WHERE lower(email)=? LIMIT 1').bind(email).first();if(duplicate)return jsonResponse({success:false,message:'An account with this email already exists.'},409,corsHeaders); const sid=String(b.studentId||`KIST${admissionYear}${crypto.randomUUID().slice(0,6).toUpperCase()}`).trim().toUpperCase(),now=new Date().toISOString(),uid=crypto.randomUUID(),pid=crypto.randomUUID(),hash=await bcrypt.hash(temporaryPassword,12); const existing=await env.DB.prepare('SELECT id FROM d1_student WHERE upper(student_id)=upper(?) OR lower(email)=?').bind(sid,email).first();if(existing)return jsonResponse({success:false,message:'Student ID or email already exists.'},409,corsHeaders); await env.DB.batch([env.DB.prepare("INSERT INTO d1_user (id,user_id,name,email,password_hash,role,status,must_change_password,created_at,updated_at) VALUES (?,?,?,?,?,'STUDENT','ACTIVE',1,?,?)").bind(uid,sid,name,email,hash,now,now),env.DB.prepare("INSERT INTO d1_student (id,user_id,student_id,name,email,phone,program,branch,admission_year,batch,current_year,current_semester,student_status,status,created_by,updated_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,1,1,'ACTIVE','ACTIVE',?,?,?,?)").bind(pid,uid,sid,name,email,phone,program,branch,admissionYear,batch,u.userId,u.userId,now,now)]);const fresh=await env.DB.prepare('SELECT * FROM d1_student WHERE id=?').bind(pid).first();return jsonResponse({success:true,message:'Student account and profile created.',account:{studentId:sid,email,temporaryPassword},student:studentSafe(fresh),credentials:{userId:sid,mustChangePassword:true}},201,corsHeaders); }
+
+        if (request.method === 'POST') {
+          if (!isPortalAdmin(u)) return jsonResponse({success:false,message:'Owner/Admin authorization required.'},403,corsHeaders);
+
+          const b = await request.json();
+          const val = (key, fallback = '') => String(b[key] ?? fallback).trim();
+          const name = val('name');
+          const email = val('email').toLowerCase();
+          const phone = val('phone');
+          const branch = val('branch');
+          const program = val('program','B.Tech');
+          const admissionYear = Number(b.admissionYear || new Date().getFullYear());
+          const batch = val('batch',String(admissionYear));
+          const semester = Number(b.currentSemester || 1);
+          const status = val('status','ACTIVE').toUpperCase();
+          const gender = val('gender','MALE').toUpperCase() || 'MALE';
+          const category = val('category','GEN').toUpperCase() || 'GEN';
+
+          if (!name || name.length > 120 || !/^\S+@\S+\.\S+$/.test(email) ||
+              !phone || phone.length > 20 || !branch || !program ||
+              !Number.isInteger(admissionYear) || admissionYear < 2000 ||
+              admissionYear > 2100 || !batch ||
+              !Number.isInteger(semester) || semester < 1 || semester > 12) {
+            return jsonResponse({success:false,message:'Valid name, email, phone, branch, program, admission year and semester are required.'},400,corsHeaders);
+          }
+
+          if (!['ACTIVE','INACTIVE','SUSPENDED','GRADUATED','TRANSFERRED'].includes(status) ||
+              !['MALE','FEMALE','OTHER'].includes(gender) ||
+              !['GEN','OBC','SC','ST','EWS','OTHER'].includes(category)) {
+            return jsonResponse({success:false,message:'Invalid student status, gender or category.'},400,corsHeaders);
+          }
+
+          const temporaryPassword = b.password ? String(b.password) : `Kist@${crypto.randomUUID()}`;
+          if (temporaryPassword.length < 8 || temporaryPassword.length > 128) {
+            return jsonResponse({success:false,message:'An initial password of 8–128 characters is required.'},400,corsHeaders);
+          }
+
+          const sid = val('studentId',`KIST${admissionYear}${crypto.randomUUID().slice(0,6)}`).toUpperCase();
+          const duplicate = await env.DB.prepare(
+            'SELECT id FROM d1_user WHERE lower(email)=? LIMIT 1'
+          ).bind(email).first();
+          if (duplicate) return jsonResponse({success:false,message:'An account with this email already exists.'},409,corsHeaders);
+
+          const existing = await env.DB.prepare(
+            'SELECT id FROM d1_student WHERE upper(student_id)=upper(?) OR lower(email)=? LIMIT 1'
+          ).bind(sid,email).first();
+          if (existing) return jsonResponse({success:false,message:'Student ID or email already exists.'},409,corsHeaders);
+
+          const selectedProgramId = val('programId');
+          const selectedBranchId = val('branchId');
+          if (selectedProgramId === '' || selectedBranchId === '') {
+            return jsonResponse({success:false,message:'Please select a valid Program and Branch.'},400,corsHeaders);
+          }
+          const academicLink = await env.DB.prepare(
+            "SELECT b.id,b.program_id,b.department_id,b.name AS branch_name,p.short_name AS program_short_name,p.name AS program_name,d.name AS department_name FROM d1_branch b JOIN d1_program p ON p.id=b.program_id JOIN d1_department d ON d.id=b.department_id WHERE b.id=? AND p.id=? AND upper(b.status)='ACTIVE' AND upper(p.status)='ACTIVE' LIMIT 1"
+          ).bind(selectedBranchId,selectedProgramId).first();
+          if (academicLink === null) {
+            return jsonResponse({success:false,message:'Selected Branch does not belong to the selected active Program. Please select again.'},400,corsHeaders);
+          }
+
+          const now = new Date().toISOString();
+          const uid = crypto.randomUUID();
+          const pid = crypto.randomUUID();
+          const hash = await bcrypt.hash(temporaryPassword,12);
+          const profilePhoto = val('profilePhoto');
+          const address = JSON.stringify(b.address ?? '');
+
+          const columns = [
+            'id','user_id','student_id','admission_number',
+            'university_registration_number','roll_number','name','email','phone',
+            'alternate_phone','profile_photo','date_of_birth','gender','blood_group',
+            'nationality','category','address','city','district','state','pincode',
+            'father_name','mother_name','guardian_name','guardian_phone',
+            'guardian_email','guardian_occupation','program','branch','department',
+            'program_id','department_id','branch_id','university','admission_year',
+            'batch','admission_date','current_year','current_semester','section',
+            'student_status','status','photo','identity_document','admission_document',
+            'created_by','updated_by','created_at','updated_at'
+          ];
+
+          const values = [
+            pid,uid,sid,val('admissionNumber'),val('universityRegistrationNumber'),
+            val('rollNumber'),name,email,phone,val('alternatePhone'),profilePhoto,
+            val('dateOfBirth') || null,gender,val('bloodGroup'),
+            val('nationality','Indian'),category,address,val('city'),val('district'),
+            val('state','Odisha'),val('pincode'),val('fatherName'),val('motherName'),
+            val('guardianName'),val('guardianPhone'),val('guardianEmail'),
+            val('guardianOccupation'),academicLink.program_short_name || academicLink.program_name,academicLink.branch_name,academicLink.department_name,
+            academicLink.program_id,academicLink.department_id,
+            academicLink.id,val('university','Biju Patnaik University of Technology (BPUT)'),
+            admissionYear,batch,val('admissionDate') || null,1,semester,
+            val('section','A'),status,status,profilePhoto,val('identityDocument'),
+            val('admissionDocument'),u.userId,u.userId,now,now
+          ];
+
+          await env.DB.batch([
+            env.DB.prepare(
+              "INSERT INTO d1_user (id,user_id,name,email,password_hash,role,status,must_change_password,created_at,updated_at) VALUES (?,?,?,?,?,'STUDENT','ACTIVE',1,?,?)"
+            ).bind(uid,sid,name,email,hash,now,now),
+            env.DB.prepare(
+              `INSERT INTO d1_student (${columns.join(',')}) VALUES (${columns.map(() => '?').join(',')})`
+            ).bind(...values)
+          ]);
+
+          const fresh = await env.DB.prepare(
+            'SELECT * FROM d1_student WHERE id=?'
+          ).bind(pid).first();
+
+          return jsonResponse({
+            success:true,
+            message:'Student account and complete profile created.',
+            account:{studentId:sid,email,temporaryPassword},
+            student:studentSafe(fresh),
+            credentials:{userId:sid,mustChangePassword:true}
+          },201,corsHeaders);
+        }
+
         return jsonResponse({success:false,message:'Method not allowed.'},405,corsHeaders);
       }
+
       const studentIdMatch=path.match(/^\/api\/students\/([^/]+)$/);
+      if (studentIdMatch && request.method === 'PUT') {
+        const u = await verifyAuthToken(request.headers.get('Authorization'), env);
+        if (!u) return jsonResponse({success:false,message:'Unauthorized.'},401,corsHeaders);
+        if (!isPortalAdmin(u)) return jsonResponse({success:false,message:'Owner/Admin authorization required.'},403,corsHeaders);
+
+        const row = await env.DB.prepare(
+          'SELECT * FROM d1_student WHERE id=? OR upper(student_id)=upper(?) LIMIT 1'
+        ).bind(studentIdMatch[1],studentIdMatch[1]).first();
+        if (!row) return jsonResponse({success:false,message:'Student not found.'},404,corsHeaders);
+
+        const b = await request.json();
+        const val = (key, old) => String(b[key] === undefined ? (old ?? '') : b[key]).trim();
+        const name = val('name',row.name);
+        const email = val('email',row.email).toLowerCase();
+        const phone = val('phone',row.phone);
+        const branch = val('branch',row.branch);
+        const program = val('program',row.program);
+        const admissionYear = Number(b.admissionYear === undefined ? row.admission_year : b.admissionYear);
+        const batch = val('batch',row.batch);
+        const status = val('status',row.status || 'ACTIVE').toUpperCase();
+        const gender = val('gender',row.gender || 'MALE').toUpperCase();
+        const category = val('category',row.category || 'GEN').toUpperCase();
+        const semester = Number(b.currentSemester === undefined ? row.current_semester : b.currentSemester);
+
+        if (!name || name.length > 120 || !/^\S+@\S+\.\S+$/.test(email) ||
+            !phone || phone.length > 20 || !branch || !program ||
+            !Number.isInteger(admissionYear) || admissionYear < 2000 ||
+            admissionYear > 2100 || !batch || !Number.isInteger(semester) ||
+            semester < 1 || semester > 12) {
+          return jsonResponse({success:false,message:'Please check the required student details.'},400,corsHeaders);
+        }
+        if (!['ACTIVE','INACTIVE','SUSPENDED','GRADUATED','TRANSFERRED'].includes(status) ||
+            !['MALE','FEMALE','OTHER'].includes(gender) ||
+            !['GEN','OBC','SC','ST','EWS','OTHER'].includes(category)) {
+          return jsonResponse({success:false,message:'Invalid student status, gender or category.'},400,corsHeaders);
+        }
+
+        const duplicate = await env.DB.prepare(
+          'SELECT id FROM d1_user WHERE lower(email)=? AND id<>? LIMIT 1'
+        ).bind(email,row.user_id).first();
+        if (duplicate) return jsonResponse({success:false,message:'This email is already used by another account.'},409,corsHeaders);
+
+        const profileDuplicate = await env.DB.prepare(
+          'SELECT id FROM d1_student WHERE lower(email)=? AND id<>? LIMIT 1'
+        ).bind(email,row.id).first();
+        if (profileDuplicate) return jsonResponse({success:false,message:'This email is already used by another student.'},409,corsHeaders);
+
+        const now = new Date().toISOString();
+        const address = b.address === undefined ? (row.address || JSON.stringify('')) : JSON.stringify(b.address);
+        const profilePhoto = val('profilePhoto',row.profile_photo);
+        const programId = val('programId',row.program_id) || null;
+        const branchId = val('branchId',row.branch_id) || null;
+        const departmentId = val('departmentId',row.department_id) || null;
+
+        await env.DB.batch([
+          env.DB.prepare(`UPDATE d1_student SET
+            admission_number=?, university_registration_number=?, roll_number=?,
+            name=?, email=?, phone=?, alternate_phone=?, profile_photo=?, photo=?,
+            date_of_birth=?, gender=?, blood_group=?, nationality=?, category=?,
+            address=?, city=?, district=?, state=?, pincode=?,
+            father_name=?, mother_name=?, guardian_name=?, guardian_phone=?,
+            guardian_email=?, guardian_occupation=?, program=?, branch=?,
+            department_id=?, program_id=?, branch_id=?, university=?,
+            admission_year=?, batch=?, admission_date=?, current_semester=?,
+            section=?, student_status=?, status=?, identity_document=?,
+            admission_document=?, updated_by=?, updated_at=?
+            WHERE id=?`).bind(
+              val('admissionNumber',row.admission_number),
+              val('universityRegistrationNumber',row.university_registration_number),
+              val('rollNumber',row.roll_number),
+              name,email,phone,val('alternatePhone',row.alternate_phone),
+              profilePhoto,profilePhoto,
+              val('dateOfBirth',row.date_of_birth) || null,
+              gender,val('bloodGroup',row.blood_group),
+              val('nationality',row.nationality || 'Indian'),category,address,
+              val('city',row.city),val('district',row.district),
+              val('state',row.state || 'Odisha'),val('pincode',row.pincode),
+              val('fatherName',row.father_name),val('motherName',row.mother_name),
+              val('guardianName',row.guardian_name),val('guardianPhone',row.guardian_phone),
+              val('guardianEmail',row.guardian_email),val('guardianOccupation',row.guardian_occupation),
+              program,branch,departmentId,programId,branchId,
+              val('university',row.university),
+              admissionYear,batch,val('admissionDate',row.admission_date) || null,
+              semester,val('section',row.section || 'A'),status,status,
+              val('identityDocument',row.identity_document),
+              val('admissionDocument',row.admission_document),
+              u.userId,now,row.id
+            ),
+          env.DB.prepare(
+            'UPDATE d1_user SET name=?,email=?,updated_at=? WHERE id=?'
+          ).bind(name,email,now,row.user_id)
+        ]);
+
+        const fresh = await env.DB.prepare(
+          'SELECT * FROM d1_student WHERE id=?'
+        ).bind(row.id).first();
+        return jsonResponse({
+          success:true,message:'Student updated successfully.',
+          student:studentSafe(fresh)
+        },200,corsHeaders);
+      }
+
       if(studentIdMatch && request.method==='GET') { const u=await verifyAuthToken(request.headers.get('Authorization'),env);if(!u)return jsonResponse({success:false,message:'Unauthorized.'},401,corsHeaders);if(!isPortalAdmin(u))return jsonResponse({success:false,message:'Owner/Admin authorization required.'},403,corsHeaders);const r=await env.DB.prepare('SELECT * FROM d1_student WHERE id=? OR upper(student_id)=upper(?) OR admission_number=? OR roll_number=? LIMIT 1').bind(studentIdMatch[1],studentIdMatch[1],studentIdMatch[1],studentIdMatch[1]).first();return r?jsonResponse({success:true,student:studentSafe(r)},200,corsHeaders):jsonResponse({success:false,message:'Student not found.'},404,corsHeaders); }
       if(path==='/api/students/me/backlogs' || path==='/api/backlogs' || path.startsWith('/api/backlogs/')) {
         const u=await verifyAuthToken(request.headers.get('Authorization'),env);if(!u)return jsonResponse({success:false,message:'Unauthorized.'},401,corsHeaders);
@@ -1117,6 +1336,437 @@ export default {
 
         const { results } = await env.DB.prepare(query).bind(...params).all();
         return jsonResponse({ success: true, tickets: results || [] }, 200, corsHeaders);
+      }
+
+
+
+      // Faculty: canonical D1 persistence.
+      if (path === '/api/faculty' || path.startsWith('/api/faculty/')) {
+        const u = await verifyAuthToken(request.headers.get('Authorization'), env);
+        if (!u) return jsonResponse({success:false,message:'Unauthorized.'},401,corsHeaders);
+        if (!isPortalAdmin(u)) return jsonResponse({success:false,message:'Owner/Admin authorization required.'},403,corsHeaders);
+        const parseFacultyJson = (v, fallback) => {
+          if (v == null || v === '') return fallback;
+          try { return JSON.parse(v); } catch { return v; }
+        };
+        const facultySafe = r => r ? ({
+          id:r.id, _id:r.id, userId:r.user_id, facultyId:r.faculty_id,
+          employeeId:r.employee_id, name:r.name, profilePhoto:r.profile_photo,
+          dateOfBirth:r.date_of_birth, gender:r.gender, bloodGroup:r.blood_group,
+          nationality:r.nationality, email:r.email, phone:r.phone,
+          alternatePhone:r.alternate_phone, address:parseFacultyJson(r.address,''),
+          city:r.city, district:r.district, state:r.state, pincode:r.pincode,
+          designation:r.designation, department:r.department, branch:r.branch,
+          programId:r.program_id, departmentId:r.department_id, branchId:r.branch_id,
+          semesterId:r.semester_id, qualification:r.qualification,
+          specialization:r.specialization, experience:r.experience,
+          previousInstitution:r.previous_institution, joiningDate:r.joining_date,
+          employmentType:r.employment_type, facultyType:r.faculty_type,
+          teachingPrograms:parseFacultyJson(r.teaching_programs,[]),
+          teachingBranches:parseFacultyJson(r.teaching_branches,[]),
+          academicYear:r.academic_year, assignedSubjects:parseFacultyJson(r.assigned_subjects,[]),
+          assignedClasses:parseFacultyJson(r.assigned_classes,[]), status:r.status,
+          createdAt:r.created_at, updatedAt:r.updated_at
+        }) : null;
+        const facultyMatch = path.match(/^\/api\/faculty\/([^/]+)(?:\/(status|reset-password))?$/);
+        if (path === '/api/faculty/stats' && request.method === 'GET') {
+          const stats = await env.DB.prepare("SELECT count(*) total, sum(CASE WHEN status='ACTIVE' THEN 1 ELSE 0 END) active, sum(CASE WHEN status='INACTIVE' THEN 1 ELSE 0 END) inactive, sum(CASE WHEN status='SUSPENDED' THEN 1 ELSE 0 END) suspended FROM d1_faculty").first();
+          return jsonResponse({success:true,stats:{total:stats?.total||0,active:stats?.active||0,inactive:stats?.inactive||0,suspended:stats?.suspended||0}},200,corsHeaders);
+        }
+        if (path === '/api/faculty' && request.method === 'GET') {
+          const q=url.searchParams, page=Math.max(1,Number(q.get('page')||1)||1), limit=Math.min(100,Math.max(1,Number(q.get('limit')||50)||50)), where=[], args=[];
+          const filters=[['department','department'],['branch','branch'],['designation','designation'],['employmentType','employment_type'],['facultyType','faculty_type'],['status','status'],['academicYear','academic_year']];
+          for (const [key,col] of filters) if(q.get(key)){where.push(`${col}=?`);args.push(q.get(key));}
+          if(q.get('search')){where.push('(lower(name) LIKE ? OR lower(email) LIKE ? OR upper(faculty_id) LIKE ? OR lower(employee_id) LIKE ?)');const v='%'+q.get('search').trim().toLowerCase()+'%';args.push(v,v,v,v);}
+          const clause=where.length?' WHERE '+where.join(' AND '):'';
+          const total=(await env.DB.prepare(`SELECT count(*) n FROM d1_faculty${clause}`).bind(...args).first())?.n||0;
+          const rows=await env.DB.prepare(`SELECT * FROM d1_faculty${clause} ORDER BY created_at DESC LIMIT ? OFFSET ?`).bind(...args,limit,(page-1)*limit).all();
+          return jsonResponse({success:true,faculty:(rows.results||[]).map(facultySafe),total,page,totalPages:Math.ceil(total/limit)||1},200,corsHeaders);
+        }
+        if (path === '/api/faculty' && request.method === 'POST') {
+          const b=await request.json(), name=String(b.name||'').trim(), email=String(b.email||'').trim().toLowerCase(), phone=String(b.phone||'').trim(), designation=String(b.designation||'').trim(), department=String(b.department||'').trim(), qualification=String(b.qualification||'').trim();
+          if(!name||name.length>120||!/^\S+@\S+\.\S+$/.test(email)||!phone||!designation||!department||!qualification) return jsonResponse({success:false,message:'Name, valid email, phone, designation, department and qualification are required.'},400,corsHeaders);
+          const duplicate=await env.DB.prepare('SELECT id FROM d1_user WHERE lower(email)=?').bind(email).first();
+          if(duplicate) return jsonResponse({success:false,message:'An account with this email already exists.'},409,corsHeaders);
+          const departmentRow = b.departmentId
+            ? await env.DB.prepare('SELECT id,name FROM d1_department WHERE id=? OR department_id=? LIMIT 1').bind(String(b.departmentId),String(b.departmentId)).first()
+            : null;
+          if (b.departmentId && (!departmentRow || departmentRow.name !== department)) {
+            return jsonResponse({success:false,message:'Selected department is invalid or does not match its name.'},400,corsHeaders);
+          }
+          const now=new Date().toISOString(), uid=crypto.randomUUID(), fid=crypto.randomUUID(), facultyId=String(b.facultyId||`KISTFAC${new Date().getFullYear()}${crypto.randomUUID().slice(0,6).toUpperCase()}`).trim().toUpperCase(), temporaryPassword=String(b.password||`Kist@${crypto.randomUUID()}`);
+          if(temporaryPassword.length<8||temporaryPassword.length>128) return jsonResponse({success:false,message:'Password must contain 8–128 characters.'},400,corsHeaders);
+          const old=await env.DB.prepare('SELECT id FROM d1_faculty WHERE upper(faculty_id)=upper(?) OR lower(email)=?').bind(facultyId,email).first();
+          if(old) return jsonResponse({success:false,message:'Faculty ID or email already exists.'},409,corsHeaders);
+          const hash=await bcrypt.hash(temporaryPassword,12);
+          const data={id:fid,user_id:uid,faculty_id:facultyId,employee_id:String(b.employeeId||''),name,profile_photo:String(b.profilePhoto||''),date_of_birth:b.dateOfBirth||null,gender:String(b.gender||'MALE').toUpperCase(),blood_group:String(b.bloodGroup||''),nationality:String(b.nationality||'Indian'),email,phone,alternate_phone:String(b.alternatePhone||''),address:JSON.stringify(String(b.address||'')),city:String(b.city||''),district:String(b.district||''),state:String(b.state||'Odisha'),pincode:String(b.pincode||''),designation,department,department_id:departmentRow ? departmentRow.id : null,branch:String(b.branch||''),qualification,specialization:String(b.specialization||''),experience:String(b.experience||''),previous_institution:String(b.previousInstitution||''),joining_date:b.joiningDate||null,employment_type:String(b.employmentType||'Full Time'),faculty_type:String(b.facultyType||'Teaching Faculty'),teaching_programs:JSON.stringify(Array.isArray(b.teachingPrograms)?b.teachingPrograms:[]),teaching_branches:JSON.stringify(Array.isArray(b.teachingBranches)?b.teachingBranches:[]),academic_year:String(b.academicYear||'2026-2027'),status:String(b.status||'ACTIVE').toUpperCase(),created_by:u.userId,updated_by:u.userId,created_at:now,updated_at:now};
+          if(!['MALE','FEMALE','OTHER'].includes(data.gender)||!['ACTIVE','INACTIVE','SUSPENDED','RETIRED','RESIGNED'].includes(data.status)) return jsonResponse({success:false,message:'Invalid faculty gender or status.'},400,corsHeaders);
+          const cols=Object.keys(data);
+          await env.DB.batch([
+            env.DB.prepare("INSERT INTO d1_user (id,user_id,name,email,password_hash,role,status,must_change_password,created_at,updated_at) VALUES (?,?,?,?,?,'TEACHER',?,1,?,?)").bind(uid,facultyId,name,email,hash,data.status,now,now),
+            env.DB.prepare(`INSERT INTO d1_faculty (${cols.join(',')}) VALUES (${cols.map(()=>'?').join(',')})`).bind(...Object.values(data))
+          ]);
+          const fresh=await env.DB.prepare('SELECT * FROM d1_faculty WHERE id=?').bind(fid).first();
+          return jsonResponse({success:true,message:'Faculty account and profile created.',account:{facultyId,email,temporaryPassword},faculty:facultySafe(fresh),credentials:{userId:facultyId,mustChangePassword:true}},201,corsHeaders);
+        }
+        if (facultyMatch) {
+          const key=decodeURIComponent(facultyMatch[1]), action=facultyMatch[2];
+          const row=await env.DB.prepare('SELECT * FROM d1_faculty WHERE id=? OR upper(faculty_id)=upper(?) LIMIT 1').bind(key,key).first();
+          if(!row) return jsonResponse({success:false,message:'Faculty not found.'},404,corsHeaders);
+          if(action==='status' && request.method==='PATCH') {
+            const b=await request.json(), status=String(b.status||'').toUpperCase();
+            if(!['ACTIVE','INACTIVE','SUSPENDED','RETIRED','RESIGNED'].includes(status)) return jsonResponse({success:false,message:'Invalid faculty status.'},400,corsHeaders);
+            const now=new Date().toISOString();
+            await env.DB.batch([
+              env.DB.prepare('UPDATE d1_faculty SET status=?,updated_by=?,updated_at=? WHERE id=?').bind(status,u.userId,now,row.id),
+              env.DB.prepare('UPDATE d1_user SET status=?,updated_at=? WHERE id=?').bind(status,now,row.user_id)
+            ]);
+            return jsonResponse({success:true,message:'Faculty status updated.'},200,corsHeaders);
+          }
+          if(action==='reset-password' && request.method==='POST') {
+            const b=await request.json(), temporaryPassword=String(b.password||`Kist@${crypto.randomUUID()}`);
+            if(temporaryPassword.length<8||temporaryPassword.length>128) return jsonResponse({success:false,message:'Password must contain 8–128 characters.'},400,corsHeaders);
+            const hash=await bcrypt.hash(temporaryPassword,12), now=new Date().toISOString();
+            await env.DB.prepare('UPDATE d1_user SET password_hash=?,must_change_password=1,updated_at=? WHERE id=?').bind(hash,now,row.user_id).run();
+            return jsonResponse({success:true,message:'Faculty password reset successfully.',temporaryPassword},200,corsHeaders);
+          }
+          if(request.method==='GET') return jsonResponse({success:true,faculty:facultySafe(row)},200,corsHeaders);
+          if(request.method==='PUT') {
+            const b=await request.json(), email=String(b.email===undefined?row.email:b.email).trim().toLowerCase(), name=String(b.name===undefined?row.name:b.name).trim(), phone=String(b.phone===undefined?row.phone:b.phone).trim();
+            if(!name||!/^\S+@\S+\.\S+$/.test(email)||!phone) return jsonResponse({success:false,message:'Valid name, email and phone are required.'},400,corsHeaders);
+            const duplicate=await env.DB.prepare('SELECT id FROM d1_user WHERE lower(email)=? AND id<>?').bind(email,row.user_id).first();
+            if(duplicate) return jsonResponse({success:false,message:'Another account already uses this email.'},409,corsHeaders);
+            const nextDepartment = String(b.department===undefined?row.department:b.department).trim();
+            const departmentRow = b.departmentId
+              ? await env.DB.prepare('SELECT id,name FROM d1_department WHERE id=? OR department_id=? LIMIT 1').bind(String(b.departmentId),String(b.departmentId)).first()
+              : null;
+            if (b.departmentId && (!departmentRow || departmentRow.name !== nextDepartment)) {
+              return jsonResponse({success:false,message:'Selected department is invalid or does not match its name.'},400,corsHeaders);
+            }
+            const departmentId = b.departmentId ? departmentRow.id : (nextDepartment === row.department ? row.department_id : null);
+            const fields={name,email,phone,employee_id:b.employeeId??row.employee_id,profile_photo:b.profilePhoto??row.profile_photo,date_of_birth:b.dateOfBirth===undefined?row.date_of_birth:(b.dateOfBirth||null),gender:String(b.gender??row.gender).toUpperCase(),blood_group:b.bloodGroup??row.blood_group,nationality:b.nationality??row.nationality,alternate_phone:b.alternatePhone??row.alternate_phone,address:JSON.stringify(String(b.address===undefined?parseFacultyJson(row.address,''):b.address)),city:b.city??row.city,district:b.district??row.district,state:b.state??row.state,pincode:b.pincode??row.pincode,designation:b.designation??row.designation,department:nextDepartment,department_id:departmentId,branch:b.branch??row.branch,qualification:b.qualification??row.qualification,specialization:b.specialization??row.specialization,experience:b.experience??row.experience,previous_institution:b.previousInstitution??row.previous_institution,joining_date:b.joiningDate===undefined?row.joining_date:(b.joiningDate||null),employment_type:b.employmentType??row.employment_type,faculty_type:b.facultyType??row.faculty_type,teaching_programs:JSON.stringify(Array.isArray(b.teachingPrograms)?b.teachingPrograms:parseFacultyJson(row.teaching_programs,[])),teaching_branches:JSON.stringify(Array.isArray(b.teachingBranches)?b.teachingBranches:parseFacultyJson(row.teaching_branches,[])),academic_year:b.academicYear??row.academic_year,status:String(b.status??row.status).toUpperCase(),updated_by:u.userId,updated_at:new Date().toISOString()};
+            if(!['MALE','FEMALE','OTHER'].includes(fields.gender)||!['ACTIVE','INACTIVE','SUSPENDED','RETIRED','RESIGNED'].includes(fields.status)) return jsonResponse({success:false,message:'Invalid faculty gender or status.'},400,corsHeaders);
+            const sets=Object.keys(fields).map(k=>`${k}=?`);
+            await env.DB.batch([
+              env.DB.prepare(`UPDATE d1_faculty SET ${sets.join(',')} WHERE id=?`).bind(...Object.values(fields),row.id),
+              env.DB.prepare('UPDATE d1_user SET name=?,email=?,status=?,updated_at=? WHERE id=?').bind(name,email,fields.status,fields.updated_at,row.user_id)
+            ]);
+            const fresh=await env.DB.prepare('SELECT * FROM d1_faculty WHERE id=?').bind(row.id).first();
+            return jsonResponse({success:true,message:'Faculty profile updated.',faculty:facultySafe(fresh)},200,corsHeaders);
+          }
+        }
+      }
+
+      // Events: D1 persistence and student/teacher registrations.
+      if (
+        path === '/api/events' ||
+        path === '/api/events/stats' ||
+        path === '/api/events/registrations/me' ||
+        /^\/api\/events\/[^/]+\/registrations$/.test(path) ||
+        /^\/api\/events\/[^/]+\/register$/.test(path) ||
+        /^\/api\/events\/registrations\/[^/]+\/cancel$/.test(path)
+      ) {
+        const u = await verifyAuthToken(request.headers.get('Authorization'), env);
+        if (!u) return jsonResponse({success:false,message:'Unauthorized.'},401,corsHeaders);
+
+        const registerMatch = path.match(/^\/api\/events\/([^/]+)\/register$/);
+        const cancelMatch = path.match(/^\/api\/events\/registrations\/([^/]+)\/cancel$/);
+        const adminRegistrationsMatch = path.match(/^\/api\/events\/([^/]+)\/registrations$/);
+
+        // Student/Teacher: register for an event.
+        if (registerMatch && request.method === 'POST') {
+          if (!['STUDENT','TEACHER'].includes(u.role)) {
+            return jsonResponse({success:false,message:'Only students and teachers can register for events.'},403,corsHeaders);
+          }
+
+          const eventId = decodeURIComponent(registerMatch[1]);
+          const existing = await env.DB.prepare(
+            "SELECT registration_id,status FROM d1_event_registration WHERE event_id=? AND user_id=?"
+          ).bind(eventId,u.userId).first();
+
+          if (existing && existing.status === 'REGISTERED') {
+            return jsonResponse({success:false,message:'You are already registered for this event.',registrationId:existing.registration_id},409,corsHeaders);
+          }
+
+          const event = await env.DB.prepare(
+            'SELECT event_id,status,registration_deadline,capacity,registered_count FROM d1_campus_event WHERE event_id=?'
+          ).bind(eventId).first();
+
+          if (!event) return jsonResponse({success:false,message:'Event not found.'},404,corsHeaders);
+          if (event.status !== 'UPCOMING') return jsonResponse({success:false,message:'Registration is not open for this event.'},409,corsHeaders);
+          if (String(event.registration_deadline || '').slice(0,10) < new Date().toISOString().slice(0,10)) {
+            return jsonResponse({success:false,message:'The registration deadline has passed.'},409,corsHeaders);
+          }
+          if (Number(event.registered_count || 0) >= Number(event.capacity || 0)) {
+            return jsonResponse({success:false,message:'This event is full.'},409,corsHeaders);
+          }
+
+          const profile = u.role === 'STUDENT'
+            ? await env.DB.prepare('SELECT id FROM d1_student WHERE user_id=?').bind(u.userId).first()
+            : await env.DB.prepare('SELECT id FROM d1_faculty WHERE user_id=?').bind(u.userId).first();
+
+          if (!profile?.id) {
+            return jsonResponse({
+              success:false,
+              message:'Your student/faculty profile is not available. Contact the administration.'
+            },403,corsHeaders);
+          }
+
+          const id = crypto.randomUUID();
+          const registrationId = 'KISTREG' + crypto.randomUUID().slice(0,10).toUpperCase();
+          const now = new Date().toISOString();
+
+          const results = await env.DB.batch([
+            env.DB.prepare(`
+              INSERT INTO d1_event_registration
+                (id,registration_id,event_id,user_id,student_id,faculty_id,role,status,registered_at,created_at,updated_at)
+              SELECT ?,?,?,?,?,?,?,'REGISTERED',?,?,?
+              FROM d1_campus_event e
+              WHERE e.event_id=?
+                AND e.status='UPCOMING'
+                AND date(e.registration_deadline)>=date('now')
+                AND COALESCE(e.registered_count,0)<COALESCE(e.capacity,0)
+              ON CONFLICT(event_id,user_id) DO UPDATE SET
+                registration_id=excluded.registration_id,
+                status='REGISTERED',
+                registered_at=excluded.registered_at,
+                updated_at=excluded.updated_at
+              WHERE d1_event_registration.status<>'REGISTERED'
+                AND EXISTS (
+                  SELECT 1 FROM d1_campus_event e2
+                  WHERE e2.event_id=excluded.event_id
+                    AND e2.status='UPCOMING'
+                    AND date(e2.registration_deadline)>=date('now')
+                    AND COALESCE(e2.registered_count,0)<COALESCE(e2.capacity,0)
+                )
+            `).bind(
+              id,registrationId,eventId,u.userId,
+              u.role==='STUDENT' ? (profile?.id || null) : null,
+              u.role==='TEACHER' ? (profile?.id || null) : null,
+              u.role,now,now,now,eventId
+            ),
+            env.DB.prepare(`
+              UPDATE d1_campus_event
+              SET registered_count=COALESCE(registered_count,0)+1,
+                  updated_at=?
+              WHERE event_id=?
+                AND EXISTS (
+                  SELECT 1 FROM d1_event_registration
+                  WHERE event_id=? AND user_id=?
+                    AND registration_id=? AND registered_at=?
+                )
+            `).bind(now,eventId,eventId,u.userId,registrationId,now)
+          ]);
+
+          const inserted = Number(results?.[0]?.meta?.changes || 0);
+          if (!inserted) {
+            const latest = await env.DB.prepare(
+              'SELECT registration_id,status FROM d1_event_registration WHERE event_id=? AND user_id=?'
+            ).bind(eventId,u.userId).first();
+            const latestEvent = await env.DB.prepare(
+              'SELECT status,registration_deadline,capacity,registered_count FROM d1_campus_event WHERE event_id=?'
+            ).bind(eventId).first();
+
+            if (latest?.status === 'REGISTERED') {
+              return jsonResponse({success:false,message:'You are already registered for this event.',registrationId:latest.registration_id},409,corsHeaders);
+            }
+            if (!latestEvent) return jsonResponse({success:false,message:'Event not found.'},404,corsHeaders);
+            if (Number(latestEvent.registered_count || 0) >= Number(latestEvent.capacity || 0)) {
+              return jsonResponse({success:false,message:'This event is full.'},409,corsHeaders);
+            }
+            return jsonResponse({success:false,message:'Event registration is closed or unavailable.'},409,corsHeaders);
+          }
+
+          return jsonResponse({
+            success:true,
+            message:'Event registration successful.',
+            data:{registration:{registrationId,eventId,status:'REGISTERED',registeredAt:now}},
+            registration:{registrationId,eventId,status:'REGISTERED',registeredAt:now}
+          },201,corsHeaders);
+        }
+
+        // Student/Teacher: own registration history.
+        if (path === '/api/events/registrations/me' && request.method === 'GET') {
+          if (!['STUDENT','TEACHER'].includes(u.role)) {
+            return jsonResponse({success:false,message:'Only students and teachers can view personal registrations.'},403,corsHeaders);
+          }
+
+          const r = await env.DB.prepare(`
+            SELECT
+              reg.registration_id AS registrationId,
+              reg.status,
+              reg.role,
+              reg.registered_at AS registeredAt,
+              e.event_id AS eventId,
+              e.title,
+              e.venue,
+              e.start_date AS startDate,
+              e.end_date AS endDate,
+              e.category,
+              e.organizer
+            FROM d1_event_registration reg
+            LEFT JOIN d1_campus_event e ON e.event_id=reg.event_id
+            WHERE reg.user_id=?
+            ORDER BY reg.created_at DESC
+          `).bind(u.userId).all();
+
+          const data = (r.results || []).map(row => ({
+            registrationId:row.registrationId,
+            status:row.status,
+            role:row.role,
+            registeredAt:row.registeredAt,
+            event:{
+              eventId:row.eventId,
+              title:row.title || 'Event unavailable',
+              venue:row.venue || '',
+              startDate:row.startDate || '',
+              endDate:row.endDate || '',
+              category:row.category || '',
+              organizer:row.organizer || ''
+            }
+          }));
+
+          return jsonResponse({success:true,data,registrations:data},200,corsHeaders);
+        }
+
+        // Student/Teacher: cancel only their own active registration.
+        if (cancelMatch && request.method === 'PATCH') {
+          if (!['STUDENT','TEACHER'].includes(u.role)) {
+            return jsonResponse({success:false,message:'Only students and teachers can cancel registrations.'},403,corsHeaders);
+          }
+
+          const registrationId = decodeURIComponent(cancelMatch[1]);
+          const current = await env.DB.prepare(
+            "SELECT event_id,status FROM d1_event_registration WHERE registration_id=? AND user_id=?"
+          ).bind(registrationId,u.userId).first();
+
+          if (!current) return jsonResponse({success:false,message:'Registration not found.'},404,corsHeaders);
+          if (current.status !== 'REGISTERED') {
+            return jsonResponse({success:false,message:'This registration is already cancelled.'},409,corsHeaders);
+          }
+
+          const now = new Date().toISOString();
+          const results = await env.DB.batch([
+            env.DB.prepare(`
+              UPDATE d1_event_registration
+              SET status='CANCELLED',updated_at=?
+              WHERE registration_id=? AND user_id=? AND status='REGISTERED'
+            `).bind(now,registrationId,u.userId),
+            env.DB.prepare(`
+              UPDATE d1_campus_event
+              SET registered_count=MAX(0,COALESCE(registered_count,0)-1),
+                  updated_at=?
+              WHERE event_id=?
+                AND changes()>0
+            `).bind(now,current.event_id)
+          ]);
+
+          if (!Number(results?.[0]?.meta?.changes || 0)) {
+            return jsonResponse({success:false,message:'Registration was already cancelled or changed.'},409,corsHeaders);
+          }
+
+          return jsonResponse({success:true,message:'Event registration cancelled successfully.'},200,corsHeaders);
+        }
+
+        // Admin-only event management and registration list.
+        const adminOnly = path === '/api/events/stats' ||
+          request.method === 'POST' ||
+          Boolean(adminRegistrationsMatch);
+
+        if (adminOnly && !['OWNER','ADMIN'].includes(u.role)) {
+          return jsonResponse({success:false,message:'Owner/Admin authorization required.'},403,corsHeaders);
+        }
+        if (!adminOnly && !['OWNER','ADMIN','STUDENT','TEACHER'].includes(u.role)) {
+          return jsonResponse({success:false,message:'Forbidden.'},403,corsHeaders);
+        }
+
+        if (adminRegistrationsMatch && request.method === 'GET') {
+          const eventId = decodeURIComponent(adminRegistrationsMatch[1]);
+          const r = await env.DB.prepare(`
+            SELECT
+              reg.registration_id AS registrationId,
+              COALESCE(st.name,fc.name,usr.name,'Unknown') AS name,
+              COALESCE(st.email,fc.email,usr.email,'') AS email,
+              reg.role,reg.status,reg.registered_at AS registeredAt
+            FROM d1_event_registration reg
+            LEFT JOIN d1_student st ON st.user_id=reg.user_id
+            LEFT JOIN d1_faculty fc ON fc.user_id=reg.user_id
+            LEFT JOIN d1_user usr ON usr.id=reg.user_id
+            WHERE reg.event_id=?
+            ORDER BY reg.created_at DESC
+          `).bind(eventId).all();
+          return jsonResponse({success:true,data:r.results || []},200,corsHeaders);
+        }
+
+        if (path === '/api/events/stats' && request.method === 'GET') {
+          const r = await env.DB.prepare(`
+            SELECT COUNT(*) totalEvents,
+              SUM(CASE WHEN status='UPCOMING' THEN 1 ELSE 0 END) upcomingEvents,
+              SUM(registered_count) totalRegistrations,
+              SUM(CASE WHEN status='COMPLETED' THEN 1 ELSE 0 END) completedEvents
+            FROM d1_campus_event
+          `).first();
+          return jsonResponse({success:true,data:r || {}},200,corsHeaders);
+        }
+
+        if (path === '/api/events' && request.method === 'GET') {
+          const r = await env.DB.prepare(`
+            SELECT e.*,
+              CASE WHEN reg.id IS NULL THEN 0 ELSE 1 END AS is_registered,
+              reg.registration_id AS my_registration_id
+            FROM d1_campus_event e
+            LEFT JOIN d1_event_registration reg
+              ON reg.event_id=e.event_id
+              AND reg.user_id=?
+              AND reg.status='REGISTERED'
+            ORDER BY e.start_date DESC
+          `).bind(u.userId).all();
+
+          const data = (r.results || []).map(e => ({
+            id:e.id,eventId:e.event_id,title:e.title,description:e.description,
+            category:e.category,organizer:e.organizer,venue:e.venue,
+            startDate:e.start_date,endDate:e.end_date,
+            registrationDeadline:e.registration_deadline,
+            capacity:e.capacity,registeredCount:e.registered_count,
+            isFull:Number(e.registered_count || 0)>=Number(e.capacity || 0),
+            isRegistered:Boolean(e.is_registered),
+            registrationId:e.my_registration_id || null,
+            image:e.image,status:e.status
+          }));
+          return jsonResponse({success:true,data},200,corsHeaders);
+        }
+
+        if (path === '/api/events' && request.method === 'POST') {
+          const b = await request.json();
+          const title = String(b.title || '').trim();
+          const venue = String(b.venue || '').trim();
+          const start = String(b.startDate || '').trim();
+          if (!title || !venue || !start) {
+            return jsonResponse({success:false,message:'Title, venue and start date are required.'},400,corsHeaders);
+          }
+
+          const id = crypto.randomUUID();
+          const eventId = 'KISTEVT' + crypto.randomUUID().slice(0,8).toUpperCase();
+          const end = String(b.endDate || start);
+          const deadline = String(b.registrationDeadline || start);
+          const capacity = Math.max(1,Number.parseInt(b.capacity,10) || 100);
+
+          await env.DB.prepare(`
+            INSERT INTO d1_campus_event
+              (id,event_id,title,description,category,organizer,venue,start_date,end_date,
+               registration_deadline,capacity,registered_count,image,status,created_by,created_at,updated_at)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,0,?,?,?,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)
+          `).bind(
+            id,eventId,title,String(b.description||''),String(b.category||'TECHNICAL'),
+            String(b.organizer||'KIST College'),venue,start,end,deadline,capacity,
+            String(b.image||''),'UPCOMING',u.userId
+          ).run();
+
+          const saved = await env.DB.prepare(
+            'SELECT * FROM d1_campus_event WHERE id=?'
+          ).bind(id).first();
+          return jsonResponse({success:true,message:'Event saved successfully.',event:saved},201,corsHeaders);
+        }
       }
 
       return jsonResponse({ success: false, error: 'API Endpoint Not Found', path }, 404, corsHeaders);

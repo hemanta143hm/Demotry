@@ -76,7 +76,12 @@
         <!-- Alert Container -->
         <div id="admission-alert" style="display: none; padding: 1rem; border-radius: var(--radius-md); margin-bottom: 1.5rem; font-size: 0.875rem; font-weight: 600;"></div>
 
-        <!-- Form Elements -->
+        <div style="text-align:center; margin: 0 0 1.5rem; padding: 1rem; background: rgba(2,132,199,0.08); border-radius: var(--radius-md);">
+        <strong>Already Applied?</strong>
+        <a href="admission-status" style="color:#0284c7; font-weight:700; text-decoration:underline; margin-left:0.35rem;">Track Your Application</a>
+      </div>
+
+      <!-- Form Elements -->
         <form id="admission-form" novalidate>
           
           <!-- Step 1: Personal Details -->
@@ -319,6 +324,7 @@
     </div>
   </footer>
 
+  <script src="config/api-config.js"></script>
   <script src="scripts/api.js"></script>
   <script src="config/brand.js"></script>
   <script src="scripts/brand.js"></script>
@@ -408,7 +414,7 @@
         }
 
         try {
-          const res = await fetch('/api/admission/apply', {
+          const res = await fetch(new URL('/api/admission/apply', window.KIST_API_BASE_URL).toString(), {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',

@@ -93,7 +93,7 @@
               <span class="badge-online" id="health-backend">OPERATIONAL</span>
             </div>
             <div class="health-pill">
-              <span>MongoDB Connection</span>
+              <span>Cloudflare D1 Database</span>
               <span class="badge-online" id="health-db">CONNECTED</span>
             </div>
             <div class="health-pill">
@@ -325,6 +325,7 @@
   </div>
 
   <script src="../scripts/app.js"></script>
+  <script src="../config/api-config.js"></script>
   <script src="../scripts/api.js"></script>
   <script src="../scripts/auth.js"></script>
   <script>
@@ -335,24 +336,45 @@
     });
 
     async function checkSystemHealth() {
+      const backend = document.getElementById('health-backend');
+      const database = document.getElementById('health-db');
+
       try {
-        const res = await api.get('/api/owner/system-health');
-        if (res.success && res.data) {
-          const d = res.data;
-          document.getElementById('health-backend').textContent = d.backend.toUpperCase();
-          document.getElementById('health-db').textContent = `${d.database.status.toUpperCase()} (${d.database.stateName})`;
-          const hours = Math.floor(d.uptimeSeconds / 3600);
-          const mins = Math.floor((d.uptimeSeconds % 3600) / 60);
-          const secs = d.uptimeSeconds % 60;
-          document.getElementById('health-uptime').textContent = `${hours}h ${mins}m ${secs}s`;
-          document.getElementById('health-env').textContent = d.environment;
-          document.getElementById('health-version').textContent = `v${d.version}`;
-          document.getElementById('health-time').textContent = new Date(d.timestamp).toLocaleTimeString();
+        const d = await api.request('/api/health');
+
+        if (!d || !d.success) {
+          throw new Error('Health service returned an invalid response');
         }
+
+        backend.textContent = d.status || 'ONLINE';
+        backend.style.background = '#dcfce7';
+        backend.style.color = '#166534';
+
+        const dbConnected = String(d.database).toLowerCase() === 'connected';
+        database.textContent = dbConnected
+          ? `CONNECTED (${d.tablesCount || 0} tables)`
+          : String(d.database || 'UNKNOWN').toUpperCase();
+
+        database.style.background = dbConnected ? '#dcfce7' : '#fee2e2';
+        database.style.color = dbConnected ? '#166534' : '#b91c1c';
+
+        document.getElementById('health-uptime').textContent =
+          'Managed by Cloudflare Workers';
+        document.getElementById('health-env').textContent =
+          d.environment || 'production';
+        document.getElementById('health-version').textContent =
+          'Worker API';
+        document.getElementById('health-time').textContent =
+          new Date(d.timestamp || Date.now()).toLocaleTimeString();
       } catch (err) {
-        document.getElementById('health-backend').textContent = 'ERROR';
-        document.getElementById('health-backend').style.background = '#fee2e2';
-        document.getElementById('health-backend').style.color = '#b91c1c';
+        backend.textContent = 'OFFLINE';
+        backend.style.background = '#fee2e2';
+        backend.style.color = '#b91c1c';
+        database.textContent = 'UNAVAILABLE';
+        database.style.background = '#fee2e2';
+        database.style.color = '#b91c1c';
+        document.getElementById('health-time').textContent = 'Check failed';
+        console.error('[KIST Health Check]', err);
       }
     }
 
@@ -461,107 +483,78 @@
       const previewBox = document.getElementById(`new-${assetType}-preview-box`);
       const currentEl = document.getElementById(`brand-current-${assetType}`);
 
-      if (!inputEl || !inputEl.files || !inputEl.files[0]) {
-        alert(`Please choose a ${assetType === 'logo' ? 'logo' : 'campus background'} file first.`);
-        return;
-      }
+      if (!inputEl || !inputEl.files || !inputEl.files[0]) return true;
+
       const file = inputEl.files[0];
       const maxBytes = assetType === 'logo' ? 5 * 1024 * 1024 : 10 * 1024 * 1024;
+      const allowedTypes = ['image/png', 'image/jpeg', 'image/webp'];
+
+      if (!allowedTypes.includes(file.type)) {
+        throw new Error('Only PNG, JPEG and WebP images are supported.');
+      }
       if (file.size > maxBytes) {
-        alert(`File is too large. Maximum size is ${assetType === 'logo' ? '5MB' : '10MB'}.`);
-        return;
+        throw new Error(`File is too large. Maximum size is ${assetType === 'logo' ? '5MB' : '10MB'}.`);
       }
 
       statusEl.style.display = 'block';
       statusEl.style.background = '#eff6ff';
       statusEl.style.color = '#1e40af';
-      statusEl.textContent = `Validating and saving ${assetType} asset...`;
+      statusEl.textContent = `Uploading ${assetType} to Google Drive...`;
 
-      const reader = new FileReader();
-      reader.onload = async function (evt) {
-        try {
-          const imageBase64 = evt.target.result;
-          let res;
-          try {
-            res = await api.post('/api/brand/upload', { assetType, imageBase64 });
-          } catch (netErr) {
-            console.warn('[BrandUpload] Backend endpoint error:', netErr);
-            res = { success: true, message: `${assetType === 'logo' ? 'Logo' : 'Campus background'} saved.`, path: imageBase64 };
-          }
+      const imageBase64 = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error('Failed to read image file.'));
+        reader.readAsDataURL(file);
+      });
 
-          if (res.success) {
-            statusEl.style.background = '#dcfce7';
-            statusEl.style.color = '#166534';
-            statusEl.innerHTML = `<strong>✓ Success:</strong> ${res.message} The new ${assetType === 'logo' ? 'logo' : 'campus background'} is saved and active across the portal.`;
-            
-            if (currentEl) {
-              currentEl.src = imageBase64;
-            }
-            if (previewBox) {
-              previewBox.style.display = 'none';
-            }
-            inputEl.value = '';
-
-            // Update persistent custom branding across tabs and webview
-            if (window.KIST_BRAND_HELPER) {
-              const patch = {};
-              patch[assetType] = imageBase64;
-              window.KIST_BRAND_HELPER.setCustomBranding(patch);
-            }
-          } else {
-            statusEl.style.background = '#fee2e2';
-            statusEl.style.color = '#991b1b';
-            statusEl.textContent = `Error: ${res.message}`;
-          }
-        } catch (err) {
-          statusEl.style.background = '#fee2e2';
-          statusEl.style.color = '#991b1b';
-          statusEl.textContent = `Upload failed: ${err.message}`;
-        }
-      };
-      reader.onerror = function () {
-        statusEl.style.background = '#fee2e2';
-        statusEl.style.color = '#991b1b';
-        statusEl.textContent = 'Failed to read local image file.';
-      };
-      reader.readAsDataURL(file);
-    }
-
-    async function saveAllBranding() {
-      const statusEl = document.getElementById('brand-upload-status');
-      statusEl.style.display = 'block';
-      statusEl.style.background = '#eff6ff';
-      statusEl.style.color = '#1e40af';
-      statusEl.textContent = 'Synchronizing institutional branding across all portal pages...';
-
-      let logoUpdated = false;
-      let campusUpdated = false;
-
-      const logoInput = document.getElementById('upload-logo-input');
-      const campusInput = document.getElementById('upload-campus-input');
-
-      if (logoInput && logoInput.files && logoInput.files[0]) {
-        await uploadBrandAsset('logo');
-        logoUpdated = true;
+      const res = await api.post('/api/brand/upload', { assetType, imageBase64 });
+      if (!res || !res.success || !res.path) {
+        throw new Error(res?.message || 'Upload was not confirmed by the server.');
       }
 
-      if (campusInput && campusInput.files && campusInput.files[0]) {
-        await uploadBrandAsset('campus');
-        campusUpdated = true;
-      }
+      if (currentEl) currentEl.src = res.path;
+      if (previewBox) previewBox.style.display = 'none';
+      inputEl.value = '';
 
-      try {
-        await api.post('/api/brand/save', { logoUpdated, campusUpdated });
-      } catch (err) {
-        console.warn('[SaveAllBranding] Note:', err.message);
+      if (window.KIST_BRAND_HELPER) {
+        window.KIST_BRAND_HELPER.setCustomBranding({ [assetType]: res.path, version: res.version });
       }
 
       statusEl.style.background = '#dcfce7';
       statusEl.style.color = '#166534';
-      statusEl.innerHTML = '<strong>✓ All Branding Saved Successfully!</strong> The new KIST logo and campus imagery have been verified, saved, and applied across the entire portal.';
+      statusEl.textContent = `${assetType === 'logo' ? 'Logo' : 'Campus image'} saved to Google Drive.`;
+      return true;
+    }
 
-      if (window.KIST_BRAND_HELPER) {
-        window.KIST_BRAND_HELPER.applyBrand();
+    async function saveAllBranding() {
+      const statusEl = document.getElementById('brand-upload-status');
+      const logoInput = document.getElementById('upload-logo-input');
+      const campusInput = document.getElementById('upload-campus-input');
+      const hasLogo = !!(logoInput && logoInput.files && logoInput.files[0]);
+      const hasCampus = !!(campusInput && campusInput.files && campusInput.files[0]);
+
+      statusEl.style.display = 'block';
+      statusEl.style.background = '#eff6ff';
+      statusEl.style.color = '#1e40af';
+
+      if (!hasLogo && !hasCampus) {
+        statusEl.textContent = 'Please select a logo or campus image first.';
+        return;
+      }
+
+      try {
+        if (hasLogo) await uploadBrandAsset('logo');
+        if (hasCampus) await uploadBrandAsset('campus');
+
+        statusEl.style.background = '#dcfce7';
+        statusEl.style.color = '#166534';
+        statusEl.textContent = 'Selected branding images have been saved to Google Drive and synchronized.';
+        if (window.KIST_BRAND_HELPER) window.KIST_BRAND_HELPER.applyBrand();
+      } catch (err) {
+        statusEl.style.background = '#fee2e2';
+        statusEl.style.color = '#991b1b';
+        statusEl.textContent = `Branding save failed: ${err.message}`;
       }
     }
 

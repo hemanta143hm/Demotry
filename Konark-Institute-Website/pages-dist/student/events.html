@@ -78,6 +78,7 @@
   </div>
 
   <script src="../scripts/app.js"></script>
+  <script src="../config/api-config.js"></script>
   <script src="../scripts/api.js"></script>
   <script src="../scripts/auth.js"></script>
   <script>
@@ -156,7 +157,7 @@
       try {
         const res = await api.get('/api/events/registrations/me');
         if (res.success && res.data) {
-          document.getElementById('reg-count').textContent = res.data.length;
+          document.getElementById('reg-count').textContent = res.data.filter(r => r.status === 'REGISTERED').length;
           if (res.data.length > 0) {
             tbody.innerHTML = res.data.map(r => `
               <tr>
@@ -167,7 +168,7 @@
                 <td>${new Date(r.registeredAt).toLocaleDateString()}</td>
                 <td><span style="background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 4px; font-weight: 600;">${r.status}</span></td>
                 <td>
-                  <button class="btn btn-sm btn-outline" style="color: #ef4444;" onclick="cancelRegistration('${r.registrationId}')">Cancel Pass</button>
+                  ${r.status === 'REGISTERED' ? `<button class="btn btn-sm btn-outline" style="color: #ef4444;" onclick="cancelRegistration('${r.registrationId}')">Cancel Pass</button>` : '<span>Cancelled</span>'}
                 </td>
               </tr>
             `).join('');

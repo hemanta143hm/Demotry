@@ -1,452 +1,248 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admissions Oversight | Owner Portal | KIST</title>
-  <link rel="stylesheet" href="../styles/style.css">
-  <link rel="stylesheet" href="../styles/components.css">
-  <link rel="stylesheet" href="../styles/responsive.css">
-  <link rel="stylesheet" href="../styles/animations.css">
-  <style>
-    .stats-grid-5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
-    .stat-card { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem; text-align: center; box-shadow: var(--shadow-sm); }
-    .stat-val { font-size: 1.75rem; font-weight: 800; color: var(--text-main); }
-    .stat-lbl { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-top: 0.25rem; }
-    .data-table { width: 100%; border-collapse: collapse; background: var(--bg-surface); border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border-color); font-size: 0.875rem; }
-    .data-table th { background: rgba(2, 132, 199, 0.05); padding: 0.75rem 1rem; text-align: left; font-weight: 700; color: var(--text-main); border-bottom: 1px solid var(--border-color); }
-    .data-table td { padding: 0.75rem 1rem; border-bottom: 1px solid var(--border-color); color: var(--text-main); }
-    .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.65); z-index: 1000; justify-content: center; align-items: center; padding: 1rem; backdrop-filter: blur(4px); }
-    .modal-overlay.active { display: flex; }
-    .modal-box { background: var(--bg-surface); border-radius: var(--radius-lg); max-width: 650px; width: 100%; padding: 1.75rem; max-height: 90vh; overflow-y: auto; border: 1px solid var(--border-color); box-shadow: var(--shadow-lg); }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admissions Management | KIST</title>
+<link rel="stylesheet" href="../styles/style.css">
+<link rel="stylesheet" href="../styles/components.css">
+<link rel="stylesheet" href="../styles/responsive.css">
+<style>
+.wrap{padding:20px;max-width:1400px;margin:auto}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+input,select,textarea{padding:10px;border:1px solid var(--border-color,#ccc);border-radius:7px;max-width:100%;background:var(--bg-surface,#fff);color:var(--text-main,#111)}
+button{padding:10px 15px;border:0;border-radius:7px;cursor:pointer;background:#0369a1;color:white}
+table{width:100%;border-collapse:collapse;min-width:850px}
+th,td{text-align:left;padding:11px;border-bottom:1px solid var(--border-color,#ddd)}
+.table-wrap{overflow:auto;background:var(--bg-surface,#fff);border:1px solid var(--border-color,#ddd);border-radius:10px}
+.modal{display:none;position:fixed;inset:0;background:#0009;z-index:999;overflow:auto;padding:15px}
+.modal.open{display:block}
+.modal-box{max-width:760px;margin:25px auto;background:var(--bg-surface,#fff);padding:22px;border-radius:12px}
+.field{margin:12px 0}
+.field label{display:block;font-weight:600;margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;box-sizing:border-box}
+.stats{display:flex;gap:12px;flex-wrap:wrap}
+.stat{padding:15px;border:1px solid var(--border-color,#ddd);border-radius:9px;min-width:115px}
+#message{padding:10px;margin:10px 0}
+</style>
 </head>
 <body>
-  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+<div class="wrap">
+  <h1>Admissions Management</h1>
+  <p><a href="dashboard.html">← Owner Dashboard</a> | <a href="../admission.html" target="_blank">Public Admission Form</a> | <a href="../admission-status.html" target="_blank">Applicant Status Page</a></p>
+  <div id="message" role="status"></div>
 
-  <div class="portal-layout">
-    <!-- Sidebar -->
-    <aside class="portal-sidebar" id="portal-sidebar">
-      <div class="sidebar-header">
-        <img data-kist-brand="logo" src="../assets/images/branding/kist-logo.png" alt="KIST Logo" class="kist-brand-logo" width="36" height="36" style="border-radius: var(--radius-sm);">
-        <div>
-          <div class="sidebar-brand-name">KIST Portal</div>
-          <div class="sidebar-brand-sub">Owner / Admin</div>
-        </div>
-      </div>
-
-      <ul class="sidebar-nav">
-        <li class="sidebar-item">
-          <a href="dashboard.html" class="sidebar-link">
-            <span class="sidebar-icon">📊</span>
-            <span>Dashboard</span>
-          </a>
-        </li>
-        <li class="sidebar-item">
-          <a href="admissions.html" class="sidebar-link active">
-            <span class="sidebar-icon">📝</span>
-            <span>Admissions</span>
-            <span class="badge badge-active" style="margin-left: auto; font-size: 0.65rem; padding: 0.15rem 0.4rem;">Phase 20.3</span>
-          </a>
-        </li>
-        <li class="sidebar-item">
-          <a href="students.html" class="sidebar-link">
-            <span class="sidebar-icon">🎓</span>
-            <span>Students</span>
-          </a>
-        </li>
-        <li class="sidebar-item">
-          <a href="faculty.html" class="sidebar-link">
-            <span class="sidebar-icon">👨‍🏫</span>
-            <span>Faculty</span>
-          </a>
-        </li>
-        <li class="sidebar-item">
-          <a href="programs.html" class="sidebar-link">
-            <span class="sidebar-icon">🏛️</span>
-            <span>Programs</span>
-          </a>
-        </li>
-        <li class="sidebar-item">
-          <a href="live-chat.html" class="sidebar-link">
-            <span class="sidebar-icon">💬</span>
-            <span>Campus Live Chat</span>
-          </a>
-        </li>
-        <li class="sidebar-item">
-          <a href="audit-logs.html" class="sidebar-link">
-            <span class="sidebar-icon">🛡️</span>
-            <span>Audit Logs</span>
-          </a>
-        </li>
-      </ul>
-    </aside>
-
-    <!-- Main Content -->
-    <div class="portal-main">
-      <header class="portal-header">
-        <div class="header-left">
-          <button class="menu-toggle" id="sidebar-toggle" aria-label="Toggle Sidebar">☰</button>
-          <h1 class="header-title">Admissions Oversight & Applications</h1>
-        </div>
-        <div class="header-actions">
-          <a href="../admission.html" target="_blank" class="btn btn-outline btn-sm kist-btn-interactive">
-            🌐 View Public Admission Form
-          </a>
-        </div>
-      </header>
-
-      <main class="portal-content">
-        <!-- Notification Alert -->
-        <div id="status-toast" style="display: none; padding: 0.75rem 1rem; border-radius: var(--radius-md); margin-bottom: 1rem; font-size: 0.875rem; font-weight: 600;"></div>
-
-        <!-- 5-Metric Quick Stats -->
-        <div class="stats-grid-5">
-          <div class="stat-card">
-            <div class="stat-val" id="stat-total">0</div>
-            <div class="stat-lbl">Total Applications</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-val" id="stat-submitted" style="color: #0284c7;">0</div>
-            <div class="stat-lbl">Submitted</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-val" id="stat-review" style="color: #d97706;">0</div>
-            <div class="stat-lbl">Under Review</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-val" id="stat-approved" style="color: #16a34a;">0</div>
-            <div class="stat-lbl">Approved</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-val" id="stat-rejected" style="color: #dc2626;">0</div>
-            <div class="stat-lbl">Rejected</div>
-          </div>
-        </div>
-
-        <!-- Filter & Search Toolbar -->
-        <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem; align-items: center; justify-content: space-between;">
-          <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
-            <input
-              type="text"
-              id="search-input"
-              placeholder="Search by Name, Email, App ID..."
-              style="padding: 0.5rem 0.85rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--bg-surface); color: var(--text-main); min-width: 260px;"
-            >
-            <select
-              id="status-filter"
-              style="padding: 0.5rem 0.85rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--bg-surface); color: var(--text-main);"
-            >
-              <option value="">All Statuses</option>
-              <option value="SUBMITTED">Submitted</option>
-              <option value="UNDER_REVIEW">Under Review</option>
-              <option value="APPROVED">Approved</option>
-              <option value="REJECTED">Rejected</option>
-            </select>
-            <button id="btn-refresh" class="btn btn-outline btn-sm kist-btn-interactive">🔄 Refresh</button>
-          </div>
-          <div style="font-size: 0.8125rem; color: var(--text-muted);" id="apps-count-label">
-            Showing 0 applications
-          </div>
-        </div>
-
-        <!-- Applications Table -->
-        <div style="overflow-x: auto; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--bg-surface);">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>App ID</th>
-                <th>Candidate</th>
-                <th>Contact</th>
-                <th>Program & Branch</th>
-                <th>Academic %</th>
-                <th>Status</th>
-                <th>Date</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="applications-tbody">
-              <tr>
-                <td colspan="8" style="text-align: center; padding: 2rem; color: var(--text-muted);">
-                  Loading admission applications...
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-      </main>
-    </div>
+  <div class="stats">
+    <div class="stat">Total <strong id="total">0</strong></div>
+    <div class="stat">Submitted <strong id="submitted">0</strong></div>
+    <div class="stat">Under Review <strong id="review">0</strong></div>
+    <div class="stat">Approved <strong id="approved">0</strong></div>
+    <div class="stat">Rejected <strong id="rejected">0</strong></div>
   </div>
 
-  <!-- Review Modal -->
-  <div class="modal-overlay" id="review-modal">
-    <div class="modal-box kist-scale-in">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem;">
-        <h3 style="font-size: 1.15rem; color: var(--text-main); margin: 0;" id="modal-app-id">Review Application</h3>
-        <button onclick="closeModal()" style="background: none; border: none; font-size: 1.25rem; cursor: pointer; color: var(--text-muted);">✕</button>
-      </div>
-
-      <div id="modal-app-details" style="font-size: 0.875rem; margin-bottom: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem;">
-        <!-- Filled dynamically -->
-      </div>
-
-      <form id="status-update-form" style="border-top: 1px solid var(--border-color); padding-top: 1rem;">
-        <input type="hidden" id="modal-app-id-hidden">
-        
-        <div class="form-group" style="margin-bottom: 1rem;">
-          <label style="display: block; font-weight: 600; font-size: 0.8125rem; margin-bottom: 0.35rem;">Application Status</label>
-          <select id="modal-status-select" class="form-control" style="width: 100%; padding: 0.55rem 0.75rem; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-surface); color: var(--text-main);">
-            <option value="SUBMITTED">SUBMITTED</option>
-            <option value="UNDER_REVIEW">UNDER_REVIEW</option>
-            <option value="APPROVED">APPROVED</option>
-            <option value="REJECTED">REJECTED</option>
-          </select>
-        </div>
-
-        <div class="form-group" style="margin-bottom: 1.25rem;">
-          <label style="display: block; font-weight: 600; font-size: 0.8125rem; margin-bottom: 0.35rem;">Review Notes / Remarks</label>
-          <textarea id="modal-admin-notes" rows="3" placeholder="Enter evaluation remarks or internal instructions..." style="width: 100%; padding: 0.55rem 0.75rem; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-surface); color: var(--text-main);"></textarea>
-        </div>
-
-        <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
-          <button type="button" class="btn btn-outline btn-sm" onclick="closeModal()">Cancel</button>
-          <button type="submit" id="btn-save-status" class="btn btn-primary btn-sm kist-btn-interactive">Save Decision</button>
-        </div>
-      </form>
-    </div>
+  <div class="toolbar">
+    <input id="search" placeholder="Search name, email, phone or ID">
+    <select id="filter">
+      <option value="">All statuses</option>
+      <option value="SUBMITTED">Submitted</option>
+      <option value="UNDER_REVIEW">Under Review</option>
+      <option value="APPROVED">Approved</option>
+      <option value="REJECTED">Rejected</option>
+    </select>
+    <button id="refresh">Refresh</button>
   </div>
 
-  <script src="../config/brand.js"></script>
-  <script src="../scripts/brand.js"></script>
-  <script src="../scripts/animations.js"></script>
-  <script src="../scripts/app.js"></script>
-  <script>
-    let currentApplications = [];
-    const token = localStorage.getItem('kist_token');
+  <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th>Application ID</th><th>Applicant</th><th>Contact</th>
+        <th>Program / Branch</th><th>Status</th><th>Submitted</th><th>Action</th>
+      </tr></thead>
+      <tbody id="rows"><tr><td colspan="7">Loading applications...</td></tr></tbody>
+    </table>
+  </div>
+</div>
 
-    // Access Control check
-    (function verifyRole() {
-      const userStr = localStorage.getItem('kist_user');
-      if (!token || !userStr) {
-        window.location.href = '../login.html?redirect=owner/admissions.html';
-        return;
-      }
-      try {
-        const user = JSON.parse(userStr);
-        const role = (user.role || '').toUpperCase();
-        if (role !== 'OWNER' && role !== 'ADMIN') {
-          alert('Access denied: Admissions management is restricted to Owner/Admin.');
-          window.location.href = '../login.html';
-        }
-      } catch (e) {
-        window.location.href = '../login.html';
-      }
-    })();
+<div class="modal" id="editor">
+  <div class="modal-box">
+    <h2 id="edit-title">Review Application</h2>
+    <div id="app-details"></div>
+    <form id="edit-form">
+      <input type="hidden" id="edit-id">
 
-    document.addEventListener('DOMContentLoaded', () => {
-      loadStats();
-      loadApplications();
+      <div class="field"><label for="edit-status">Application Status</label>
+        <select id="edit-status">
+          <option value="SUBMITTED">Submitted</option>
+          <option value="UNDER_REVIEW">Under Review</option>
+          <option value="APPROVED">Approved</option>
+          <option value="REJECTED">Rejected</option>
+        </select>
+      </div>
 
-      document.getElementById('status-filter').addEventListener('change', loadApplications);
-      document.getElementById('btn-refresh').addEventListener('click', () => {
-        loadStats();
-        loadApplications();
-      });
+      <div class="field"><label for="decision">Message visible to applicant</label>
+        <textarea id="decision" rows="3" placeholder="Decision, next steps or rejection reason"></textarea>
+      </div>
 
-      let searchTimer;
-      document.getElementById('search-input').addEventListener('input', () => {
-        clearTimeout(searchTimer);
-        searchTimer = setTimeout(loadApplications, 300);
-      });
+      <div class="field"><label for="admin-notes">Internal admin notes</label>
+        <textarea id="admin-notes" rows="3" placeholder="Internal review notes"></textarea>
+      </div>
 
-      document.getElementById('status-update-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const appId = document.getElementById('modal-app-id-hidden').value;
-        const status = document.getElementById('modal-status-select').value;
-        const adminNotes = document.getElementById('modal-admin-notes').value.trim();
+      <h3>Admission Reporting Schedule</h3>
+      <div class="field"><label for="report-date">Reporting Date</label><input id="report-date" type="date"></div>
+      <div class="field"><label for="report-time">Reporting Time</label><input id="report-time" type="time"></div>
+      <div class="field"><label for="report-venue">Reporting Venue</label><input id="report-venue" placeholder="College campus / admission office"></div>
+      <div class="field"><label for="documents">Required Documents (one per line)</label><textarea id="documents" rows="5" placeholder="10th marksheet&#10;12th marksheet&#10;Photo ID proof"></textarea></div>
+      <div class="field"><label for="instructions">Admission Instructions</label><textarea id="instructions" rows="4" placeholder="Fees, original documents, photocopies and other instructions"></textarea></div>
 
-        try {
-          const res = await fetch(`/api/admission/applications/${encodeURIComponent(appId)}/status`, {
-            method: 'PATCH',
-            headers: {
-              'Authorization': `Bearer ${token}`,
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ status, adminNotes }),
-          });
+      <p style="display:flex;gap:10px;flex-wrap:wrap">
+        <button type="submit" id="save">Save Application Update</button>
+        <button type="button" id="close" style="background:#64748b">Close</button>
+      </p>
+    </form>
+  </div>
+</div>
 
-          const data = await res.json();
-          if (res.ok && data.success) {
-            showToast(`Application ${appId} marked as ${status}`, false);
-            closeModal();
-            loadStats();
-            loadApplications();
-          } else {
-            showToast(data.message || 'Failed to update status', true);
-          }
-        } catch (err) {
-          showToast('Error updating status: ' + err.message, true);
-        }
-      });
-    });
+<script src="../config/api-config.js"></script>
+<script>
+let applications = [];
+const token = localStorage.getItem('kist_token') || localStorage.getItem('kist_portal_token');
+const userRaw = localStorage.getItem('kist_user') || localStorage.getItem('kist_portal_user');
 
-    async function loadStats() {
-      try {
-        const res = await fetch('/api/admission/stats', {
-          headers: { 'Authorization': `Bearer ${token}` },
-        });
-        if (res.ok) {
-          const data = await res.json();
-          if (data.success && data.stats) {
-            document.getElementById('stat-total').textContent = data.stats.total || 0;
-            document.getElementById('stat-submitted').textContent = data.stats.submitted || 0;
-            document.getElementById('stat-review').textContent = data.stats.underReview || 0;
-            document.getElementById('stat-approved').textContent = data.stats.approved || 0;
-            document.getElementById('stat-rejected').textContent = data.stats.rejected || 0;
-          }
-        }
-      } catch (err) {
-        console.warn('Could not load stats:', err);
-      }
+function apiBase() {
+  const base = String(window.KIST_API_BASE_URL || '').trim().replace(/\/$/,'');
+  if (!base) throw new Error('Worker API URL is not configured.');
+  return base;
+}
+function message(text,error=false) {
+  const el=document.getElementById('message');
+  el.textContent=text;
+  el.style.color=error?'#b91c1c':'#047857';
+}
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+async function api(path,options={}) {
+  const response=await fetch(apiBase()+path,{
+    ...options,
+    headers:{
+      Accept:'application/json',
+      ...(options.body?{'Content-Type':'application/json'}:{}),
+      Authorization:`Bearer ${token}`,
+      ...(options.headers||{})
     }
-
-    async function loadApplications() {
-      const tbody = document.getElementById('applications-tbody');
-      const status = document.getElementById('status-filter').value;
-      const q = document.getElementById('search-input').value.trim();
-
-      tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 2rem; color: var(--text-muted);">Loading admission applications...</td></tr>';
-
-      try {
-        let url = `/api/admission/applications?limit=100`;
-        if (status) url += `&status=${encodeURIComponent(status)}`;
-        if (q) url += `&q=${encodeURIComponent(q)}`;
-
-        const res = await fetch(url, {
-          headers: { 'Authorization': `Bearer ${token}` },
-        });
-
-        if (!res.ok) {
-          throw new Error(`HTTP error ${res.status}`);
-        }
-
-        const data = await res.json();
-        currentApplications = data.applications || [];
-        document.getElementById('apps-count-label').textContent = `Showing ${currentApplications.length} of ${data.total || currentApplications.length} applications`;
-
-        if (currentApplications.length === 0) {
-          tbody.innerHTML = `
-            <tr>
-              <td colspan="8" style="text-align: center; padding: 2.5rem; color: var(--text-muted);">
-                No admission applications found.
-              </td>
-            </tr>
-          `;
-          return;
-        }
-
-        tbody.innerHTML = currentApplications.map((app) => {
-          const statusColors = {
-            SUBMITTED: 'badge-secondary',
-            UNDER_REVIEW: 'badge-warning',
-            APPROVED: 'badge-success',
-            REJECTED: 'badge-danger',
-          };
-          const badgeClass = statusColors[app.status] || 'badge-secondary';
-          const dt = new Date(app.createdAt).toLocaleDateString();
-
-          return `
-            <tr>
-              <td style="font-weight: 700; font-family: monospace; color: #0284c7;">${app.applicationId}</td>
-              <td>
-                <div style="font-weight: 600;">${escapeHtml(app.fullName)}</div>
-                <div style="font-size: 0.75rem; color: var(--text-muted);">${escapeHtml(app.gender || '-')}</div>
-              </td>
-              <td>
-                <div>📧 ${escapeHtml(app.email)}</div>
-                <div style="font-size: 0.75rem; color: var(--text-muted);">📱 ${escapeHtml(app.phone)}</div>
-              </td>
-              <td>
-                <div style="font-weight: 600;">${escapeHtml(app.program)}</div>
-                <div style="font-size: 0.75rem; color: var(--text-muted);">${escapeHtml(app.branch)}</div>
-              </td>
-              <td>
-                <div>10th: <strong>${app.tenthPercentage ? app.tenthPercentage + '%' : '-'}</strong></div>
-                <div>12th: <strong>${app.twelfthPercentage ? app.twelfthPercentage + '%' : '-'}</strong></div>
-              </td>
-              <td>
-                <span class="badge ${badgeClass}">${app.status}</span>
-              </td>
-              <td style="font-size: 0.8125rem; color: var(--text-muted);">${dt}</td>
-              <td>
-                <button class="btn btn-outline btn-sm kist-btn-interactive" onclick="openReviewModal('${app.applicationId}')">
-                  🔍 Review
-                </button>
-              </td>
-            </tr>
-          `;
-        }).join('');
-      } catch (err) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="8" style="text-align: center; padding: 2rem; color: #dc2626;">
-              ⚠️ Failed to load applications: ${err.message}
-            </td>
-          </tr>
-        `;
-      }
+  });
+  const data=await response.json();
+  if(!response.ok || !data.success) throw new Error(data.message || `HTTP ${response.status}`);
+  return data;
+}
+function verifyUser() {
+  if(!token || !userRaw) {
+    location.href='../login.html?redirect=owner/admissions.html';
+    return false;
+  }
+  try {
+    const user=JSON.parse(userRaw);
+    if(!['OWNER','ADMIN'].includes(String(user.role||'').toUpperCase())) {
+      message('Owner/Admin access required.',true);
+      return false;
     }
+  } catch(e) {
+    location.href='../login.html';
+    return false;
+  }
+  return true;
+}
+async function loadApplications() {
+  const body=document.getElementById('rows');
+  body.innerHTML='<tr><td colspan="7">Loading...</td></tr>';
+  try {
+    const params=new URLSearchParams({limit:'100'});
+    if(document.getElementById('filter').value) params.set('status',document.getElementById('filter').value);
+    if(document.getElementById('search').value.trim()) params.set('q',document.getElementById('search').value.trim());
+    const data=await api('/api/admissions?'+params.toString());
+    applications=data.applications||[];
+    const counts={SUBMITTED:0,UNDER_REVIEW:0,APPROVED:0,REJECTED:0};
+    applications.forEach(a=>{if(counts[a.status]!==undefined)counts[a.status]++;});
+    document.getElementById('total').textContent=data.total||0;
+    document.getElementById('submitted').textContent=counts.SUBMITTED;
+    document.getElementById('review').textContent=counts.UNDER_REVIEW;
+    document.getElementById('approved').textContent=counts.APPROVED;
+    document.getElementById('rejected').textContent=counts.REJECTED;
 
-    function openReviewModal(appId) {
-      const app = currentApplications.find((a) => a.applicationId === appId);
-      if (!app) return;
-
-      document.getElementById('modal-app-id').textContent = `Review: ${app.applicationId} — ${app.fullName}`;
-      document.getElementById('modal-app-id-hidden').value = app.applicationId;
-      document.getElementById('modal-status-select').value = app.status;
-      document.getElementById('modal-admin-notes').value = app.adminNotes || '';
-
-      const detailsEl = document.getElementById('modal-app-details');
-      detailsEl.innerHTML = `
-        <div style="background: rgba(2, 132, 199, 0.05); padding: 0.85rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
-            <div><strong>Candidate:</strong> ${escapeHtml(app.fullName)}</div>
-            <div><strong>Email:</strong> ${escapeHtml(app.email)}</div>
-            <div><strong>Phone:</strong> ${escapeHtml(app.phone)}</div>
-            <div><strong>DOB / Gender:</strong> ${escapeHtml(app.dateOfBirth || '-')} / ${escapeHtml(app.gender || '-')}</div>
-            <div><strong>Program:</strong> ${escapeHtml(app.program)}</div>
-            <div><strong>Branch:</strong> ${escapeHtml(app.branch)}</div>
-            <div><strong>Guardian:</strong> ${escapeHtml(app.guardianName || '-')} (${escapeHtml(app.guardianPhone || '-')})</div>
-            <div><strong>Location:</strong> ${escapeHtml(app.address?.city || '-')}, ${escapeHtml(app.address?.state || '-')}</div>
-            <div><strong>10th %:</strong> ${app.tenthPercentage ? app.tenthPercentage + '%' : '-'}</div>
-            <div><strong>12th %:</strong> ${app.twelfthPercentage ? app.twelfthPercentage + '%' : '-'}</div>
-            <div><strong>Entrance Exam:</strong> ${escapeHtml(app.entranceExam || 'None')} (${escapeHtml(app.entranceScore || '-')})</div>
-            <div><strong>Submitted:</strong> ${new Date(app.createdAt).toLocaleString()}</div>
-          </div>
-        </div>
-      `;
-
-      document.getElementById('review-modal').classList.add('active');
+    if(!applications.length) {
+      body.innerHTML='<tr><td colspan="7">No applications found.</td></tr>';
+      return;
     }
-
-    function closeModal() {
-      document.getElementById('review-modal').classList.remove('active');
-    }
-
-    function showToast(msg, isError) {
-      const toast = document.getElementById('status-toast');
-      toast.style.display = 'block';
-      toast.style.backgroundColor = isError ? '#fee2e2' : '#d1fae5';
-      toast.style.color = isError ? '#b91c1c' : '#065f46';
-      toast.textContent = msg;
-      setTimeout(() => { toast.style.display = 'none'; }, 4000);
-    }
-
-    function escapeHtml(str) {
-      if (!str) return '';
-      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
-  </script>
+    body.innerHTML=applications.map(a=>`
+      <tr>
+        <td><strong>${escapeHtml(a.applicationId)}</strong></td>
+        <td>${escapeHtml(a.fullName)}</td>
+        <td>${escapeHtml(a.email)}<br>${escapeHtml(a.phone)}</td>
+        <td>${escapeHtml(a.program)}<br>${escapeHtml(a.branch)}</td>
+        <td>${escapeHtml(a.status)}</td>
+        <td>${a.createdAt?new Date(a.createdAt).toLocaleDateString():'-'}</td>
+        <td><button type="button" data-review="${escapeHtml(a.applicationId)}">Review</button></td>
+      </tr>`).join('');
+    body.querySelectorAll('[data-review]').forEach(btn=>btn.addEventListener('click',()=>openEditor(btn.dataset.review)));
+  } catch(e) {
+    body.innerHTML=`<tr><td colspan="7">${escapeHtml(e.message)}</td></tr>`;
+    message(e.message,true);
+  }
+}
+function openEditor(id) {
+  const a=applications.find(x=>x.applicationId===id);
+  if(!a)return;
+  document.getElementById('edit-id').value=a.applicationId;
+  document.getElementById('edit-title').textContent=`Review: ${a.applicationId}`;
+  document.getElementById('app-details').innerHTML=`
+    <p><strong>${escapeHtml(a.fullName)}</strong> — ${escapeHtml(a.email)} — ${escapeHtml(a.phone)}</p>
+    <p>${escapeHtml(a.program)} / ${escapeHtml(a.branch)}</p>
+    <p>10th: ${escapeHtml(a.tenthPercentage ?? '-')}% | 12th: ${escapeHtml(a.twelfthPercentage ?? '-')}%</p>`;
+  document.getElementById('edit-status').value=a.status;
+  document.getElementById('decision').value=a.decisionMessage||'';
+  document.getElementById('admin-notes').value=a.adminNotes||'';
+  document.getElementById('report-date').value=a.reportingDate||'';
+  document.getElementById('report-time').value=a.reportingTime||'';
+  document.getElementById('report-venue').value=a.reportingVenue||'';
+  document.getElementById('documents').value=(a.requiredDocuments||[]).join('\n');
+  document.getElementById('instructions').value=a.admissionInstructions||'';
+  document.getElementById('editor').classList.add('open');
+}
+document.getElementById('edit-form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const id=document.getElementById('edit-id').value;
+  const save=document.getElementById('save');
+  const payload={
+    status:document.getElementById('edit-status').value,
+    decisionMessage:document.getElementById('decision').value.trim(),
+    adminNotes:document.getElementById('admin-notes').value.trim(),
+    reportingDate:document.getElementById('report-date').value,
+    reportingTime:document.getElementById('report-time').value,
+    reportingVenue:document.getElementById('report-venue').value.trim(),
+    requiredDocuments:document.getElementById('documents').value.split('\n').map(x=>x.trim()).filter(Boolean),
+    admissionInstructions:document.getElementById('instructions').value.trim()
+  };
+  save.disabled=true;
+  try {
+    await api('/api/admissions/'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify(payload)});
+    document.getElementById('editor').classList.remove('open');
+    message('Application and admission schedule saved.');
+    await loadApplications();
+  } catch(err) {
+    message(err.message,true);
+  } finally {
+    save.disabled=false;
+  }
+});
+document.getElementById('close').addEventListener('click',()=>document.getElementById('editor').classList.remove('open'));
+document.getElementById('refresh').addEventListener('click',loadApplications);
+document.getElementById('filter').addEventListener('change',loadApplications);
+let searchTimer;
+document.getElementById('search').addEventListener('input',()=>{
+  clearTimeout(searchTimer);
+  searchTimer=setTimeout(loadApplications,350);
+});
+if(verifyUser()) loadApplications();
+</script>
 </body>
 </html>
