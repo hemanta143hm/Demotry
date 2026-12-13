@@ -277,11 +277,26 @@
   </div>
 
   <!-- Scripts -->
+  <script src="../config/api-config.js"></script>
   <script src="../scripts/auth.js"></script>
   <script src="../scripts/app.js"></script>
-  <script src="../config/api-config.js"></script>
   <script src="../scripts/api.js"></script>
   <script>
+    // Route relative API calls to the configured Cloudflare Worker.
+    (() => {
+      const workerBase = (window.KIST_API_BASE_URL || '').replace(/\/$/, '');
+      const nativeFetch = window.fetch.bind(window);
+      window.fetch = (resource, options) => {
+        if (typeof resource === 'string' && resource.startsWith('/api/')) {
+          if (!workerBase) {
+            return Promise.reject(new Error('Cloudflare Worker API URL is not configured.'));
+          }
+          resource = workerBase + resource;
+        }
+        return nativeFetch(resource, options);
+      };
+    })();
+
     document.addEventListener('DOMContentLoaded', () => {
       const user = auth.requireRole(['OWNER'], '../login.html');
       if (!user) return;

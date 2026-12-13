@@ -157,6 +157,45 @@ const auth = {
     }
   },
 
+
+  // Compatibility methods used by older Owner Portal pages.
+  guard(requiredRole = 'OWNER') {
+    const roles = Array.isArray(requiredRole) ? requiredRole : [requiredRole];
+    const currentRole = this.getUserRole();
+
+    if (!this.isAuthenticated()) {
+      window.location.replace(`${this.getRootPrefix()}login.html`);
+      return null;
+    }
+
+    if (!roles.map(r => String(r).toUpperCase()).includes(currentRole)) {
+      alert('Access Restricted: You do not have permission to view this page.');
+      this.redirectByRole(currentRole);
+      return null;
+    }
+
+    return this.getCurrentUser();
+  },
+
+  requireRole(requiredRoles, loginPath) {
+    const roles = Array.isArray(requiredRoles) ? requiredRoles : [requiredRoles];
+    const currentRole = this.getUserRole();
+
+    if (!this.isAuthenticated()) {
+      const target = loginPath || `${this.getRootPrefix()}login.html`;
+      window.location.replace(target);
+      return null;
+    }
+
+    if (!roles.map(r => String(r).toUpperCase()).includes(currentRole)) {
+      alert('Access Restricted: You do not have permission to view this page.');
+      this.redirectByRole(currentRole);
+      return null;
+    }
+
+    return this.getCurrentUser();
+  },
+
   /**
    * Protect a dashboard page: verifies login status and enforces strict role boundary
    * @param {string} requiredRole - Expected role for this page ('OWNER', 'TEACHER', or 'STUDENT')
@@ -185,15 +224,16 @@ const auth = {
     // 3. Verify with server in background if online
     if (window.api && window.api.getToken()) {
       window.api.get('/api/auth/me').then((res) => {
-        if (!res || !res.success) {
-          console.warn('Server session expired. Logging out.');
-          this.logout();
+        if (res && res.success === false) {
+          console.warn('Server session check was unsuccessful; keeping local session unless server returns 401.');
         }
       }).catch((err) => {
-        // Only log out if 401 Unauthorized, not network offline
-        if (err.status === 401) {
+        // Logout only when the server explicitly rejects the token.
+        if (err && err.status === 401) {
           console.warn('Token rejected by server. Logging out.');
           this.logout();
+        } else {
+          console.warn('Session check failed without a 401 response. Keeping local session.', err);
         }
       });
     }
@@ -242,3 +282,4 @@ const auth = {
 };
 
 window.auth = auth;
+window.AuthService = auth;

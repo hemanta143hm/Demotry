@@ -256,10 +256,19 @@
     </div>
   </div>
 
+  <script src="../config/api-config.js"></script>
   <script src="../scripts/auth.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', async () => {
-      const auth = window.AuthService;
+      const API_BASE_URL = (window.KIST_API_BASE_URL || '').replace(/\/$/, '');
+      if (!API_BASE_URL) {
+        alert('Worker API URL is not configured. Contact administrator.');
+        return;
+      }
+      const apiFetch = (path, options = {}) =>
+        window.fetch(new URL(path, API_BASE_URL + '/').toString(), options);
+
+      const auth = window.auth;
       if (!auth || !auth.isAuthenticated()) {
         window.location.href = '../login.html';
         return;
@@ -283,7 +292,7 @@
       // Load Branches for Filter
       const loadBranches = async () => {
         try {
-          const res = await fetch('/api/branches', {
+          const res = await apiFetch('/api/branches', {
             headers: { Authorization: `Bearer ${auth.getToken()}` },
           });
           const data = await res.json();
@@ -298,7 +307,7 @@
 
       const loadStats = async () => {
         try {
-          const res = await fetch('/api/subjects/stats', {
+          const res = await apiFetch('/api/subjects/stats', {
             headers: { Authorization: `Bearer ${auth.getToken()}` },
           });
           const data = await res.json();
@@ -329,7 +338,7 @@
           if (type && type !== 'ALL') params.append('subjectType', type);
           if (status && status !== 'ALL') params.append('status', status);
 
-          const res = await fetch(`/api/subjects?${params.toString()}`, {
+          const res = await apiFetch(`/api/subjects?${params.toString()}`, {
             headers: { Authorization: `Bearer ${auth.getToken()}` },
           });
           const data = await res.json();
@@ -386,7 +395,7 @@
 
       window.toggleStatus = async (id, newStatus) => {
         try {
-          const res = await fetch(`/api/subjects/${id}/status`, {
+          const res = await apiFetch(`/api/subjects/${id}/status`, {
             method: 'PATCH',
             headers: {
               'Content-Type': 'application/json',

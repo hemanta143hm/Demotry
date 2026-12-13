@@ -733,12 +733,33 @@
           branchSelect.value = bId;
           hiddenBranchId.value = bId;
           hiddenBranch.value = s.branch || '';
+
+          const selectedBranch = branchesByProgram.find(
+            b => (b._id || b.branchId) === bId
+          );
+
+          if (selectedBranch) {
+            const deptId = selectedBranch.departmentId;
+            hiddenDepartmentId.value = deptId
+              ? (typeof deptId === 'object'
+                  ? (deptId._id || deptId.departmentId || '')
+                  : deptId)
+              : '';
+          } else {
+            hiddenDepartmentId.value = '';
+          }
         } else if (s.branch) {
           const matchedBranch = branchesByProgram.find(b => b.name.toLowerCase() === s.branch.toLowerCase() || b.code.toLowerCase() === s.branch.toLowerCase());
           if (matchedBranch) {
             branchSelect.value = matchedBranch._id || matchedBranch.branchId;
             hiddenBranchId.value = matchedBranch._id || matchedBranch.branchId;
             hiddenBranch.value = matchedBranch.name;
+            const deptId = matchedBranch.departmentId
+              ? (typeof matchedBranch.departmentId === 'object'
+                  ? (matchedBranch.departmentId._id || matchedBranch.departmentId.departmentId || '')
+                  : matchedBranch.departmentId)
+              : '';
+            hiddenDepartmentId.value = deptId;
           }
         }
 

@@ -124,13 +124,16 @@ export default {
         const recent = await env.DB.prepare("SELECT count(*) AS n FROM auth_recovery_attempts WHERE ip_address=? AND created_at >= datetime('now','-15 minutes')").bind(ip).first();
         if ((recent?.n || 0) >= 5) return jsonResponse({success:false,message:'Too many recovery requests. Try again later.'},429,corsHeaders);
         await env.DB.prepare('INSERT INTO auth_recovery_attempts (id,ip_address,identifier_hash,flow) VALUES (?,?,?,?)').bind(crypto.randomUUID(),ip,await sha256Hex(identifier.toLowerCase()),'FORGOT_PASSWORD').run();
+        // Check service configuration before looking up the account. Otherwise
+        // the 503 response for a real account and 200 response for an unknown
+        // account would disclose whether the identifier exists.
+        if (!env.RESEND_API_KEY || !env.EMAIL_FROM || !env.APP_URL) {
+          return jsonResponse({success:false,message:'Password recovery is temporarily unavailable. Please contact the college administrator.'},503,corsHeaders);
+        }
         const user = await env.DB.prepare("SELECT id,user_id,name,email,role,status FROM d1_user WHERE (lower(email)=lower(?) OR upper(user_id)=upper(?)) AND role IN ('STUDENT','TEACHER') LIMIT 1").bind(identifier,identifier).first();
-        // Always return the same public response to avoid account enumeration.
+        // Always return the same public response for eligible and ineligible identifiers.
         const generic = {success:true,message:'If an eligible account matches, password reset instructions will be sent to its registered email.'};
         if (!user || user.status !== 'ACTIVE' || (roleHint && roleHint !== user.role)) return jsonResponse(generic,200,corsHeaders);
-        if (!env.RESEND_API_KEY || !env.EMAIL_FROM || !env.APP_URL) {
-          return jsonResponse({success:false,message:'Password recovery email is not configured. Contact the college administrator.'},503,corsHeaders);
-        }
         const rawToken = [...crypto.getRandomValues(new Uint8Array(32))].map(x=>x.toString(16).padStart(2,'0')).join('');
         const tokenHash = await sha256Hex(rawToken);
         const now = new Date();
@@ -145,7 +148,7 @@ export default {
         if (!emailResponse.ok) {
           await env.DB.prepare('UPDATE kist_password_reset_tokens SET used=1,used_at=? WHERE token_hash=?').bind(new Date().toISOString(),tokenHash).run();
           console.error('Password reset email provider returned non-success status:',emailResponse.status);
-          return jsonResponse({success:false,message:'Unable to send recovery email right now. Please try later.'},502,corsHeaders);
+          return jsonResponse(generic,200,corsHeaders);
         }
         return jsonResponse(generic,200,corsHeaders);
       }
@@ -268,6 +271,37 @@ export default {
           'SELECT * FROM academic_years WHERE id = ? OR upper(academic_year_id) = upper(?) LIMIT 1'
         ).bind(key, key).first();
         const validDate = (value) => typeof value === 'string' && !Number.isNaN(Date.parse(value));
+
+        const syncAcademicYearToD1 = async (row, clearCurrent = false) => {
+          if (!row) return;
+          const statements = [];
+          if (clearCurrent || Number(row.is_current) === 1) {
+            statements.push(env.DB.prepare(
+              'UPDATE d1_academic_year SET is_current = 0, updated_at = ? WHERE is_current = 1'
+            ).bind(row.updated_at || new Date().toISOString()));
+          }
+          statements.push(env.DB.prepare(`
+            INSERT INTO d1_academic_year (
+              id, academic_year_id, name, start_date, end_date,
+              status, is_current, created_by, updated_by, created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(id) DO UPDATE SET
+              academic_year_id = excluded.academic_year_id,
+              name = excluded.name,
+              start_date = excluded.start_date,
+              end_date = excluded.end_date,
+              status = excluded.status,
+              is_current = excluded.is_current,
+              updated_by = excluded.updated_by,
+              updated_at = excluded.updated_at
+          `).bind(
+            row.id, row.academic_year_id, row.name, row.start_date, row.end_date,
+            row.status, Number(row.is_current) || 0, row.created_by, row.updated_by,
+            row.created_at, row.updated_at
+          ));
+          await env.DB.batch(statements);
+        };
+
         const base = '/api/academic-years';
 
         if (path === base && request.method === 'GET') {
@@ -315,6 +349,7 @@ export default {
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '{}')`).bind(id, yearId, name, body.startDate, body.endDate, status, current, authUser.email || authUser.userId, authUser.email || authUser.userId, now, now));
           await env.DB.batch(statements);
           const created = await getById(id);
+          await syncAcademicYearToD1(created);
           return jsonResponse({ success: true, message: `Academic Year '${name}' created successfully.`, academicYear: safeYear(created) }, 201, corsHeaders);
         }
 
@@ -336,19 +371,24 @@ export default {
             const name = body.name === undefined ? existing.name : body.name.trim();
             const duplicate = await env.DB.prepare('SELECT id FROM academic_years WHERE lower(name) = lower(?) AND id != ? LIMIT 1').bind(name, existing.id).first();
             if (duplicate) return jsonResponse({ success: false, message: `Academic Year '${name}' already exists.` }, 409, corsHeaders);
+            const wasCurrent = Number(existing.is_current) === 1;
             const now = new Date().toISOString(); const setCurrent = body.isCurrent === true;
             const statements = [];
             if (setCurrent) statements.push(env.DB.prepare('UPDATE academic_years SET is_current = 0, updated_at = ? WHERE id != ?').bind(now, existing.id));
             statements.push(env.DB.prepare(`UPDATE academic_years SET name = ?, start_date = ?, end_date = ?, status = ?, is_current = ?, updated_by = ?, updated_at = ? WHERE id = ?`).bind(
               name, start, end, String(body.status || existing.status).toUpperCase(), body.isCurrent === undefined ? existing.is_current : (body.isCurrent ? 1 : 0), authUser.email || authUser.userId, now, existing.id));
             await env.DB.batch(statements);
-            return jsonResponse({ success: true, message: `Academic Year '${name}' updated successfully.`, academicYear: safeYear(await getById(existing.id)) }, 200, corsHeaders);
+            const updated = await getById(existing.id);
+            await syncAcademicYearToD1(updated, body.isCurrent !== undefined && (wasCurrent || body.isCurrent === true));
+            return jsonResponse({ success: true, message: `Academic Year '${name}' updated successfully.`, academicYear: safeYear(updated) }, 200, corsHeaders);
           }
           if (request.method === 'PATCH' && action === 'status') {
             const body = await request.json(); const status = String(body.status || '').toUpperCase();
             if (!['ACTIVE','INACTIVE'].includes(status)) return jsonResponse({ success: false, message: 'Status must be either ACTIVE or INACTIVE.' }, 400, corsHeaders);
             await env.DB.prepare('UPDATE academic_years SET status = ?, updated_by = ?, updated_at = ? WHERE id = ?').bind(status, authUser.email || authUser.userId, new Date().toISOString(), existing.id).run();
-            return jsonResponse({ success: true, message: `Academic Year status changed to '${status}'.`, academicYear: safeYear(await getById(existing.id)) }, 200, corsHeaders);
+            const updated = await getById(existing.id);
+            await syncAcademicYearToD1(updated);
+            return jsonResponse({ success: true, message: `Academic Year status changed to '${status}'.`, academicYear: safeYear(updated) }, 200, corsHeaders);
           }
           if (request.method === 'PATCH' && action === 'current') {
             const now = new Date().toISOString();
@@ -356,7 +396,9 @@ export default {
               env.DB.prepare('UPDATE academic_years SET is_current = 0, updated_at = ? WHERE is_current = 1').bind(now),
               env.DB.prepare("UPDATE academic_years SET is_current = 1, status = 'ACTIVE', updated_by = ?, updated_at = ? WHERE id = ?").bind(authUser.email || authUser.userId, now, existing.id)
             ]);
-            return jsonResponse({ success: true, message: `'${existing.name}' is now set as the Current Academic Year.`, academicYear: safeYear(await getById(existing.id)) }, 200, corsHeaders);
+            const updated = await getById(existing.id);
+            await syncAcademicYearToD1(updated);
+            return jsonResponse({ success: true, message: `'${existing.name}' is now set as the Current Academic Year.`, academicYear: safeYear(updated) }, 200, corsHeaders);
           }
         }
         return jsonResponse({ success: false, message: 'Academic Year route not found.' }, 404, corsHeaders);
@@ -377,6 +419,7 @@ export default {
       if (academicMatch) {
         const authUser = await verifyAuthToken(request.headers.get('Authorization') || request.headers.get('x-kist-token'), env);
         if (!authUser) return jsonResponse({success:false,message:'Unauthorized.'},401,corsHeaders);
+        const actor = authUser.email || authUser.userId || 'OWNER';
         const singularResourceName = ({programs:'program',departments:'department',branches:'branch',semesters:'semester',subjects:'subject',curriculums:'curriculum',syllabus:'syllabus'})[academicMatch[1]];
         const resource = academicResources[academicMatch[1]]; const key = academicMatch[2] ? decodeURIComponent(academicMatch[2]) : null;
         if(academicMatch[1]==='syllabus'){
@@ -393,7 +436,6 @@ export default {
         }
         const action = academicMatch[3] || ''; const ownerWrite = ['POST','PUT','PATCH','DELETE'].includes(request.method);
         if (ownerWrite && authUser.role !== 'OWNER') return jsonResponse({success:false,message:'Owner authorization required.'},403,corsHeaders);
-        const actor = authUser.email || authUser.userId || 'OWNER';
         const camel = (row) => { if (!row) return null; const out={_id:row.id,id:row.id}; for (const [k,v] of Object.entries(resource.fields)) { let value=row[v]; if (['subjects','units','reference_books'].includes(v) && typeof value==='string') { try { value=JSON.parse(value); } catch {} } if (k==='programIds' && typeof value==='string') { try { value=JSON.parse(value); } catch {} } out[k]=value; } out.createdAt=row.created_at; out.updatedAt=row.updated_at; return out; };
         const findOne = async (id) => env.DB.prepare(`SELECT * FROM ${resource.table} WHERE id=? OR upper(${resource.fields[resource.idField]})=upper(?) LIMIT 1`).bind(id,id).first();
         const makeId = (body) => String(body[resource.idField] || `${resource.prefix}-${crypto.randomUUID().slice(0,8).toUpperCase()}`).trim();

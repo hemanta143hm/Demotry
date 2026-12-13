@@ -38,6 +38,20 @@ const apiBaseUrl = String(process.env.KIST_API_BASE_URL || '').trim().replace(/\
 if (!/^https:\/\//i.test(apiBaseUrl)) {
   throw new Error('KIST_API_BASE_URL must be set to the deployed HTTPS Cloudflare Worker URL before building Pages. Same-origin API routing is not configured.');
 }
-fs.writeFileSync(apiConfigPath, `window.KIST_API_BASE_URL = ${JSON.stringify(apiBaseUrl)};\nwindow.KIST_ALLOW_OFFLINE_DEMO = false;\n`);
+// Keep the shared fetch router in the generated Pages config. The source
+// config is copied above, but the build must inject the explicit Worker URL
+// without discarding the router required by pages that call fetch('/api/...').
+const apiConfigTemplate = fs.readFileSync(path.join(root, 'config', 'api-config.js'), 'utf8');
+const routerMarker = '/* KIST_GLOBAL_WORKER_FETCH_ROUTER */';
+const routerIndex = apiConfigTemplate.indexOf(routerMarker);
+if (routerIndex === -1) {
+  throw new Error('config/api-config.js is missing the global Worker fetch router.');
+}
+const apiRouter = apiConfigTemplate.slice(routerIndex);
+const generatedApiConfig =
+  `window.KIST_API_BASE_URL = ${JSON.stringify(apiBaseUrl)};\n` +
+  `window.KIST_ALLOW_OFFLINE_DEMO = false;\n\n` +
+  apiRouter;
+fs.writeFileSync(apiConfigPath, generatedApiConfig);
 console.log(`Cloudflare Pages static output prepared at ${path.relative(root, output)}.`);
 console.log(`Worker API configured: ${apiBaseUrl}`);

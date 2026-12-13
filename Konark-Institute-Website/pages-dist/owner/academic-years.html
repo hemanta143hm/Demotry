@@ -265,16 +265,28 @@
     </div>
   </div>
 
+  <script src="../config/api-config.js"></script>
   <script src="../scripts/auth.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', async () => {
+      const API_BASE_URL = (window.KIST_API_BASE_URL || '').replace(/\/$/, '');
+      if (!API_BASE_URL) {
+        console.error('KIST Worker API URL is not configured.');
+        alert('API configuration missing. Please contact the administrator.');
+        return;
+      }
+      const apiFetch = (path, options = {}) => {
+        const url = new URL(path, API_BASE_URL + '/').toString();
+        return window.fetch(url, options);
+      };
+
       // Auth Guard
-      const auth = window.AuthService;
+      const auth = window.auth;
       if (!auth || !auth.isAuthenticated()) {
         window.location.href = '../login.html';
         return;
       }
-      const user = auth.getUser();
+      const user = auth.getCurrentUser();
       if (user && user.role !== 'OWNER' && user.role !== 'ADMIN') {
         window.location.href = '../login.html';
         return;
@@ -320,7 +332,7 @@
       // Load Stats & Data
       const loadStats = async () => {
         try {
-          const res = await fetch('/api/academic-years/stats', {
+          const res = await apiFetch('/api/academic-years/stats', {
             headers: { Authorization: `Bearer ${auth.getToken()}` },
           });
           const data = await res.json();
@@ -342,7 +354,7 @@
         try {
           const statusVal = statusFilter.value;
           const url = `/api/academic-years${statusVal !== 'ALL' ? `?status=${statusVal}` : ''}`;
-          const res = await fetch(url, {
+          const res = await apiFetch(url, {
             headers: { Authorization: `Bearer ${auth.getToken()}` },
           });
           const data = await res.json();
@@ -407,7 +419,7 @@
         };
 
         try {
-          const res = await fetch('/api/academic-years', {
+          const res = await apiFetch('/api/academic-years', {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
@@ -438,7 +450,7 @@
       window.setAsCurrent = async (id) => {
         if (!confirm('Are you sure you want to designate this session as the institutional current academic year?')) return;
         try {
-          const res = await fetch(`/api/academic-years/${id}/current`, {
+          const res = await apiFetch(`/api/academic-years/${id}/current`, {
             method: 'PATCH',
             headers: { Authorization: `Bearer ${auth.getToken()}` },
           });
@@ -457,7 +469,7 @@
 
       window.toggleStatus = async (id, newStatus) => {
         try {
-          const res = await fetch(`/api/academic-years/${id}/status`, {
+          const res = await apiFetch(`/api/academic-years/${id}/status`, {
             method: 'PATCH',
             headers: {
               'Content-Type': 'application/json',

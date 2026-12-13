@@ -295,10 +295,19 @@
     </div>
   </div>
 
+  <script src="../config/api-config.js"></script>
   <script src="../scripts/auth.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', async () => {
-      const auth = window.AuthService;
+      const API_BASE_URL = (window.KIST_API_BASE_URL || '').replace(/\/$/, '');
+      if (!API_BASE_URL) {
+        alert('Worker API URL is not configured. Contact administrator.');
+        return;
+      }
+      const apiFetch = (path, options = {}) =>
+        window.fetch(new URL(path, API_BASE_URL + '/').toString(), options);
+
+      const auth = window.auth;
       if (!auth || !auth.isAuthenticated()) {
         window.location.href = '../login.html';
         return;
@@ -332,9 +341,9 @@
       const loadMetadata = async () => {
         try {
           const [pRes, bRes, ayRes] = await Promise.all([
-            fetch('/api/programs', { headers: { Authorization: `Bearer ${auth.getToken()}` } }),
-            fetch('/api/branches', { headers: { Authorization: `Bearer ${auth.getToken()}` } }),
-            fetch('/api/academic-years', { headers: { Authorization: `Bearer ${auth.getToken()}` } }),
+            apiFetch('/api/programs', { headers: { Authorization: `Bearer ${auth.getToken()}` } }),
+            apiFetch('/api/branches', { headers: { Authorization: `Bearer ${auth.getToken()}` } }),
+            apiFetch('/api/academic-years', { headers: { Authorization: `Bearer ${auth.getToken()}` } }),
           ]);
           const [pData, bData, ayData] = await Promise.all([pRes.json(), bRes.json(), ayRes.json()]);
 
@@ -357,7 +366,7 @@
 
       const loadStats = async () => {
         try {
-          const res = await fetch('/api/curriculums/stats', {
+          const res = await apiFetch('/api/curriculums/stats', {
             headers: { Authorization: `Bearer ${auth.getToken()}` },
           });
           const data = await res.json();
@@ -387,7 +396,7 @@
           if (ay) params.append('academicYearId', ay);
           if (s && s !== 'ALL') params.append('status', s);
 
-          const res = await fetch(`/api/curriculums?${params.toString()}`, {
+          const res = await apiFetch(`/api/curriculums?${params.toString()}`, {
             headers: { Authorization: `Bearer ${auth.getToken()}` },
           });
           const data = await res.json();
@@ -442,7 +451,7 @@
       // View Curriculum Modal
       window.viewCurriculum = async (id) => {
         try {
-          const res = await fetch(`/api/curriculums/${id}`, {
+          const res = await apiFetch(`/api/curriculums/${id}`, {
             headers: { Authorization: `Bearer ${auth.getToken()}` },
           });
           const data = await res.json();
@@ -492,7 +501,7 @@
       window.duplicateCurriculum = async (id) => {
         if (!confirm('Duplicate this curriculum into a new revision version? The existing historical curriculum will remain untouched.')) return;
         try {
-          const res = await fetch(`/api/curriculums/${id}/duplicate`, {
+          const res = await apiFetch(`/api/curriculums/${id}/duplicate`, {
             method: 'POST',
             headers: { Authorization: `Bearer ${auth.getToken()}` },
           });
@@ -511,7 +520,7 @@
 
       window.toggleStatus = async (id, newStatus) => {
         try {
-          const res = await fetch(`/api/curriculums/${id}/status`, {
+          const res = await apiFetch(`/api/curriculums/${id}/status`, {
             method: 'PATCH',
             headers: {
               'Content-Type': 'application/json',

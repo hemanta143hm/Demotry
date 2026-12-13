@@ -233,10 +233,19 @@
     </div>
   </div>
 
+  <script src="../config/api-config.js"></script>
   <script src="../scripts/auth.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', async () => {
-      const auth = window.AuthService;
+      const API_BASE_URL = (window.KIST_API_BASE_URL || '').replace(/\/$/, '');
+      if (!API_BASE_URL) {
+        alert('Worker API URL is not configured. Contact administrator.');
+        return;
+      }
+      const apiFetch = (path, options = {}) =>
+        window.fetch(new URL(path, API_BASE_URL + '/').toString(), options);
+
+      const auth = window.auth;
       if (!auth || !auth.isAuthenticated()) {
         window.location.href = '../login.html';
         return;
@@ -264,9 +273,9 @@
       const loadReferences = async () => {
         try {
           const [pRes, bRes, ayRes] = await Promise.all([
-            fetch('/api/programs', { headers: { Authorization: `Bearer ${auth.getToken()}` } }),
-            fetch('/api/branches', { headers: { Authorization: `Bearer ${auth.getToken()}` } }),
-            fetch('/api/academic-years', { headers: { Authorization: `Bearer ${auth.getToken()}` } }),
+            apiFetch('/api/programs', { headers: { Authorization: `Bearer ${auth.getToken()}` } }),
+            apiFetch('/api/branches', { headers: { Authorization: `Bearer ${auth.getToken()}` } }),
+            apiFetch('/api/academic-years', { headers: { Authorization: `Bearer ${auth.getToken()}` } }),
           ]);
           const [pData, bData, ayData] = await Promise.all([pRes.json(), bRes.json(), ayRes.json()]);
 
@@ -298,7 +307,7 @@
         if (!progId || !ayId) return;
 
         try {
-          const res = await fetch(`/api/semesters?programId=${progId}&academicYearId=${ayId}`, {
+          const res = await apiFetch(`/api/semesters?programId=${progId}&academicYearId=${ayId}`, {
             headers: { Authorization: `Bearer ${auth.getToken()}` },
           });
           const data = await res.json();
@@ -321,7 +330,7 @@
 
         try {
           const url = `/api/subjects${branchId ? `?branchId=${branchId}` : ''}`;
-          const res = await fetch(url, {
+          const res = await apiFetch(url, {
             headers: { Authorization: `Bearer ${auth.getToken()}` },
           });
           const data = await res.json();
@@ -436,7 +445,7 @@
         };
 
         try {
-          const res = await fetch('/api/curriculums', {
+          const res = await apiFetch('/api/curriculums', {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
