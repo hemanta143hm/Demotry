@@ -936,7 +936,7 @@ export default {
             'guardian_email','guardian_occupation','program','branch','department',
             'program_id','department_id','branch_id','university','admission_year',
             'batch','admission_date','current_year','current_semester','section',
-            'student_status','status','photo','identity_document','admission_document',
+            'student_status','status','documents','photo','identity_document','admission_document',
             'created_by','updated_by','created_at','updated_at'
           ];
 
@@ -951,7 +951,7 @@ export default {
             academicLink.program_id,academicLink.department_id,
             academicLink.id,val('university','Biju Patnaik University of Technology (BPUT)'),
             admissionYear,batch,val('admissionDate') || null,1,semester,
-            val('section','A'),status,status,profilePhoto,val('identityDocument'),
+            val('section','A'),status,status,JSON.stringify(Array.isArray(b.documents) ? b.documents : []),profilePhoto,val('identityDocument'),
             val('admissionDocument'),u.userId,u.userId,now,now
           ];
 
